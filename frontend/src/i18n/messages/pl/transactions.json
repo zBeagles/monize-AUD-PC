@@ -343,6 +343,8 @@
       "last365Days": "Ostatnie 365 dni",
       "yearToDate": "Bieżący rok",
       "lastYear": "Poprzedni rok",
+      "financialYearToDate": "Rok obrachunkowy do dziś",
+      "lastFinancialYear": "Poprzedni rok obrachunkowy",
       "custom": "Niestandardowy"
     }
   },

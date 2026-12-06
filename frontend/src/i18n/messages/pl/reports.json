@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Ostatnie 12 miesięcy",
       "LAST_YEAR": "Poprzedni rok",
       "YEAR_TO_DATE": "Bieżący rok",
+      "FINANCIAL_YEAR_TO_DATE": "Rok obrachunkowy do dziś",
+      "LAST_FINANCIAL_YEAR": "Poprzedni rok obrachunkowy",
       "CUSTOM": "Zakres niestandardowy"
     },
     "groupBy": {

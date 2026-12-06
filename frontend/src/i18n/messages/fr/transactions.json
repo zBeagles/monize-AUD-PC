@@ -343,6 +343,8 @@
       "last365Days": "365 derniers jours",
       "yearToDate": "Année en cours",
       "lastYear": "Année dernière",
+      "financialYearToDate": "Exercice fiscal à ce jour",
+      "lastFinancialYear": "Dernier exercice fiscal",
       "custom": "Personnalisé"
     }
   },

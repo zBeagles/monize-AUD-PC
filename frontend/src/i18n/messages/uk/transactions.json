@@ -343,6 +343,8 @@
       "last365Days": "Останні 365 днів",
       "yearToDate": "З початку року",
       "lastYear": "Минулий рік",
+      "financialYearToDate": "З початку фінансового року",
+      "lastFinancialYear": "Минулий фінансовий рік",
       "custom": "Довільний"
     }
   },

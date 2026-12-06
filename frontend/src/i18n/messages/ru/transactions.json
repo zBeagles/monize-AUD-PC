@@ -343,6 +343,8 @@
       "last365Days": "Последние 365 дней",
       "yearToDate": "Текущий год",
       "lastYear": "Прошлый год",
+      "financialYearToDate": "С начала финансового года",
+      "lastFinancialYear": "Прошлый финансовый год",
       "custom": "Произвольный"
     }
   },

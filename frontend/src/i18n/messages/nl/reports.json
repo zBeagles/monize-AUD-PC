@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Afgelopen 12 maanden",
       "LAST_YEAR": "Vorig jaar",
       "YEAR_TO_DATE": "Jaar tot heden",
+      "FINANCIAL_YEAR_TO_DATE": "Boekjaar tot nu",
+      "LAST_FINANCIAL_YEAR": "Vorig boekjaar",
       "CUSTOM": "Aangepast bereik"
     },
     "groupBy": {

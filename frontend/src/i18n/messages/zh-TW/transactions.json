@@ -343,6 +343,8 @@
       "last365Days": "最近365天",
       "yearToDate": "年初至今",
       "lastYear": "去年",
+      "financialYearToDate": "本會計年度至今",
+      "lastFinancialYear": "上一會計年度",
       "custom": "自訂"
     }
   },

@@ -343,6 +343,8 @@
       "last365Days": "Últimos 365 Dias",
       "yearToDate": "Ano até Hoje",
       "lastYear": "Ano Passado",
+      "financialYearToDate": "Ano fiscal até à data",
+      "lastFinancialYear": "Último ano fiscal",
       "custom": "Personalizado"
     }
   },

@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "過去12ヶ月",
       "LAST_YEAR": "昨年",
       "YEAR_TO_DATE": "今年の合計",
+      "FINANCIAL_YEAR_TO_DATE": "会計年度累計",
+      "LAST_FINANCIAL_YEAR": "前会計年度",
       "CUSTOM": "カスタム範囲"
     },
     "groupBy": {

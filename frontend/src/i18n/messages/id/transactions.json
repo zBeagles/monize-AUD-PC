@@ -343,6 +343,8 @@
       "last365Days": "365 Hari Terakhir",
       "yearToDate": "Tahun Berjalan",
       "lastYear": "Tahun Lalu",
+      "financialYearToDate": "Tahun Buku Berjalan",
+      "lastFinancialYear": "Tahun Buku Lalu",
       "custom": "Kustom"
     }
   },

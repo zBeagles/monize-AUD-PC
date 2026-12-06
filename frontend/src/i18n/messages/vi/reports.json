@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "12 tháng qua",
       "LAST_YEAR": "Năm ngoái",
       "YEAR_TO_DATE": "Từ đầu năm đến nay",
+      "FINANCIAL_YEAR_TO_DATE": "Từ đầu năm tài chính",
+      "LAST_FINANCIAL_YEAR": "Năm tài chính trước",
       "CUSTOM": "Phạm vi tùy chỉnh"
     },
     "groupBy": {

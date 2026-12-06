@@ -343,6 +343,8 @@
       "last365Days": "過去365日間",
       "yearToDate": "今年初めから",
       "lastYear": "昨年",
+      "financialYearToDate": "会計年度累計",
+      "lastFinancialYear": "前会計年度",
       "custom": "カスタム"
     }
   },

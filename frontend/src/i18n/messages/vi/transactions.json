@@ -343,6 +343,8 @@
       "last365Days": "365 ngày qua",
       "yearToDate": "Năm đến nay",
       "lastYear": "Năm ngoái",
+      "financialYearToDate": "Từ đầu năm tài chính",
+      "lastFinancialYear": "Năm tài chính trước",
       "custom": "Tùy chọn"
     }
   },

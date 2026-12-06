@@ -343,6 +343,8 @@
       "last365Days": "Son 365 Gün",
       "yearToDate": "Yılbaşından Bugüne",
       "lastYear": "Geçen Yıl",
+      "financialYearToDate": "Mali Yıl Başından Bugüne",
+      "lastFinancialYear": "Geçen Mali Yıl",
       "custom": "Özel"
     }
   },

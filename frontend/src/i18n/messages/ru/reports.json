@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Последние 12 месяцев",
       "LAST_YEAR": "Прошлый год",
       "YEAR_TO_DATE": "Текущий год",
+      "FINANCIAL_YEAR_TO_DATE": "С начала финансового года",
+      "LAST_FINANCIAL_YEAR": "Прошлый финансовый год",
       "CUSTOM": "Произвольный диапазон"
     },
     "groupBy": {

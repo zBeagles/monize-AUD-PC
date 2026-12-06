@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Останні 12 місяців",
       "LAST_YEAR": "Минулий рік",
       "YEAR_TO_DATE": "Від початку року",
+      "FINANCIAL_YEAR_TO_DATE": "З початку фінансового року",
+      "LAST_FINANCIAL_YEAR": "Минулий фінансовий рік",
       "CUSTOM": "Власний діапазон"
     },
     "groupBy": {

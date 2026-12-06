@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "最近 12 個月",
       "LAST_YEAR": "去年",
       "YEAR_TO_DATE": "年初至今",
+      "FINANCIAL_YEAR_TO_DATE": "本會計年度至今",
+      "LAST_FINANCIAL_YEAR": "上一會計年度",
       "CUSTOM": "自訂範圍"
     },
     "groupBy": {

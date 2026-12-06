@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Últimos 12 meses",
       "LAST_YEAR": "Año pasado",
       "YEAR_TO_DATE": "Año hasta la fecha",
+      "FINANCIAL_YEAR_TO_DATE": "Ejercicio fiscal hasta la fecha",
+      "LAST_FINANCIAL_YEAR": "Último ejercicio fiscal",
       "CUSTOM": "Rango personalizado"
     },
     "groupBy": {

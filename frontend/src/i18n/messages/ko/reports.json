@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "최근 12개월",
       "LAST_YEAR": "지난 해",
       "YEAR_TO_DATE": "올해",
+      "FINANCIAL_YEAR_TO_DATE": "회계연도 누계",
+      "LAST_FINANCIAL_YEAR": "지난 회계연도",
       "CUSTOM": "사용자 정의 범위"
     },
     "groupBy": {

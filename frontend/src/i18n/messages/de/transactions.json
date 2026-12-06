@@ -343,6 +343,8 @@
       "last365Days": "Letzte 365 Tage",
       "yearToDate": "Jahr bis heute",
       "lastYear": "Letztes Jahr",
+      "financialYearToDate": "Geschäftsjahr bis heute",
+      "lastFinancialYear": "Letztes Geschäftsjahr",
       "custom": "Benutzerdefiniert"
     }
   },

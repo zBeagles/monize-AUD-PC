@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Son 12 Ay",
       "LAST_YEAR": "Geçen Yıl",
       "YEAR_TO_DATE": "Yılbaşından Bugüne",
+      "FINANCIAL_YEAR_TO_DATE": "Mali Yıl Başından Bugüne",
+      "LAST_FINANCIAL_YEAR": "Geçen Mali Yıl",
       "CUSTOM": "Özel Aralık"
     },
     "groupBy": {

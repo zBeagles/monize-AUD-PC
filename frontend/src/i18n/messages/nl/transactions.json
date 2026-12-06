@@ -343,6 +343,8 @@
       "last365Days": "Laatste 365 dagen",
       "yearToDate": "Jaar tot nu toe",
       "lastYear": "Vorig jaar",
+      "financialYearToDate": "Boekjaar tot nu",
+      "lastFinancialYear": "Vorig boekjaar",
       "custom": "Aangepast"
     }
   },

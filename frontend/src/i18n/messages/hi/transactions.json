@@ -343,6 +343,8 @@
       "last365Days": "पिछले 365 दिन",
       "yearToDate": "वर्ष की शुरुआत से",
       "lastYear": "पिछला वर्ष",
+      "financialYearToDate": "वित्तीय वर्ष अब तक",
+      "lastFinancialYear": "पिछला वित्तीय वर्ष",
       "custom": "कस्टम"
     }
   },

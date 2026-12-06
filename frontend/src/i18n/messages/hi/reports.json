@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "पिछले 12 महीने",
       "LAST_YEAR": "पिछला वर्ष",
       "YEAR_TO_DATE": "वर्ष से अब तक",
+      "FINANCIAL_YEAR_TO_DATE": "वित्तीय वर्ष अब तक",
+      "LAST_FINANCIAL_YEAR": "पिछला वित्तीय वर्ष",
       "CUSTOM": "कस्टम सीमा"
     },
     "groupBy": {

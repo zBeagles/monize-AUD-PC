@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "12 Bulan Terakhir",
       "LAST_YEAR": "Tahun Lalu",
       "YEAR_TO_DATE": "Tahun Berjalan",
+      "FINANCIAL_YEAR_TO_DATE": "Tahun Buku Berjalan",
+      "LAST_FINANCIAL_YEAR": "Tahun Buku Lalu",
       "CUSTOM": "Rentang Kustom"
     },
     "groupBy": {

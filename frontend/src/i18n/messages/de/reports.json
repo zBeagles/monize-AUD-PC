@@ -1957,6 +1957,8 @@
       "LAST_12_MONTHS": "Letzte 12 Monate",
       "LAST_YEAR": "Letztes Jahr",
       "YEAR_TO_DATE": "Seit Jahresbeginn",
+      "FINANCIAL_YEAR_TO_DATE": "Geschäftsjahr bis heute",
+      "LAST_FINANCIAL_YEAR": "Letztes Geschäftsjahr",
       "CUSTOM": "Benutzerdefinierter Zeitraum"
     },
     "groupBy": {

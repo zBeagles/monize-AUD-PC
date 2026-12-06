@@ -343,6 +343,8 @@
       "last365Days": "지난 365일",
       "yearToDate": "올해",
       "lastYear": "지난 해",
+      "financialYearToDate": "회계연도 누계",
+      "lastFinancialYear": "지난 회계연도",
       "custom": "사용자 정의"
     }
   },
