@@ -2074,7 +2074,7 @@ CREATE TRIGGER trg_eac_reject_legacy_token_rotation
 
 -- Custom Reports (user-defined configurable reports)
 -- view_type: TABLE, LINE_CHART, BAR_CHART, PIE_CHART
--- timeframe_type: LAST_7_DAYS, LAST_30_DAYS, LAST_MONTH, LAST_3_MONTHS, LAST_6_MONTHS, LAST_12_MONTHS, LAST_YEAR, YEAR_TO_DATE, CUSTOM
+-- timeframe_type: LAST_7_DAYS, LAST_30_DAYS, LAST_MONTH, LAST_3_MONTHS, LAST_6_MONTHS, LAST_12_MONTHS, LAST_YEAR, YEAR_TO_DATE, FINANCIAL_YEAR_TO_DATE, LAST_FINANCIAL_YEAR, CUSTOM
 -- group_by: NONE, CATEGORY, PAYEE, MONTH, WEEK, DAY
 -- filters: { accountIds?: string[], categoryIds?: string[], payeeIds?: string[], searchText?: string }
 -- config: {

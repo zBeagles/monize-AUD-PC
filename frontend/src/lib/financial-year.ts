@@ -28,3 +28,30 @@ export function financialYearOf(ymd: string, startMonth: number): number {
 export function isCalendarFinancialYear(startMonth: number): boolean {
   return normalizeFinancialYearStartMonth(startMonth) === 1;
 }
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const pad4 = (n: number) => String(n).padStart(4, '0');
+
+/**
+ * The first and last day of financial year `fy`, `YYYY-MM-DD`. Integer
+ * arithmetic on the civil calendar, never a `Date` in the browser's zone.
+ */
+export function financialYearRange(fy: number, startMonth: number): { start: string; end: string } {
+  const month = normalizeFinancialYearStartMonth(startMonth);
+  if (month === 1) return { start: `${pad4(fy)}-01-01`, end: `${pad4(fy)}-12-31` };
+  const endMonth = month - 1;
+  // Day 0 of the next month is the last day of `endMonth` (UTC, so no zone shift).
+  const lastDay = new Date(Date.UTC(fy, endMonth, 0)).getUTCDate();
+  return {
+    start: `${pad4(fy - 1)}-${pad2(month)}-01`,
+    end: `${pad4(fy)}-${pad2(endMonth)}-${pad2(lastDay)}`,
+  };
+}
+
+/**
+ * The opening day of the financial year `today` falls in: the start of a
+ * financial-year-to-date (FYTD) window.
+ */
+export function financialYearStart(today: string, startMonth: number): string {
+  return financialYearRange(financialYearOf(today, startMonth), startMonth).start;
+}
