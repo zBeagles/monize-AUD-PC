@@ -153,6 +153,8 @@
     "timezoneLabel": "時區",
     "timezonePlaceholder": "搜尋時區...",
     "weekStartsOnLabel": "週起始日",
+    "financialYearStartMonthLabel": "會計年度開始月份",
+    "financialYearStartMonthHelp": "供稅務摘要報告使用。會計年度以其結束的年份命名：選擇七月時，FY2026 為 2025 年 7 月 1 日至 2026 年 6 月 30 日。若課稅年度為曆年，請選擇一月。",
     "showCreatedAtLabel": "在交易表單中顯示建立日期",
     "showCreatedAtTooltip": "在交易表單中顯示交易最初建立的日期和時間。此時間獨立於交易日期，可幫助您了解記錄實際新增至 Monize 的時間。",
     "showWhatsNewLabel": "升級後顯示更新內容",

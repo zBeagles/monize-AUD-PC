@@ -153,6 +153,8 @@
     "timezoneLabel": "Tijdzone",
     "timezonePlaceholder": "Tijdzones zoeken...",
     "weekStartsOnLabel": "Week begint op",
+    "financialYearStartMonthLabel": "Boekjaar begint in",
+    "financialYearStartMonthHelp": "Gebruikt door het rapport Belastingoverzicht. Een boekjaar is genoemd naar het jaar waarin het eindigt: met juli loopt FY2026 van 1 juli 2025 tot en met 30 juni 2026. Kies januari voor een belastingjaar gelijk aan het kalenderjaar.",
     "showCreatedAtLabel": "Aanmaakdatum weergeven in transactieformulieren",
     "showCreatedAtTooltip": "Toont de datum en tijd waarop een transactie oorspronkelijk is aangemaakt op transactieformulieren. Dit staat los van de transactiedatum en kan helpen bij te houden wanneer een invoer werkelijk aan Monize is toegevoegd.",
     "showWhatsNewLabel": "'Wat is er nieuw' tonen na een update",

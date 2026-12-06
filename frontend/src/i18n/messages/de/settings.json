@@ -153,6 +153,8 @@
     "timezoneLabel": "Zeitzone",
     "timezonePlaceholder": "Zeitzonen suchen...",
     "weekStartsOnLabel": "Woche beginnt am",
+    "financialYearStartMonthLabel": "Geschäftsjahr beginnt im",
+    "financialYearStartMonthHelp": "Wird vom Bericht Steuerübersicht verwendet. Ein Geschäftsjahr wird nach dem Jahr benannt, in dem es endet: Mit Juli läuft FY2026 vom 1. Juli 2025 bis zum 30. Juni 2026. Wählen Sie Januar für ein Steuerjahr gleich dem Kalenderjahr.",
     "showCreatedAtLabel": "Erstellungsdatum in Buchungsformularen anzeigen",
     "showCreatedAtTooltip": "Zeigt in Buchungsformularen das Datum und die Uhrzeit an, zu der eine Buchung ursprünglich erstellt wurde. Dies ist unabhängig vom Buchungsdatum und kann helfen nachzuvollziehen, wann ein Eintrag tatsächlich zu Monize hinzugefügt wurde.",
     "showWhatsNewLabel": "Neuigkeiten nach einem Update anzeigen",

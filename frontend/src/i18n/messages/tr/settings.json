@@ -153,6 +153,8 @@
     "timezoneLabel": "Saat Dilimi",
     "timezonePlaceholder": "Saat dilimi ara...",
     "weekStartsOnLabel": "Hafta başlangıcı",
+    "financialYearStartMonthLabel": "Mali yıl şu ayda başlar",
+    "financialYearStartMonthHelp": "Vergi Özeti raporu tarafından kullanılır. Mali yıl, bittiği yılın adını alır: Temmuz ile FY2026, 1 Temmuz 2025'ten 30 Haziran 2026'ya kadar sürer. Takvim yılıyla aynı vergi yılı için Ocak'ı seçin.",
     "showCreatedAtLabel": "İşlem formlarında Oluşturma Tarihini Göster",
     "showCreatedAtTooltip": "İşlem formlarında bir işlemin ilk oluşturulduğu tarih ve saati görüntüler. Bu, işlem tarihinden ayrıdır ve bir kaydın Monize'ye gerçekte ne zaman eklendiğini anlamanıza yardımcı olabilir.",
     "showWhatsNewLabel": "Yükseltmeden sonra Yenilikler'i göster",

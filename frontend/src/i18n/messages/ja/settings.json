@@ -153,6 +153,8 @@
     "timezoneLabel": "タイムゾーン",
     "timezonePlaceholder": "タイムゾーンを検索...",
     "weekStartsOnLabel": "週の開始曜日",
+    "financialYearStartMonthLabel": "会計年度の開始月",
+    "financialYearStartMonthHelp": "税務サマリーレポートで使用されます。会計年度は終了する年で呼ばれます。7月の場合、FY2026は2025年7月1日から2026年6月30日までです。暦年を課税年度とする場合は1月を選択してください。",
     "showCreatedAtLabel": "取引フォームに作成日を表示",
     "showCreatedAtTooltip": "取引フォームに取引が最初に作成された日時を表示します。これは取引日とは別のもので、Monizeにエントリが実際に追加されたタイミングを確認するのに役立ちます。",
     "showWhatsNewLabel": "アップグレード後に新着情報を表示",

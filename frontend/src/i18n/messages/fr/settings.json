@@ -153,6 +153,8 @@
     "timezoneLabel": "Fuseau horaire",
     "timezonePlaceholder": "Rechercher un fuseau horaire...",
     "weekStartsOnLabel": "La semaine commence le",
+    "financialYearStartMonthLabel": "L'exercice fiscal commence en",
+    "financialYearStartMonthHelp": "Utilisé par le rapport Résumé fiscal. Un exercice est nommé d'après l'année où il se termine : avec juillet, FY2026 va du 1er juillet 2025 au 30 juin 2026. Choisissez janvier pour une année fiscale civile.",
     "showCreatedAtLabel": "Afficher la date de création dans les formulaires de transaction",
     "showCreatedAtTooltip": "Affiche la date et l'heure à laquelle une transaction a été initialement créée dans les formulaires de transaction. Ceci est distinct de la date de transaction et peut vous aider à savoir quand une entrée a été réellement ajoutée à Monize.",
     "showWhatsNewLabel": "Afficher les Nouveautés après une mise à jour",

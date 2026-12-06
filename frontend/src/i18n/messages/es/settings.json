@@ -153,6 +153,8 @@
     "timezoneLabel": "Zona horaria",
     "timezonePlaceholder": "Buscar zonas horarias...",
     "weekStartsOnLabel": "La semana comienza el",
+    "financialYearStartMonthLabel": "El ejercicio fiscal empieza en",
+    "financialYearStartMonthHelp": "Lo usa el informe Resumen fiscal. Un ejercicio fiscal se nombra por el año en que termina: con julio, FY2026 va del 1 de julio de 2025 al 30 de junio de 2026. Elija enero para un año fiscal igual al año natural.",
     "showCreatedAtLabel": "Mostrar fecha de creación en formularios de transacciones",
     "showCreatedAtTooltip": "Muestra la fecha y hora en que se creó originalmente una transacción en los formularios. Esto es independiente de la fecha de la transacción y puede ayudarte a saber cuándo se agregó realmente la entrada a Monize.",
     "showWhatsNewLabel": "Mostrar Novedades después de una actualización",

@@ -153,6 +153,8 @@
     "timezoneLabel": "Strefa czasowa",
     "timezonePlaceholder": "Szukaj stref czasowych...",
     "weekStartsOnLabel": "Tydzień zaczyna się od",
+    "financialYearStartMonthLabel": "Rok obrachunkowy zaczyna się w",
+    "financialYearStartMonthHelp": "Używane przez raport Podsumowanie podatkowe. Rok obrachunkowy nosi nazwę roku, w którym się kończy: przy lipcu FY2026 trwa od 1 lipca 2025 do 30 czerwca 2026. Wybierz styczeń dla roku podatkowego równego kalendarzowemu.",
     "showCreatedAtLabel": "Pokaż datę utworzenia w formularzach transakcji",
     "showCreatedAtTooltip": "Wyświetla datę i godzinę pierwotnego utworzenia transakcji w formularzach. Jest to odrębne od daty transakcji i pomaga ustalić, kiedy wpis faktycznie dodano do Monize.",
     "showWhatsNewLabel": "Pokaż „Co nowego” po aktualizacji",

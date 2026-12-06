@@ -153,6 +153,8 @@
     "timezoneLabel": "Fuso orario",
     "timezonePlaceholder": "Cerca fusi orari...",
     "weekStartsOnLabel": "La settimana inizia il",
+    "financialYearStartMonthLabel": "L'anno fiscale inizia a",
+    "financialYearStartMonthHelp": "Usato dal report Riepilogo fiscale. Un anno fiscale prende il nome dall'anno in cui termina: con luglio, FY2026 va dal 1 luglio 2025 al 30 giugno 2026. Scegli gennaio per un anno fiscale solare.",
     "showCreatedAtLabel": "Mostra la data di creazione nei moduli transazione",
     "showCreatedAtTooltip": "Mostra la data e l'ora in cui una transazione è stata originariamente creata nei moduli transazione. È separata dalla data della transazione e può aiutarti a capire quando una voce è stata effettivamente aggiunta a Monize.",
     "showWhatsNewLabel": "Mostra le Novità dopo un aggiornamento",

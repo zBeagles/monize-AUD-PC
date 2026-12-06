@@ -153,6 +153,8 @@
     "timezoneLabel": "Múi giờ",
     "timezonePlaceholder": "Tìm kiếm múi giờ...",
     "weekStartsOnLabel": "Tuần bắt đầu vào",
+    "financialYearStartMonthLabel": "Năm tài chính bắt đầu vào",
+    "financialYearStartMonthHelp": "Được báo cáo Tóm tắt thuế sử dụng. Năm tài chính được đặt tên theo năm kết thúc: với tháng 7, FY2026 kéo dài từ 1/7/2025 đến 30/6/2026. Chọn tháng 1 cho năm tính thuế theo năm dương lịch.",
     "showCreatedAtLabel": "Hiển thị ngày tạo trong biểu mẫu giao tác",
     "showCreatedAtTooltip": "Hiển thị ngày và giờ giao tác được tạo ban đầu trên biểu mẫu giao tác. Điều này khác với ngày giao tác và có thể giúp bạn biết khi nào mục nhập thực sự được thêm vào Monize.",
     "showWhatsNewLabel": "Hiển thị Có gì mới sau khi nâng cấp",
