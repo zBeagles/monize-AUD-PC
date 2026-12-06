@@ -309,6 +309,9 @@ export class UsersService {
     if (dto.payeeContactLookupEnabled !== undefined) {
       patch.payeeContactLookupEnabled = dto.payeeContactLookupEnabled;
     }
+    if (dto.financialYearStartMonth !== undefined) {
+      patch.financialYearStartMonth = dto.financialYearStartMonth;
+    }
     if (dto.weekStartsOn !== undefined) {
       patch.weekStartsOn = dto.weekStartsOn;
     }

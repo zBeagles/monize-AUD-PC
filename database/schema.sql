@@ -295,6 +295,7 @@ CREATE TABLE categories (
     category_type VARCHAR(10) NOT NULL DEFAULT 'expense',
     auto_sign BOOLEAN,
     is_system BOOLEAN DEFAULT false, -- system categories can't be deleted
+    tax_deductible BOOLEAN NOT NULL DEFAULT false, -- Tax Summary deductions; a child inherits its parent's flag
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, name, parent_id),
     CONSTRAINT chk_categories_category_type
@@ -1733,6 +1734,8 @@ CREATE TABLE user_preferences (
     two_factor_enabled BOOLEAN DEFAULT false,
     getting_started_dismissed BOOLEAN DEFAULT false,
     week_starts_on SMALLINT DEFAULT 1,
+    -- Month (1-12) the financial year starts; FY N ends in calendar year N.
+    financial_year_start_month SMALLINT NOT NULL DEFAULT 7,
     budget_digest_enabled BOOLEAN DEFAULT true,
     budget_digest_day VARCHAR(10) DEFAULT 'MONDAY',
     favourite_report_ids TEXT[] DEFAULT '{}',
@@ -1764,7 +1767,9 @@ CREATE TABLE user_preferences (
     CONSTRAINT user_preferences_recent_transactions_limit_check
       CHECK (recent_transactions_limit BETWEEN 1 AND 20),
     CONSTRAINT user_preferences_default_map_provider_check
-      CHECK (default_map_provider IN ('device','openstreetmap','google','apple','bing','waze'))
+      CHECK (default_map_provider IN ('device','openstreetmap','google','apple','bing','waze')),
+    CONSTRAINT user_preferences_financial_year_start_month_check
+      CHECK (financial_year_start_month BETWEEN 1 AND 12)
 );
 
 -- Auto Backup Settings (per-user configuration for automatic backups to a folder)
