@@ -598,6 +598,13 @@
     "currentValueUnavailable": "无法确定所选账户的当前价值，因此模拟无法以该值为起点。请手动输入起始金额，或在价格与汇率可用后重试。",
     "historicalReturnsUnavailable": "无法计算所选账户的历史回报，因此模拟无法使用它们。请手动输入预期回报和波动率，或在价格和汇率可用后重试。"
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "未找到 ID 为 {{ id }} 的通知",

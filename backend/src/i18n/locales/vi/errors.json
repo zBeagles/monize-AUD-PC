@@ -598,6 +598,13 @@
     "currentValueUnavailable": "Không thể xác định giá trị hiện tại của các tài khoản đã chọn, nên mô phỏng không thể bắt đầu từ giá trị đó. Hãy nhập giá trị khởi điểm, hoặc thử lại khi đã có giá và tỷ giá.",
     "historicalReturnsUnavailable": "Không thể tính lợi nhuận lịch sử cho các tài khoản đã chọn, nên mô phỏng không thể sử dụng chúng. Hãy nhập thủ công lợi nhuận kỳ vọng và độ biến động, hoặc thử lại khi giá và tỷ giá hối đoái sẵn sàng."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Không tìm thấy thông báo với ID {{ id }}",

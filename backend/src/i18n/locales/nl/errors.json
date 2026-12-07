@@ -598,6 +598,13 @@
     "currentValueUnavailable": "De huidige waarde van de geselecteerde rekeningen kon niet worden bepaald, dus een simulatie kan daar niet van uitgaan. Voer expliciet een startwaarde in, of probeer het opnieuw zodra koersen en wisselkoersen beschikbaar zijn.",
     "historicalReturnsUnavailable": "Het historische rendement van de geselecteerde rekeningen kon niet worden berekend, dus een simulatie kan het niet gebruiken. Voer handmatig een verwacht rendement en volatiliteit in, of probeer het opnieuw zodra koersen en wisselkoersen beschikbaar zijn."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE-scenario {{ id }} niet gevonden",
+    "nameConflict": "Er bestaat al een FIRE-scenario met de naam \"{{ name }}\"",
+    "returnMixTotal": "De delen van het beleggingsrendement moeten samen 100% zijn",
+    "adjustmentPerson": "Een inkomenswijziging noemt een persoon die niet in dit scenario staat",
+    "adjustmentYears": "Het laatste jaar van een wijziging kan niet vóór het eerste jaar liggen"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Notificatie met ID {{ id }} niet gevonden",

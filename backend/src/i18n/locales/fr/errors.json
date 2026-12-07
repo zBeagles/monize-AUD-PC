@@ -598,6 +598,13 @@
     "currentValueUnavailable": "La valeur actuelle des comptes sélectionnés n'a pas pu être déterminée, une simulation ne peut donc pas en partir. Saisissez explicitement une valeur de départ, ou réessayez lorsque les cours et les taux de change seront disponibles.",
     "historicalReturnsUnavailable": "Les rendements historiques des comptes sélectionnés n'ont pas pu être calculés, une simulation ne peut donc pas les utiliser. Saisissez manuellement un rendement attendu et une volatilité, ou réessayez lorsque les cours et les taux de change seront disponibles."
   },
+  "fire": {
+    "scenarioNotFound": "Scénario FIRE {{ id }} introuvable",
+    "nameConflict": "Un scénario FIRE nommé « {{ name }} » existe déjà",
+    "returnMixTotal": "Les composantes du rendement doivent totaliser 100 %",
+    "adjustmentPerson": "Un changement de revenu désigne une personne qui ne fait pas partie de ce scénario",
+    "adjustmentYears": "La dernière année d'un changement ne peut pas précéder sa première année"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Notification avec l'ID {{ id }} introuvable",

@@ -598,6 +598,13 @@
     "currentValueUnavailable": "Nilai saat ini dari akun yang dipilih tidak dapat ditentukan, sehingga simulasi tidak dapat dimulai dari nilai itu. Masukkan nilai awal secara eksplisit, atau coba lagi setelah harga dan nilai tukar tersedia.",
     "historicalReturnsUnavailable": "Imbal hasil historis untuk akun yang dipilih tidak dapat dihitung, sehingga simulasi tidak dapat menggunakannya. Masukkan imbal hasil yang diharapkan dan volatilitas secara manual, atau coba lagi setelah harga dan kurs tersedia."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Notifikasi dengan ID {{ id }} tidak ditemukan",

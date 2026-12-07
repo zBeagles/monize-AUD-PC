@@ -598,6 +598,13 @@
     "currentValueUnavailable": "Не удалось определить текущую стоимость выбранных счетов, поэтому симуляция не может начаться с неё. Укажите начальную сумму вручную или повторите попытку, когда появятся цены и курсы обмена.",
     "historicalReturnsUnavailable": "Не удалось рассчитать историческую доходность выбранных счетов, поэтому симуляция не может её использовать. Введите ожидаемую доходность и волатильность вручную или повторите попытку, когда будут доступны цены и обменные курсы."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Уведомление с ID {{ id }} не найдено",

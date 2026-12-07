@@ -598,6 +598,13 @@
     "currentValueUnavailable": "Der aktuelle Wert der ausgewählten Konten konnte nicht ermittelt werden, daher kann eine Simulation nicht davon ausgehen. Geben Sie einen Startwert explizit ein oder versuchen Sie es erneut, sobald Kurse und Wechselkurse verfügbar sind.",
     "historicalReturnsUnavailable": "Die historischen Renditen der ausgewählten Konten konnten nicht berechnet werden, daher kann eine Simulation sie nicht verwenden. Geben Sie erwartete Rendite und Volatilität manuell ein oder versuchen Sie es erneut, sobald Kurse und Wechselkurse verfügbar sind."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE-Szenario {{ id }} nicht gefunden",
+    "nameConflict": "Ein FIRE-Szenario namens \"{{ name }}\" existiert bereits",
+    "returnMixTotal": "Die Anteile der Anlagerendite müssen zusammen 100 % ergeben",
+    "adjustmentPerson": "Eine Einkommensänderung nennt eine Person, die nicht zu diesem Szenario gehört",
+    "adjustmentYears": "Das letzte Jahr einer Änderung darf nicht vor ihrem ersten Jahr liegen"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Benachrichtigung mit ID {{ id }} nicht gefunden",

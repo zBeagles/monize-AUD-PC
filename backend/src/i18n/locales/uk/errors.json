@@ -598,6 +598,13 @@
     "currentValueUnavailable": "Не вдалося визначити поточну вартість вибраних рахунків, тому симуляція не може з неї починатися. Укажіть початкову суму вручну або повторіть спробу, коли з'являться ціни та курси обміну.",
     "historicalReturnsUnavailable": "Не вдалося розрахувати історичну дохідність вибраних рахунків, тому симуляція не може її використати. Введіть очікувану дохідність і волатильність вручну або повторіть спробу, коли будуть доступні ціни та обмінні курси."
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "Сповіщення з ідентифікатором {{ id }} не знайдено",

@@ -598,6 +598,13 @@
     "currentValueUnavailable": "選択した口座の現在価値を判定できなかったため、その値からシミュレーションを開始できません。開始額を明示的に入力するか、価格と為替レートが取得できてから再試行してください。",
     "historicalReturnsUnavailable": "選択した口座の過去のリターンを計算できなかったため、シミュレーションで使用できません。期待リターンとボラティリティを手動で入力するか、価格と為替レートが利用可能になってから再試行してください。"
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "ID {{ id }} の通知が見つかりません",

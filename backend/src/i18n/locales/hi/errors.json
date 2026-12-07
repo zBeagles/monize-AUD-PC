@@ -598,6 +598,13 @@
     "currentValueUnavailable": "चयनित खातों का वर्तमान मूल्य निर्धारित नहीं किया जा सका, इसलिए सिमुलेशन उससे शुरू नहीं हो सकता। कोई प्रारंभिक मूल्य स्वयं दर्ज करें, या कीमतें और विनिमय दरें उपलब्ध होने पर पुनः प्रयास करें।",
     "historicalReturnsUnavailable": "चयनित खातों के ऐतिहासिक रिटर्न की गणना नहीं की जा सकी, इसलिए सिमुलेशन उनका उपयोग नहीं कर सकता। अपेक्षित रिटर्न और अस्थिरता मैन्युअल रूप से दर्ज करें, या कीमतें और विनिमय दरें उपलब्ध होने पर पुनः प्रयास करें।"
   },
+  "fire": {
+    "scenarioNotFound": "FIRE scenario {{ id }} not found",
+    "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
+    "returnMixTotal": "The parts of the investment return must add up to 100%",
+    "adjustmentPerson": "A change to income names a person who is not in this scenario",
+    "adjustmentYears": "A change's last year cannot be before its first year"
+  },
   "netWorth": {},
   "notifications": {
     "notFound": "ID {{ id }} वाली अधिसूचना नहीं मिली",
