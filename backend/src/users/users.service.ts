@@ -46,6 +46,7 @@ import { PasswordBreachService } from "../auth/password-breach.service";
 import { ModuleRef } from "@nestjs/core";
 import { ExchangeRateService } from "../currencies/exchange-rate.service";
 import { CurrenciesService } from "../currencies/currencies.service";
+import { ExternalLookupPolicy } from "../external-lookups/external-lookup-policy";
 import { BackupEncryptionService } from "../backup/backup-encryption.service";
 import { AutoBackupService } from "../backup/auto-backup.service";
 import { DemoModeService } from "../common/demo-mode.service";
@@ -311,6 +312,11 @@ export class UsersService {
     }
     if (dto.financialYearStartMonth !== undefined) {
       patch.financialYearStartMonth = dto.financialYearStartMonth;
+    if (dto.allowExternalLookups !== undefined) {
+      patch.allowExternalLookups = dto.allowExternalLookups;
+    }
+    if (dto.internetAccessEnabled !== undefined) {
+      patch.internetAccessEnabled = dto.internetAccessEnabled;
     }
     if (dto.weekStartsOn !== undefined) {
       patch.weekStartsOn = dto.weekStartsOn;
@@ -465,6 +471,19 @@ export class UsersService {
       },
     );
 
+    // After the commit, so this replica's lookup gate never runs ahead of the
+    // stored preference; before the rate refresh below, so turning lookups on
+    // and changing currency in one save fetches the new rates.
+    if (
+      dto.allowExternalLookups !== undefined ||
+      dto.internetAccessEnabled !== undefined
+    ) {
+      this.applyExternalLookupChoice(userId, {
+        internetAccess: saved.internetAccessEnabled === true,
+        lookups: saved.allowExternalLookups === true,
+      });
+    }
+
     // Fetch fresh exchange rates whenever the user picks a new default
     // currency so multi-currency totals (Net Worth card, account group totals)
     // can convert immediately instead of waiting for the next daily cron.
@@ -491,6 +510,26 @@ export class UsersService {
     }
 
     return saved;
+  }
+
+  /**
+   * Tell this replica's lookup gate about a saved choice. Resolved lazily, like
+   * the services above, so UsersModule takes no new import; a failure only
+   * delays the change until the gate's next re-read.
+   */
+  private applyExternalLookupChoice(
+    userId: string,
+    choice: { internetAccess: boolean; lookups: boolean },
+  ): void {
+    try {
+      this.moduleRef
+        .get(ExternalLookupPolicy, { strict: false })
+        .setForUser(userId, choice);
+    } catch (err) {
+      this.logger.warn(
+        `Could not resolve ExternalLookupPolicy after a preference change: ${err.message}`,
+      );
+    }
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto): Promise<void> {
