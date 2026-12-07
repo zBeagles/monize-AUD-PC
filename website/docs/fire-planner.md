@@ -1,0 +1,58 @@
+# FIRE Planner
+
+The FIRE planner estimates **when you could stop working and still pay your way** (financial independence, retire early), using Australian superannuation rules. It works out, year by year, whether your investments outside super can carry you until you can reach your super, and whether your super can then last as long as you need it to.
+
+Every figure is in **today's dollars**: you enter growth rates before inflation, and the planner takes inflation off for you. Every assumption is yours to set, nothing is looked up online, and the result is an estimate, not financial advice.
+
+---
+
+## Where It Lives
+
+**FIRE Planner** is in the **Tools** menu. It is available to the account owner only.
+
+## How the Prediction Works
+
+At the start of each year, the planner asks two questions:
+
+1. **Can you bridge to super?** Your investments outside super must cover every year of spending from now until the oldest person reaches **preservation age** (the age super can be accessed, 60 for anyone born after 30 June 1964).
+2. **Will it last after that?** What is left outside super, plus your super grown to preservation age, must cover your spending until the age you set under **Super must last until age**.
+
+The first year both answers are yes is your **FIRE year**. From that year salary and super contributions stop. Spending is paid from investments outside super first, and from super only once it can be reached; the planner never draws on super before preservation age.
+
+Other income that continues after FIRE, such as a defined-benefit pension or net rent, is taken off what each year costs, after its tax.
+
+## The Results
+
+- **Time to FIRE**, the **FIRE year** and the **oldest person's age at FIRE**. When the assumptions never reach FIRE, these say **Not reached** rather than showing a number.
+- **Preservation age** and the year it is reached.
+- **Outside super at preservation**: the investments outside super at the start of that year, which top up super if super alone falls short.
+- **Money runs out**: the first year after FIRE that spending could not be paid from any balance, or the last projected year if the money lasts.
+- **Would more super help?** **Yes** means your outside investments cover the years until preservation age but super alone would not last, so contributing more to super would bring FIRE forward.
+
+**Projected balances** charts your outside-super investments and super each year, with the FIRE and preservation years marked. **Show workings** opens the year-by-year table: salary, other income, tax, spending, both balances, what was needed to bridge to super, the super needed, and any shortfall.
+
+## Your Assumptions
+
+### People
+
+Up to two people, each with a date of birth, investments outside super (not the equity in your home), a super balance, a gross salary (before salary sacrifice, without employer super), other income, the employer super rate, salary sacrifice and after-tax super contributions as a percentage of salary. Leave **Preservation age** blank to use the age set by law for the date of birth. With two people, **Share of savings invested by person 1** decides whose name new investments go in, which affects the tax on their earnings.
+
+### Spending and Growth
+
+- **Yearly spending**, excluding the home loan. If you rent, include the rent.
+- **Inflation** and three growth rates: **while working**, **from FIRE to preservation age**, and **once super can be reached**. A lower rate after FIRE reflects a more cautious portfolio.
+- **Home loan**: the amount owing, interest rate, years remaining and any extra yearly repayments. The repayment stays fixed in dollars, so it shrinks in today's dollars each year, and stops when the loan is paid off.
+
+### Changes Over Time
+
+A change adds its amount to spending, salary or other income every year from its **first year** to its **last year**. Use a negative amount to lower a figure, and leave the last year blank for a change that continues. For example: a big holiday in one year, a pension that starts at 55, or spending that falls by 10,000 a year from 70.
+
+### Tax and Super
+
+The planner starts with the 2026-27 Australian resident tax rates, the 2% Medicare levy, the 12% Superannuation Guarantee and the 2026-27 concessional contributions cap. Keep them current when the law changes. You can also set the tax on concessional contributions and on super earnings, the company tax rate franked dividends carry, and what share of a withdrawal from your investments is a capital gain.
+
+**How your outside-super return arrives** splits each year's return into franked dividends, unfranked income and interest, gains held over a year (taxed on half), other gains, and unrealised growth (not taxed until sold). The parts must add up to 100% before a projection is shown.
+
+## Saving Scenarios
+
+Name the assumptions and **Save** them to come back later, or **Save as new** to keep a variation, such as a lean and a comfortable budget side by side. Choose a saved scenario from **Scenario** to load it; the projection is always worked out afresh from the current year. **Delete** removes a scenario.

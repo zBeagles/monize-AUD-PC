@@ -3,13 +3,15 @@ import {
   drop,
   jsonb,
   keep,
+  konst,
   mask,
   scale,
 } from "./support-backup-rule-kinds";
+import { defaultFireInputs } from "../../fire/fire-defaults";
 
 /**
  * The planning tables' de-identification rules: Monte Carlo scenarios and their
- * cash flows, and the GEM strategies, their accounts, assets and signals.
+ * cash flows, FIRE scenarios, and the GEM strategies, their accounts, assets and signals.
  *
  * Split out of `support-backup-rules.ts` when adding one more table pushed that
  * file past the repository's 800-line ceiling. A separate area from the account
@@ -55,6 +57,16 @@ export const PLANNING_RULES: Record<string, TableRules> = {
     end_year: keep,
     inflation_adjust: keep,
     sort_order: keep,
+    created_at: keep,
+    updated_at: keep,
+  },
+  // Every assumption in `inputs` is the owner's own money, names and birth
+  // dates, so the whole blob becomes the neutral starting values.
+  fire_scenarios: {
+    id: keep,
+    user_id: keep,
+    name: mask,
+    inputs: konst(defaultFireInputs()),
     created_at: keep,
     updated_at: keep,
   },
