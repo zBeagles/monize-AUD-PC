@@ -327,16 +327,19 @@ export function AppHeader() {
                 alt="Monize AUD"
                 width={32}
                 height={32}
-                className="ui-wordmark-logo rounded"
+                className="ui-wordmark-logo rounded shrink-0"
                 priority
               />
-              <span className="hidden xl:inline">Monize AUD</span>
+              {/* The name joins the logo from 2xl: between xl and 2xl the main
+                  links (Home included) need its width, or the header's right
+                  cluster, Logout with it, is pushed past a 1280px window. */}
+              <span className="hidden 2xl:inline">Monize AUD</span>
             </button>
             {(!isDelegateView ||
               visibleNavLinks.length > 0 ||
               visibleToolsLinks.length > 0 ||
               showAiMenu) && (
-              <nav className="ui-nav hidden xl:ml-8 xl:flex xl:items-center xl:space-x-4">
+              <nav className="ui-nav hidden xl:ml-6 xl:flex xl:items-center xl:space-x-2 2xl:ml-8 2xl:space-x-4">
                 {headerNavLinks.map((link) => (
                   <button
                     key={link.href}
