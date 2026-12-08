@@ -27,10 +27,19 @@ describe("i18n config", () => {
   });
 
   describe("supported locales", () => {
-    it("registers the new English variants", () => {
+    it("supports English, its regional variants and the pseudo-locale only", () => {
+      expect([...SUPPORTED_LOCALE_CODES]).toEqual([
+        "en",
+        "en-US",
+        "en-CA",
+        "en-GB",
+        "xx",
+      ]);
       for (const code of ["en-US", "en-CA", "en-GB"]) {
-        expect(SUPPORTED_LOCALE_CODES).toContain(code);
         expect(isSupportedLocale(code)).toBe(true);
+      }
+      for (const code of ["fr", "pl", "pt-BR"]) {
+        expect(isSupportedLocale(code)).toBe(false);
       }
     });
 

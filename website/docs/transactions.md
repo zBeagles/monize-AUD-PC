@@ -149,7 +149,7 @@ Type the amount and as much of the rest as you like, in any order that reads nat
 
 A date can be a word such as **yesterday** or **today**, a weekday (the most recent one, counting today), or a day and month such as `3 nov`. Anything you type that is not an amount, a date, an account or a payee is kept as the description.
 
-Quick Add works in the language you chose for Monize, and English words are always understood as well. On a phone you can tap the microphone on your keyboard and dictate the line; Quick Add reads whatever the keyboard types.
+Quick Add understands English words. On a phone you can tap the microphone on your keyboard and dictate the line; Quick Add reads whatever the keyboard types.
 
 ### Reading the Chips
 
@@ -203,7 +203,7 @@ The transaction list displays your transactions in a table with the following co
 | **Date** | Transaction date. The **Hide the year** button in its header drops the year so more of the payee fits |
 | **Account** | Account name (not shown when you are looking at a single account) |
 | **Payee** | Who the transaction was with, with the payee's logo |
-| **Category** | Assigned category, the destination of a transfer, or the categories of a split |
+| **Category** | Assigned category, the destination of a transfer, or the categories of a split. A subcategory is shown with its parent, as `Parent: Child` |
 | **Description** | Transaction notes |
 | **Ref #** | Reference or cheque number |
 | **Tags** | The transaction's [tags](tags.md) |
@@ -241,9 +241,11 @@ The density button above the list (labelled with the current density) adjusts ho
 
 Transactions are paginated at 50 per page. Use the controls above and below the list to go to the first, previous, next, or last page, or type a page number. On a phone, swipe left or right to turn the page.
 
-### Exporting
+### Exporting and Reconciling
 
 **Export** saves the transactions that match your filters as a CSV file.
+
+**Reconcile**, beside it, opens the [Reconcile](accounts.md#account-reconciliation) screen. When the list is narrowed to one account that can be reconciled, the screen opens on that account; otherwise you choose the account there.
 
 ---
 

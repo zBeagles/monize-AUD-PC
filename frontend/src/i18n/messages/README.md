@@ -4,27 +4,12 @@ This folder holds per-locale UI strings for Monize. Each locale lives in its own
 folder and is split into small JSON files (namespaces) so translation work can
 be done in focused PRs.
 
-## Adding a language (example: Spanish)
+## English only
 
-1. Copy `en/` to a new folder named for the language. Use the ISO 639-1 code
-   (`es`) or a BCP 47 tag if you need a regional variant (`pt-BR`).
-
-       cp -r en es
-
-2. Translate every value in every JSON file. **Leave the keys alone.** If a key
-   contains an ICU placeholder like `{count, plural, ...}`, preserve the
-   structure but translate the surrounding text:
-
-       "transactionCount": "{count, plural, one {# transaccion} other {# transacciones}}"
-
-3. Add one entry to `frontend/src/i18n/config.ts`:
-
-       { code: "es", label: "Espanol", dir: "ltr" }
-
-4. Mirror the same steps in `backend/src/i18n/locales/` so server-rendered
-   strings (error messages, email templates) are translated too.
-
-5. Open a PR. No other code changes are needed.
+monizeAUD ships in English alone: `en/` (Australian and Commonwealth spelling:
+`colour`, `favourite`, `cheque`) and its regional variants `en-US`, `en-GB` and
+`en-CA`. The other languages were removed so that no change ever needs
+translating. Do not add another language folder.
 
 ## Regional variants (lean overrides)
 
@@ -66,7 +51,8 @@ base and inherits everything else per key at load time.
 
 ## Testing locally
 
-- Change the language in **Settings -> Preferences**.
+- Change the language (English or a regional variant, or the pseudo-locale in
+  a development build) in **Settings -> Preferences**.
 - The pseudo-locale `xx` (visible in dev builds only) wraps every translated
   string with `[XX-...-XX]` markers, making it easy to spot strings that
   haven't been extracted yet.
@@ -108,8 +94,8 @@ working without mocking next-intl.
 ## Namespaces
 
 The catalogue is split into small files by feature area. To add a new
-namespace, add it to the `NAMESPACES` array in `src/i18n/messages.ts` and
-create matching JSON files for every locale.
+namespace, add it to the `NAMESPACES` array in `src/i18n/messages.ts`, create
+the JSON file under `en/`, and run `npm run i18n:pseudo`.
 
 | Namespace               | Contents                                                  |
 |-------------------------|-----------------------------------------------------------|

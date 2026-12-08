@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import {
   DEFAULT_LOCALE,
+  HAS_LANGUAGE_CHOICE,
   SUPPORTED_LOCALES,
   SUPPORTED_LOCALE_CODES,
   detectBrowserLocale,
@@ -16,6 +17,12 @@ describe('i18n config', () => {
   describe('SUPPORTED_LOCALES', () => {
     it('includes the default locale', () => {
       expect(SUPPORTED_LOCALE_CODES).toContain(DEFAULT_LOCALE);
+    });
+
+    it('ships English, its regional variants and, outside production, the pseudo-locale only', () => {
+      expect([...SUPPORTED_LOCALE_CODES]).toEqual(['en', 'en-US', 'en-CA', 'en-GB', 'xx']);
+      // The pickers stay available outside production for the pseudo-locale.
+      expect(HAS_LANGUAGE_CHOICE).toBe(true);
     });
 
     it('exposes a label and direction for each locale', () => {
@@ -74,6 +81,10 @@ describe('i18n config', () => {
       expect(matchAcceptLanguage('en-US,en;q=0.9')).toBe('en-US');
     });
 
+    it('reads a removed language as English', () => {
+      expect(matchAcceptLanguage('fr-FR,fr;q=0.9')).toBe(DEFAULT_LOCALE);
+    });
+
     it('strips an unsupported region tag to the primary subtag', () => {
       expect(matchAcceptLanguage('en-AU,en;q=0.9')).toBe('en');
     });
@@ -100,7 +111,7 @@ describe('i18n config', () => {
 
   describe('getLocaleLabel', () => {
     it('returns the native label for a known locale', () => {
-      expect(getLocaleLabel('de')).toBe('Deutsch');
+      expect(getLocaleLabel('en')).toBe('English');
       expect(getLocaleLabel('en-GB')).toBe('English (UK)');
     });
 
@@ -122,13 +133,18 @@ describe('i18n config', () => {
     });
 
     it('matches the browser languages against supported locales', () => {
-      setLanguages(['fr-FR', 'fr']);
-      expect(detectBrowserLocale()).toBe('fr');
+      setLanguages(['en-AU', 'en']);
+      expect(detectBrowserLocale()).toBe('en');
     });
 
     it('prefers an exact supported regional match', () => {
       setLanguages(['en-GB', 'en']);
       expect(detectBrowserLocale()).toBe('en-GB');
+    });
+
+    it('reads a removed language as English', () => {
+      setLanguages(['fr-FR', 'fr']);
+      expect(detectBrowserLocale()).toBe('en');
     });
 
     it('always resolves to a supported locale', () => {

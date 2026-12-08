@@ -198,7 +198,7 @@ Once your account is created, two short screens follow before the dashboard:
 
    ![Secure Your Account: the optional two-factor setup after registration](images/getting-started-secure-account.png)
 
-2. **Set Your Preferences** asks for the **Language** of the interface and your **Default currency**. Click **Continue** to save them, or **Skip for now** to keep the defaults. Both can be changed later in Settings.
+2. **Set Your Preferences** asks for the **Language** (English or one of its regional spellings) and your **Default currency**. Click **Continue** to save them, or **Skip for now** to keep the defaults. Both can be changed later in Settings.
 
    ![Set Your Preferences: language and default currency](images/getting-started-preferences.png)
 
@@ -214,7 +214,7 @@ Your default currency is the primary currency used for reporting and net worth c
 
 ### Setting Up Categories
 
-A new account starts with no categories. Open **Tools > Categories** and click **Import Default Categories** to start from a ready-made set of income and expense categories: pick your **Country** to also get its tax and benefit categories, and the **Language** the names are created in. Or click **Create Your Own** to build the list yourself. See [Categories and Payees](categories-and-payees.md) for the details.
+A new account starts with no categories. Open **Tools > Categories** and click **Import Default Categories** to start from a ready-made set of income and expense categories: pick your **Country** to also get its tax and benefit categories, and the **Language** (English spelling) the names are created in. Or click **Create Your Own** to build the list yourself. See [Categories and Payees](categories-and-payees.md) for the details.
 
 If you are about to import from Quicken or Microsoft Money, you can skip this: the import creates the categories your file uses.
 
@@ -284,6 +284,8 @@ The instance administrator also sees an **Admin** menu with **User Management**,
 
 ### Header Buttons
 
+The left-hand end of the bar has a **Back** arrow that returns you to the screen you were on before, as a browser's Back button would. It is greyed out on the first screen you open.
+
 The right-hand side of the bar holds:
 
 - **Search** -- The magnifying glass (a **Search or jump to** field in the Folio and Pebble styles) opens the command palette (see [Searching the Guide](#searching-the-guide)) to find an account, payee, category, bill, security, report, setting or transaction from anywhere; the same box opens with **Ctrl+K** (**Cmd+K** on a Mac)
@@ -343,7 +345,6 @@ A few things to know:
 
 - **The guide comes with your Monize.** The panel shows the guide for the version you are running, screenshots included, so it works without an internet connection. Each screenshot matches the light or dark theme Monize is in, and switches when you change the theme. Under each one, **View screenshot on monize.net** opens the same picture on this website.
 - **Ctrl-click, Cmd-click or middle-click the ? icon** to open the page on monize.net in a new tab instead of in the panel. If the guide cannot be loaded, the icon does that for a plain click too.
-- **The guide is in English**, whatever language Monize is set to. In another language the panel says so at the top; the buttons and labels around it are translated.
 - **Settings > Help & Support** has a **Documentation** entry that opens the panel at the start of the guide.
 
 ---
