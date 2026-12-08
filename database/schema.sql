@@ -6314,6 +6314,7 @@ AS $$
       WHERE currency_code = p_code OR original_currency_code = p_code
     UNION ALL SELECT 1 FROM budgets WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM warranties WHERE currency_code = p_code
+    UNION ALL SELECT 1 FROM superannuation_settings WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM user_preferences WHERE default_currency = p_code
   )
 $$;
@@ -6359,6 +6360,7 @@ AS $$
       WHERE currency_code = p_code OR original_currency_code = p_code
     UNION ALL SELECT 1 FROM budgets WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM warranties WHERE currency_code = p_code
+    UNION ALL SELECT 1 FROM superannuation_settings WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM user_preferences WHERE default_currency = p_code
   )
 $$;
@@ -6467,6 +6469,8 @@ AS $$
       WHERE currency_code = p_code AND user_id <> p_user_id
     UNION ALL SELECT 1 FROM warranties
       WHERE currency_code = p_code AND user_id <> p_user_id
+    UNION ALL SELECT 1 FROM superannuation_settings
+      WHERE currency_code = p_code AND user_id <> p_user_id
     UNION ALL SELECT 1 FROM shared_groups g
       WHERE g.currency_code = p_code
         AND (g.owner_user_id <> p_user_id OR EXISTS (
@@ -6565,6 +6569,7 @@ AS $$
     UNION SELECT original_currency_code FROM scheduled_transactions WHERE user_id = p_user_id
     UNION SELECT currency_code FROM budgets WHERE user_id = p_user_id
     UNION SELECT currency_code FROM warranties WHERE user_id = p_user_id
+    UNION SELECT currency_code FROM superannuation_settings WHERE user_id = p_user_id
   ) referenced
   WHERE code IS NOT NULL
 $$;
