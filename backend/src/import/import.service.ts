@@ -92,6 +92,7 @@ import { TransactionRulesApplierService } from "../transaction-rules/transaction
 import { insertCategoryIfAbsent } from "./insert-category-if-absent";
 import { splitCategoryPath } from "./category-path.util";
 import { assertAccountCurrencyKindIn } from "../accounts/account-currency-kind.util";
+import { stampAccountsImported } from "../accounts/account-last-imported";
 import { TransactionsService } from "../transactions/transactions.service";
 import {
   fileDuplicateRows,
@@ -362,6 +363,7 @@ export class ImportService {
     }
 
     const affectedAccountIds = new Set<string>();
+    const importedAccountIds = new Set<string>();
     const settledScheduleIds = new Set<string>();
     const importStartTime = new Date();
     let hasInvestment = false;
@@ -546,6 +548,7 @@ export class ImportService {
           }
 
           affectedAccountIds.add(accountId);
+          importedAccountIds.add(accountId);
 
           const ctx: ImportContext = {
             manager,
@@ -670,6 +673,9 @@ export class ImportService {
           await ctx.bond?.guard.verify();
         }
 
+        // Each account a block of the file was imported into (not the transfer
+        // partners `affectedAccountIds` also holds), for its "Last Updated".
+        await stampAccountsImported(manager, userId, importedAccountIds);
         await this.rebuildImportedHoldings(manager, userId, affectedAccountIds);
 
         // Post-block cleanup: detect and remove Quicken merged split transfers
@@ -1813,6 +1819,8 @@ export class ImportService {
         // See the multi-account import: checked once, after the whole file.
         await ctx.bond?.guard.verify();
 
+        // The account the file was imported into, for its "Last Updated".
+        await stampAccountsImported(manager, userId, [accountId]);
         await this.rebuildImportedHoldings(manager, userId, affectedAccountIds);
       });
     } catch (error) {

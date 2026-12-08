@@ -68,6 +68,7 @@
       "status": "[XX-Status-XX]",
       "lastReconciled": "[XX-Last Reconciled-XX]",
       "unreconciled": "[XX-Unreconciled-XX]",
+      "lastUpdated": "[XX-Last Updated-XX]",
       "balance": "[XX-Balance-XX]",
       "actions": "[XX-Actions-XX]"
     },
@@ -116,6 +117,8 @@
     "neverReconciled": "[XX-Never-XX]",
     "lastReconciledOn": "[XX-Reconciled {date}-XX]",
     "neverReconciledCard": "[XX-Never reconciled-XX]",
+    "neverUpdated": "[XX-Never-XX]",
+    "lastUpdatedOn": "[XX-Updated {date}-XX]",
     "unreconciledCard": "[XX-{count, plural, one {{formatted} unreconciled} other {{formatted} unreconciled}}-XX]"
   },
   "contextMenu": {

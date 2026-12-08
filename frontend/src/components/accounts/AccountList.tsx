@@ -23,6 +23,7 @@ import {
   buildAccountActions,
   reconcileLedgerOf,
   unreconciledCountOf,
+  lastUpdatedOf,
   type AccountActionLabels,
 } from './AccountRow';
 import { ACCOUNT_COLUMN_TIER, ACCOUNT_TABLE_CONTAINER, accountActionDensity } from './account-list-columns';
@@ -58,7 +59,7 @@ import {
   type AccountListGroupBy,
 } from './account-list-grouping';
 
-type SortField = 'name' | 'type' | 'balance' | 'status' | 'lastReconciled' | 'unreconciled';
+type SortField = 'name' | 'type' | 'balance' | 'status' | 'lastReconciled' | 'unreconciled' | 'lastUpdated';
 type SortDirection = 'asc' | 'desc';
 
 /**
@@ -74,6 +75,7 @@ const SORT_FIELD_LABEL_KEYS = [
   { field: 'status', labelKey: 'list.columns.status' },
   { field: 'lastReconciled', labelKey: 'list.columns.lastReconciled' },
   { field: 'unreconciled', labelKey: 'list.columns.unreconciled' },
+  { field: 'lastUpdated', labelKey: 'list.columns.lastUpdated' },
   { field: 'balance', labelKey: 'list.columns.balance' },
 ] as const satisfies ReadonlyArray<{ field: SortField; labelKey: string }>;
 
@@ -506,6 +508,13 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
           // row) sorts below an account with nothing outstanding.
           comparison =
             (unreconciledCountOf(a.primary, a) ?? -1) - (unreconciledCountOf(b.primary, b) ?? -1);
+          break;
+        case 'lastUpdated':
+          // Ascending puts the stalest first: never imported (or not known)
+          // ahead of the oldest date, as Last Reconciled orders.
+          comparison =
+            (Date.parse(lastUpdatedOf(a.primary, a) ?? '') || 0) -
+            (Date.parse(lastUpdatedOf(b.primary, b) ?? '') || 0);
           break;
       }
       return sortDirection === 'asc' ? comparison : -comparison;
@@ -1037,6 +1046,17 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
                 />
               </th>
               <th
+                className={`${headerPadding} text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none ${ACCOUNT_COLUMN_TIER.lastUpdated} w-1 whitespace-nowrap`}
+                onClick={() => handleSort('lastUpdated')}
+              >
+                <ColumnSortLabel
+                  label={t('list.columns.lastUpdated')}
+                  field="lastUpdated"
+                  sortField={sortField}
+                  sortDirection={sortDirection}
+                />
+              </th>
+              <th
                 className={`${headerPadding} text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 select-none`}
                 onClick={() => handleSort('balance')}
               >
@@ -1124,6 +1144,7 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
                   <td className={ACCOUNT_COLUMN_TIER.status} aria-hidden="true" />
                   <td className={ACCOUNT_COLUMN_TIER.lastReconciled} aria-hidden="true" />
                   <td className={ACCOUNT_COLUMN_TIER.unreconciled} aria-hidden="true" />
+                  <td className={ACCOUNT_COLUMN_TIER.lastUpdated} aria-hidden="true" />
                   <td className={`${cellPadding} text-right whitespace-nowrap`}>
                     <GroupHeaderTotal
                       total={item.total}

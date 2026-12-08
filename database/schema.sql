@@ -240,6 +240,9 @@ CREATE TABLE accounts (
     -- The rule a loan's "Payment matching" created; a pointer for the UI only
     -- (FK added after transaction_rules).
     payment_matching_rule_id UUID,
+    -- When transactions were last brought in from outside: a file import's
+    -- commit, or a successful bank-sync download. NULL = never.
+    last_imported_at TIMESTAMPTZ,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_statement_due_day

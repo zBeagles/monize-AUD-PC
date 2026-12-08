@@ -8,6 +8,7 @@ import {
   buildAccountActions,
   reconcileLedgerOf,
   unreconciledCountOf,
+  lastUpdatedOf,
 } from './AccountRow';
 import { ACCOUNT_COLUMN_TIER, ACCOUNT_NAME_CELL_FLEX } from './account-list-columns';
 import type { LogicalAccount } from '@/lib/logical-accounts';
@@ -1620,13 +1621,56 @@ describe('AccountRow', () => {
       expect(screen.getByText('Never reconciled')).toBeInTheDocument();
     });
   });
+  describe('Last Updated', () => {
+    const lastUpdatedCell = (container: HTMLElement) =>
+      (Array.from(container.querySelectorAll('tr > td')) as HTMLElement[])[5];
+
+    it('shows the day the account was last imported or downloaded', () => {
+      const { container } = renderAccountRow(
+        createDefaultProps({ account: createAccount({ lastImportedAt: '2026-03-04T12:00:00.000Z' }) }),
+      );
+      expect(lastUpdatedCell(container).textContent).toMatch(/2026|04|Mar/);
+      expect(lastUpdatedCell(container).textContent).not.toBe('Never');
+    });
+
+    it('says Never for an account nothing was ever imported into, and nothing when the server did not say', () => {
+      const never = renderAccountRow(createDefaultProps({ account: createAccount({ lastImportedAt: null }) }));
+      expect(lastUpdatedCell(never.container).textContent).toBe('Never');
+      never.unmount();
+
+      const unknown = renderAccountRow(createDefaultProps({ account: createAccount({ lastImportedAt: undefined }) }));
+      expect(lastUpdatedCell(unknown.container).textContent).toBe('');
+    });
+
+    it('carries the date on the phone card', () => {
+      renderAccountRow(
+        createDefaultProps({ wrapped: true, account: createAccount({ lastImportedAt: '2026-03-04T12:00:00.000Z' }) }),
+      );
+      expect(screen.getByText(/^Updated /)).toBeInTheDocument();
+    });
+  });
+
+  describe('lastUpdatedOf', () => {
+    it('takes the later half of a linked investment pair', () => {
+      const primary = createAccount({ id: 'b', lastImportedAt: '2026-01-01T00:00:00.000Z' });
+      const cash = createAccount({ id: 'c', lastImportedAt: '2026-02-01T00:00:00.000Z' });
+      expect(lastUpdatedOf(primary, { cash } as never)).toBe('2026-02-01T00:00:00.000Z');
+      expect(lastUpdatedOf(primary, { cash: { ...cash, lastImportedAt: null } } as never)).toBe(
+        '2026-01-01T00:00:00.000Z',
+      );
+      expect(lastUpdatedOf({ ...primary, lastImportedAt: null }, { cash: { ...cash, lastImportedAt: null } } as never)).toBeNull();
+      expect(lastUpdatedOf({ ...primary, lastImportedAt: undefined })).toBeUndefined();
+    });
+  });
+
   // Balance outranks every column to its left: on a narrow table those drop
   // out (or, for the name, give up width) and Balance is always drawn.
   describe('column priority', () => {
-    it('drops Type, Status and both reconciliation columns before Balance', () => {
+    it('drops Type, Status, Last Updated and both reconciliation columns before Balance', () => {
       const { container } = renderAccountRow(createDefaultProps());
       const cells = Array.from(container.querySelectorAll('tr > td')) as HTMLElement[];
-      const [name, type, status, lastReconciled, unreconciled, balance] = cells;
+      const [name, type, status, lastReconciled, unreconciled, lastUpdated, balance] = cells;
+      expect(lastUpdated.className).toContain(ACCOUNT_COLUMN_TIER.lastUpdated);
       expect(name.className).toContain(ACCOUNT_NAME_CELL_FLEX);
       expect(type.className).toContain(ACCOUNT_COLUMN_TIER.type);
       expect(status.className).toContain(ACCOUNT_COLUMN_TIER.status);

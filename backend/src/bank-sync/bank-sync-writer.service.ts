@@ -72,6 +72,7 @@ import type {
   PlannedBankRow,
 } from "./bank-transaction-planner";
 import { BankSyncAccount } from "./entities/bank-sync-account.entity";
+import { stampAccountsImported } from "../accounts/account-last-imported";
 
 /** A bank balance that passed validation, at the column's money precision. */
 export interface NormalizedBankBalance {
@@ -641,6 +642,8 @@ export class BankSyncWriterService {
         leftForLater === 0,
         heldDuplicates,
       );
+      // The account's "Last Updated": the bank was read and the result is in.
+      await stampAccountsImported(m, userId, [accountId]);
 
       return {
         imported: created.length,

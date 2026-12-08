@@ -10,7 +10,10 @@ vi.mock('@/store/preferencesStore', () => ({
   ),
 }));
 
-vi.mock('@/lib/utils', () => ({
+vi.mock('@/lib/utils', async (importOriginal) => ({
+  // The real timezone helpers, so an instant lands on the right calendar day.
+  isoToDatetimeLocal: (await importOriginal<typeof import('@/lib/utils')>()).isoToDatetimeLocal,
+  resolveTimezone: (await importOriginal<typeof import('@/lib/utils')>()).resolveTimezone,
   formatDate: vi.fn((date: Date | string, fmt: string) => `formatted:${fmt}`),
   formatMonth: vi.fn((month: string, fmt: string) => `month:${fmt}`),
   formatDateWithoutYear: vi.fn(
@@ -73,5 +76,28 @@ describe('useDateFormat', () => {
     );
     const { result } = renderHook(() => useDateFormat());
     expect(result.current.formatDateWithoutYear('2025-01-15')).not.toContain('browser');
+  });
+});
+
+describe('useDateFormat formatInstantDate', () => {
+  afterEach(() => {
+    vi.mocked(usePreferencesStore).mockImplementation((selector: any) =>
+      selector({ preferences: { dateFormat: 'YYYY-MM-DD' } }),
+    );
+  });
+
+  it('dates an instant on the calendar of the timezone the user chose', () => {
+    vi.mocked(usePreferencesStore).mockImplementation((selector: any) =>
+      selector({ preferences: { dateFormat: 'YYYY-MM-DD', timezone: 'Australia/Adelaide' } }),
+    );
+    const { result } = renderHook(() => useDateFormat());
+    // 15:00 UTC is 01:30 the next morning in Adelaide (UTC+10:30).
+    result.current.formatInstantDate('2026-03-04T15:00:00.000Z');
+    expect(vi.mocked(formatDateUtil)).toHaveBeenLastCalledWith('2026-03-05', 'YYYY-MM-DD', undefined);
+  });
+
+  it('says nothing for an unparseable instant', () => {
+    const { result } = renderHook(() => useDateFormat());
+    expect(result.current.formatInstantDate('not a date')).toBe('');
   });
 });

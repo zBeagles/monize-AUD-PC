@@ -89,6 +89,23 @@ export function useDateFormat() {
   );
 
   /**
+   * An instant as a date alone, on the calendar of the timezone the user chose
+   * in Preferences: the day `formatDateTime` would print, without the time.
+   */
+  const formatInstantDate = useCallback(
+    (isoInstant: string): string => {
+      if (Number.isNaN(Date.parse(isoInstant))) return '';
+      try {
+        const local = isoToDatetimeLocal(isoInstant, resolveTimezone(timezone));
+        return formatDate(local.slice(0, 10));
+      } catch {
+        return '';
+      }
+    },
+    [formatDate, timezone],
+  );
+
+  /**
    * The short zone name for the user's timezone at a given instant, e.g. "EDT".
    * Named at the instant because it changes across a daylight-saving boundary.
    */
@@ -109,6 +126,7 @@ export function useDateFormat() {
 
   return {
     formatDate,
+    formatInstantDate,
     formatDateWithoutYear,
     formatMonth,
     formatDateTime,

@@ -73,6 +73,7 @@ export function AccountGroupSubtotalRow({
           <td className={ACCOUNT_COLUMN_TIER.status} aria-hidden="true" />
           <td className={ACCOUNT_COLUMN_TIER.lastReconciled} aria-hidden="true" />
           <td className={ACCOUNT_COLUMN_TIER.unreconciled} aria-hidden="true" />
+          <td className={ACCOUNT_COLUMN_TIER.lastUpdated} aria-hidden="true" />
           <td className={`${cellPadding} text-right whitespace-nowrap`}>{figure}</td>
           <td
             className="hidden min-[480px]:table-cell sticky right-0 bg-gray-50 dark:bg-gray-800"

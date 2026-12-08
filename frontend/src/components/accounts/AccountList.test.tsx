@@ -270,7 +270,7 @@ describe('AccountList', () => {
       resizeTable(1000);
       expect(screen.getByRole('button', { name: 'Edit' })).toHaveTextContent('');
 
-      resizeTable(1400);
+      resizeTable(1500);
       expect(screen.getByRole('button', { name: 'Edit' })).toHaveTextContent('Edit');
     } finally {
       vi.unstubAllGlobals();

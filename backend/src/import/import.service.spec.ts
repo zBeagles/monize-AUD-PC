@@ -669,6 +669,34 @@ describe("ImportService", () => {
       );
     });
 
+    describe("the account's last-imported date", () => {
+      const stampCalls = () =>
+        (mockQueryRunner.query.mock.calls as unknown[][]).filter(
+          ([sql]) =>
+            typeof sql === "string" && sql.includes("SET last_imported_at"),
+        );
+
+      it("stamps the account the file was imported into, in the import's transaction", async () => {
+        await service.importQifFile(userId, makeBaseDto());
+
+        const calls = stampCalls();
+        expect(calls).toHaveLength(1);
+        expect(calls[0][1]).toEqual([userId, ["acct-1"]]);
+      });
+
+      it("stamps nothing when the import is refused before it writes", async () => {
+        accountsRepository.findOne.mockResolvedValue({
+          ...mockChequingAccount,
+          isClosed: true,
+        });
+
+        await expect(
+          service.importQifFile(userId, makeBaseDto()),
+        ).rejects.toThrow("The account is closed");
+        expect(stampCalls()).toHaveLength(0);
+      });
+    });
+
     describe("validation", () => {
       it("throws BadRequestException for invalid QIF content", async () => {
         mockedValidateQifContent.mockReturnValue({

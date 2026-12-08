@@ -229,6 +229,7 @@ export const RULES: Record<string, TableRules> = {
     amortization_months: keep,
     original_principal: scale,
     payment_matching_rule_id: keep,
+    last_imported_at: keep, // a date, like created_at
     created_at: keep,
     updated_at: keep,
   },

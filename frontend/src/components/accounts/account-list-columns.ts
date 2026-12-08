@@ -12,8 +12,8 @@ import type { DensityLevel } from '@/hooks/useTableDensity';
  * breakpoint brought columns in before the table could hold them -- the same
  * reason `register-columns.ts` gives for the register.
  *
- * Least important first to go: the two reconciliation columns, then Status,
- * then Type. The Account Name column yields width rather than disappearing
+ * Least important first to go: the two reconciliation columns, then Last
+ * Updated, then Status, then Type. The Account Name column yields width rather than disappearing
  * (`ACCOUNT_NAME_CELL_FLEX`).
  *
  * The thresholds are measured, not estimated: the tier table rendered with the
@@ -22,7 +22,9 @@ import type { DensityLevel } from '@/hooks/useTableDensity';
  * and es, with a credit-card row, a combined investment row and a foreign
  * currency figure. The widest locale needed 676px for Type, 776px for Status
  * and 1176px for the reconciliation pair; each tier adds headroom on top for
- * longer names and larger balances. Density does not change which columns
+ * longer names and larger balances. Last Updated (one date) came later and
+ * was placed by its width, a date column like Last Reconciled: about 100px,
+ * so it joins at 900px and moves the reconciliation pair to 1300px. Density does not change which columns
  * exist, so the one set of tiers holds at every density.
  */
 export const ACCOUNT_TABLE_CONTAINER = '@container';
@@ -30,8 +32,9 @@ export const ACCOUNT_TABLE_CONTAINER = '@container';
 export const ACCOUNT_COLUMN_TIER = {
   type: 'hidden @min-[700px]:table-cell',
   status: 'hidden @min-[800px]:table-cell',
-  lastReconciled: 'hidden @min-[1200px]:table-cell',
-  unreconciled: 'hidden @min-[1200px]:table-cell',
+  lastUpdated: 'hidden @min-[900px]:table-cell',
+  lastReconciled: 'hidden @min-[1300px]:table-cell',
+  unreconciled: 'hidden @min-[1300px]:table-cell',
 } as const;
 
 /**
@@ -47,12 +50,12 @@ export const ACCOUNT_NAME_CELL_FLEX = 'max-w-[50vw] min-[480px]:w-full min-[480p
 /**
  * The narrowest table that holds Normal's text action buttons (Details, Edit,
  * Reconcile, Close, Delete) beside every column: 1376px measured in de, the
- * widest locale. They take ~300px (~400px in German) against ~150px as icons,
+ * widest locale, plus the ~100px Last Updated added since. They take ~300px (~400px in German) against ~150px as icons,
  * so below this Normal draws the icon buttons Compact uses, and Balance stays
  * clear of the sticky Actions column. Unlike the tiers this cannot be a
  * container query: it picks which buttons render, not whether a cell shows.
  */
-export const ACCOUNT_ACTION_LABELS_MIN_WIDTH = 1400;
+export const ACCOUNT_ACTION_LABELS_MIN_WIDTH = 1500;
 
 /**
  * The density the row actions render at for a table `tableWidth` px wide;

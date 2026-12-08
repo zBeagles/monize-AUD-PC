@@ -397,6 +397,12 @@ export class Account {
   @JoinColumn({ name: "payment_matching_rule_id" })
   paymentMatchingRule?: TransactionRule | null;
 
+  // When transactions were last brought in from outside: a file import's
+  // commit or a successful bank-sync download (`stampAccountsImported`).
+  // Never set from a request; null means never.
+  @Column({ type: "timestamptz", name: "last_imported_at", nullable: true })
+  lastImportedAt: Date | null;
+
   @CreateDateColumn({ name: "created_at" })
   createdAt: Date;
 

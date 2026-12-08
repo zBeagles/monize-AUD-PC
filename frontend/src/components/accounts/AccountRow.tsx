@@ -94,6 +94,25 @@ function lastReconciledOf(
 }
 
 /**
+ * When the row's transactions were last imported or downloaded, as an ISO
+ * instant: the later of the two halves for a linked investment pair, since a
+ * file can go into either. `null` when neither half ever was; `undefined`
+ * when the server did not say (a backend that predates the field), which the
+ * column leaves blank rather than calling "Never".
+ */
+export function lastUpdatedOf(
+  account: Account,
+  logical?: LogicalAccount,
+): string | null | undefined {
+  const halves = logical?.cash ? [account, logical.cash] : [account];
+  const known = halves.map((half) => half.lastImportedAt).filter((v) => v !== undefined);
+  if (known.length === 0) return undefined;
+  const dates = known.filter((v): v is string => typeof v === 'string');
+  if (dates.length === 0) return null;
+  return dates.reduce((latest, d) => (Date.parse(d) > Date.parse(latest) ? d : latest));
+}
+
+/**
  * What the Unreconciled column says about a row: how many rows the reconcile
  * screen would list for its ledger, or null when it has no ledger to reconcile
  * or the count is not known (a joint row, which only its owner reconciles).
@@ -489,9 +508,10 @@ export const AccountRow = memo(function AccountRow({
   onToggleNetWorthExclusion,
 }: AccountRowProps) {
   const t = useTranslations('accounts');
-  const { formatDate } = useDateFormat();
+  const { formatDate, formatInstantDate, formatDateTime } = useDateFormat();
   const { formatNumber } = useNumberFormat();
   const lastReconciled = lastReconciledOf(account, logical);
+  const lastUpdated = lastUpdatedOf(account, logical);
   const unreconciledCount = unreconciledCountOf(account, logical);
   // Every figure in the row is in the account's own currency, named when that
   // is not the reader's. `Number` because a decimal column can arrive as text.
@@ -755,6 +775,11 @@ export const AccountRow = memo(function AccountRow({
                     : t('row.neverReconciledCard')}
                 </span>
               )}
+              {typeof lastUpdated === 'string' && (
+                <span className="text-xs text-gray-500 dark:text-gray-400" title={formatDateTime(lastUpdated)}>
+                  {t('row.lastUpdatedOn', { date: formatInstantDate(lastUpdated) })}
+                </span>
+              )}
               {unreconciledCount !== null && (
                 <span className="text-xs text-gray-500 dark:text-gray-400">
                   {t('row.unreconciledCard', {
@@ -848,6 +873,16 @@ export const AccountRow = memo(function AccountRow({
       </td>
       <td className={`${cellPadding} whitespace-nowrap ${ACCOUNT_COLUMN_TIER.unreconciled} text-right text-sm text-gray-500 dark:text-gray-400`}>
         {unreconciledCount === null ? null : formatNumber(unreconciledCount, 0)}
+      </td>
+      <td
+        className={`${cellPadding} whitespace-nowrap ${ACCOUNT_COLUMN_TIER.lastUpdated} text-sm text-gray-500 dark:text-gray-400`}
+        title={typeof lastUpdated === 'string' ? formatDateTime(lastUpdated) : undefined}
+      >
+        {lastUpdated === undefined
+          ? null
+          : lastUpdated === null
+            ? t('row.neverUpdated')
+            : formatInstantDate(lastUpdated)}
       </td>
       <td className={`${cellPadding} whitespace-nowrap text-right ${account.isClosed ? 'opacity-50' : ''}`}>
         {balance.figure}

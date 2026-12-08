@@ -987,6 +987,33 @@ describe("Bank sync (integration)", () => {
       expect(await count("bank_sync_imported_transactions")).toBe(0);
     });
 
+    it("stamps the linked account's last-imported date on a successful sync", async () => {
+      const lastImportedAt = async () =>
+        (
+          await query<{ last_imported_at: Date | null }>(
+            `SELECT last_imported_at FROM accounts WHERE id = $1`,
+            [accountId],
+          )
+        )[0].last_imported_at;
+      expect(await lastImportedAt()).toBeNull();
+
+      await sync();
+
+      expect(await lastImportedAt()).toBeInstanceOf(Date);
+    });
+
+    it("leaves the account's last-imported date alone when the write is refused", async () => {
+      await db.query(`UPDATE accounts SET is_closed = true WHERE id = $1`, [
+        accountId,
+      ]);
+      await expect(sync()).rejects.toBeInstanceOf(BadRequestException);
+      const [row] = await query<{ last_imported_at: Date | null }>(
+        `SELECT last_imported_at FROM accounts WHERE id = $1`,
+        [accountId],
+      );
+      expect(row.last_imported_at).toBeNull();
+    });
+
     it("refuses the whole write when the cut-off changed during the fetch, and last_success_at does not move", async () => {
       // A first sync records a success, so there is a last_success_at to protect.
       bankReturns([]);
