@@ -295,6 +295,7 @@ CREATE TABLE categories (
     category_type VARCHAR(10) NOT NULL DEFAULT 'expense',
     auto_sign BOOLEAN,
     is_system BOOLEAN DEFAULT false, -- system categories can't be deleted
+    tax_deductible BOOLEAN NOT NULL DEFAULT false, -- Tax Summary deductions; a child inherits its parent's flag
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, name, parent_id),
     CONSTRAINT chk_categories_category_type
@@ -1733,6 +1734,8 @@ CREATE TABLE user_preferences (
     two_factor_enabled BOOLEAN DEFAULT false,
     getting_started_dismissed BOOLEAN DEFAULT false,
     week_starts_on SMALLINT DEFAULT 1,
+    -- Month (1-12) the financial year starts; FY N ends in calendar year N.
+    financial_year_start_month SMALLINT NOT NULL DEFAULT 7,
     budget_digest_enabled BOOLEAN DEFAULT true,
     budget_digest_day VARCHAR(10) DEFAULT 'MONDAY',
     favourite_report_ids TEXT[] DEFAULT '{}',
@@ -1766,7 +1769,9 @@ CREATE TABLE user_preferences (
     CONSTRAINT user_preferences_recent_transactions_limit_check
       CHECK (recent_transactions_limit BETWEEN 1 AND 20),
     CONSTRAINT user_preferences_default_map_provider_check
-      CHECK (default_map_provider IN ('device','openstreetmap','google','apple','bing','waze'))
+      CHECK (default_map_provider IN ('device','openstreetmap','google','apple','bing','waze')),
+    CONSTRAINT user_preferences_financial_year_start_month_check
+      CHECK (financial_year_start_month BETWEEN 1 AND 12)
 );
 
 -- Auto Backup Settings (per-user configuration for automatic backups to a folder)
@@ -2071,7 +2076,7 @@ CREATE TRIGGER trg_eac_reject_legacy_token_rotation
 
 -- Custom Reports (user-defined configurable reports)
 -- view_type: TABLE, LINE_CHART, BAR_CHART, PIE_CHART
--- timeframe_type: LAST_7_DAYS, LAST_30_DAYS, LAST_MONTH, LAST_3_MONTHS, LAST_6_MONTHS, LAST_12_MONTHS, LAST_YEAR, YEAR_TO_DATE, CUSTOM
+-- timeframe_type: LAST_7_DAYS, LAST_30_DAYS, LAST_MONTH, LAST_3_MONTHS, LAST_6_MONTHS, LAST_12_MONTHS, LAST_YEAR, YEAR_TO_DATE, FINANCIAL_YEAR_TO_DATE, LAST_FINANCIAL_YEAR, CUSTOM
 -- group_by: NONE, CATEGORY, PAYEE, MONTH, WEEK, DAY
 -- filters: { accountIds?: string[], categoryIds?: string[], payeeIds?: string[], searchText?: string }
 -- config: {
@@ -3643,6 +3648,21 @@ CREATE TABLE push_instance_config (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- The deployment-wide Windows notifications switch (migration
+-- 20261207235734_desktop_notification_config), set on the admin Notifications page beside the
+-- browser push switch. Off makes the desktop app raise no Windows notification
+-- for any account; each account's per-category Windows column
+-- (notification_preferences.desktop) applies only while it is on. An absent row
+-- reads as on. Singleton, no owner column, so RLS-exempt (see the marker block
+-- at the foot of the RLS section). Not exported by a backup
+-- (INTENTIONALLY_EXCLUDED_TABLES): it is a setting of the deployment, not of
+-- an account.
+CREATE TABLE desktop_notification_config (
+    id BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (id),
+    windows_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ---------------------------------------------------------------------------
 -- OIDC provider signing keys (migration 186).
 --
@@ -3954,6 +3974,45 @@ CREATE TABLE loan_fees (
 CREATE INDEX idx_loan_fees_user ON loan_fees(user_id);
 CREATE INDEX idx_loan_fees_category ON loan_fees(category_id);
 
+-- Australian superannuation (migration 20261206225249_superannuation.sql,
+-- docs/specs/superannuation.md): which investment accounts are super funds,
+-- and the owner's caps and the categories that classify fund rows.
+CREATE TABLE superannuation_funds (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    -- The brokerage half of an investment pair, or a standalone investment
+    -- account; its linked cash half belongs to the same fund.
+    account_id UUID NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    -- When the member meets a condition of release; NULL when not said.
+    preservation_date DATE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_superannuation_funds_account UNIQUE (account_id)
+);
+
+CREATE INDEX idx_superannuation_funds_user ON superannuation_funds(user_id);
+
+CREATE TABLE superannuation_settings (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    -- Yearly caps, in currency_code; the owner keeps them current.
+    concessional_cap NUMERIC(24, 8) NOT NULL,
+    non_concessional_cap NUMERIC(24, 8) NOT NULL,
+    currency_code VARCHAR(3) NOT NULL REFERENCES currencies(code),
+    -- The category each kind of fund row carries; a role left NULL is not counted.
+    employer_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    salary_sacrifice_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    personal_concessional_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    non_concessional_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    fees_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    insurance_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    tax_category_id UUID REFERENCES categories(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_superannuation_settings_user UNIQUE (user_id),
+    CONSTRAINT chk_superannuation_settings_caps CHECK (concessional_cap >= 0 AND non_concessional_cap >= 0)
+);
+
 -- Category type triggers and the FIT backstop (migration 20261126214741_category_type_transfer.sql).
 -- After every table they read.
 -- Whether a category row, or a setting a later write copies onto one, holds the
@@ -4176,6 +4235,14 @@ CREATE TRIGGER trg_sched_overrides_category_fits_update
 
 CREATE TRIGGER update_loan_fees_updated_at
   BEFORE UPDATE ON loan_fees
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_superannuation_funds_updated_at
+  BEFORE UPDATE ON superannuation_funds
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_superannuation_settings_updated_at
+  BEFORE UPDATE ON superannuation_settings
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- ---------------------------------------------------------------------------
@@ -4813,6 +4880,8 @@ DECLARE
         'scheduled_investment_charges',
         'scheduled_transactions',
         'securities',
+        'superannuation_funds',
+        'superannuation_settings',
         'transaction_attachments',
         'transaction_rule_applications',
         'transaction_rules',
@@ -5444,6 +5513,7 @@ CREATE POLICY emergency_access_contacts_isolation ON emergency_access_contacts
 -- rls-exempt: bond_programs
 -- rls-exempt: bond_terms_versions
 -- rls-exempt: currencies
+-- rls-exempt: desktop_notification_config
 -- rls-exempt: exchange_rate_coverage
 -- rls-exempt: exchange_rates
 -- rls-exempt: fetch_sync
@@ -6285,6 +6355,7 @@ AS $$
       WHERE currency_code = p_code OR original_currency_code = p_code
     UNION ALL SELECT 1 FROM budgets WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM warranties WHERE currency_code = p_code
+    UNION ALL SELECT 1 FROM superannuation_settings WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM user_preferences WHERE default_currency = p_code
   )
 $$;
@@ -6330,6 +6401,7 @@ AS $$
       WHERE currency_code = p_code OR original_currency_code = p_code
     UNION ALL SELECT 1 FROM budgets WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM warranties WHERE currency_code = p_code
+    UNION ALL SELECT 1 FROM superannuation_settings WHERE currency_code = p_code
     UNION ALL SELECT 1 FROM user_preferences WHERE default_currency = p_code
   )
 $$;
@@ -6438,6 +6510,8 @@ AS $$
       WHERE currency_code = p_code AND user_id <> p_user_id
     UNION ALL SELECT 1 FROM warranties
       WHERE currency_code = p_code AND user_id <> p_user_id
+    UNION ALL SELECT 1 FROM superannuation_settings
+      WHERE currency_code = p_code AND user_id <> p_user_id
     UNION ALL SELECT 1 FROM shared_groups g
       WHERE g.currency_code = p_code
         AND (g.owner_user_id <> p_user_id OR EXISTS (
@@ -6536,6 +6610,7 @@ AS $$
     UNION SELECT original_currency_code FROM scheduled_transactions WHERE user_id = p_user_id
     UNION SELECT currency_code FROM budgets WHERE user_id = p_user_id
     UNION SELECT currency_code FROM warranties WHERE user_id = p_user_id
+    UNION SELECT currency_code FROM superannuation_settings WHERE user_id = p_user_id
   ) referenced
   WHERE code IS NOT NULL
 $$;

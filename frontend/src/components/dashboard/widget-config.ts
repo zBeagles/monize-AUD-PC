@@ -11,9 +11,9 @@ import { RECURRING_EXPENSE_RANGES, type RecurringExpenseRange } from '@/types/bu
 import { PORTFOLIO_CHART_RANGES } from '@/components/investments/portfolio-range-window';
 
 /** Range presets offered by the transaction-based spending/income widgets. */
-export const SPENDING_RANGES = ['mtd', '1m', '3m', '6m', '1y', 'ytd'] as const;
+export const SPENDING_RANGES = ['mtd', '1m', '3m', '6m', '1y', 'ytd', 'fytd'] as const;
 /** Range presets for month-trend widgets. */
-export const TREND_RANGES = ['6m', 'ytd', '1y', '2y'] as const;
+export const TREND_RANGES = ['6m', 'ytd', 'fytd', '1y', '2y'] as const;
 /**
  * Range presets for the portfolio value widget. 1W and MTD are measured from
  * the prior close (`PRIOR_CLOSE_BASELINE_RANGES`), which the daily series this
@@ -112,11 +112,14 @@ export interface GeographicConfig {
  * Upcoming Bills settings.
  *
  * `scope` is which occurrences the widget lists: `dueSoon` keeps the reminder
- * window each schedule carries, `all` shows every active schedule's next
+ * window each schedule carries, `week` is what is overdue plus the next seven
+ * days (the Home page's default), `all` shows every active schedule's next
  * occurrence however far off it is. `view` picks the list or the month grid.
  */
+export type UpcomingBillsScope = 'dueSoon' | 'week' | 'all';
+
 export interface UpcomingBillsConfig {
-  scope: 'dueSoon' | 'all';
+  scope: UpcomingBillsScope;
   view: 'list' | 'calendar';
 }
 
@@ -203,6 +206,12 @@ export const GEOGRAPHIC_ALLOCATION_DEFAULT: GeographicConfig = {
 // as a list.
 export const UPCOMING_BILLS_DEFAULT: UpcomingBillsConfig = {
   scope: 'dueSoon',
+  view: 'list',
+};
+
+// The Home page's bills section: overdue and the week ahead.
+export const HOME_UPCOMING_BILLS_DEFAULT: UpcomingBillsConfig = {
+  scope: 'week',
   view: 'list',
 };
 
