@@ -33,6 +33,7 @@ import {
   TOOLS_LINKS,
   ADMIN_LINKS,
   NAV_ICONS,
+  HOME_LINK,
 } from '@/lib/nav-links';
 import toast from 'react-hot-toast';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
@@ -95,6 +96,8 @@ export function AppHeader() {
     visibleAiLinks,
     showAiMenu,
   } = useVisibleNavLinks();
+  // Home leads the owner's main links; a delegate's landing stays the dashboard.
+  const headerNavLinks = isDelegateView ? visibleNavLinks : [HOME_LINK, ...visibleNavLinks];
   const helpEntries = useHelpMenuEntries();
   const [toolsOpen, setToolsOpen] = useState(false);
   // A tour step can ask for the menu to be open so it can describe what is
@@ -296,7 +299,7 @@ export function AppHeader() {
                   setMobileMenuOpen(false);
                   void handleLogout();
                 }}
-                navLinks={visibleNavLinks.map((l) => ({
+                navLinks={headerNavLinks.map((l) => ({
                   href: l.href,
                   label: t(l.labelKey),
                 }))}
@@ -334,7 +337,7 @@ export function AppHeader() {
               visibleToolsLinks.length > 0 ||
               showAiMenu) && (
               <nav className="ui-nav hidden xl:ml-8 xl:flex xl:items-center xl:space-x-4">
-                {visibleNavLinks.map((link) => (
+                {headerNavLinks.map((link) => (
                   <button
                     key={link.href}
                     {...NAV_TOUR_ANCHORS[link.href]}

@@ -270,6 +270,15 @@ describe('AppHeader', () => {
     expect(mockPush).toHaveBeenCalledWith('/transactions');
   });
 
+  it('leads the desktop nav with Home, which opens the Home page', () => {
+    render(<AppHeader />);
+    const nav = document.querySelector('nav.ui-nav') as HTMLElement;
+    const links = [...nav.querySelectorAll('button.ui-nav-link')].map((b) => b.textContent);
+    expect(links[0]).toBe('Home');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Home' })[0]);
+    expect(mockPush).toHaveBeenCalledWith('/home');
+  });
+
   it('navigates to settings when settings button is clicked', () => {
     render(<AppHeader />);
     const settingsButton = screen.getByTitle('Settings');
