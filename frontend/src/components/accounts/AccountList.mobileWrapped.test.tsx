@@ -132,7 +132,7 @@ function renderList(accounts: Account[]) {
 /** Account rows: every body row except the group headers. */
 function accountRows(container: HTMLElement): HTMLTableRowElement[] {
   return Array.from(container.querySelectorAll('tbody tr')).filter(
-    (row) => !row.hasAttribute('aria-expanded'),
+    (row) => !row.hasAttribute('aria-expanded') && !row.classList.contains('ui-ledger-subtotal'),
   ) as HTMLTableRowElement[];
 }
 

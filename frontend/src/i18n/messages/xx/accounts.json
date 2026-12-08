@@ -54,6 +54,7 @@
     },
     "accountCount": "[XX-{filtered} of {total} accounts-XX]",
     "groupCount": "[XX-{count, plural, one {# account} other {# accounts}}-XX]",
+    "groupSubtotal": "[XX-{group} subtotal-XX]",
     "groupBy": {
       "label": "[XX-Group by-XX]",
       "type": "[XX-Group by Type-XX]",

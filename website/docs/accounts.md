@@ -200,7 +200,7 @@ On the **Financial Institutions** page, **New Institution** adds one with its **
 
 ## Account List
 
-The Accounts page lists all your accounts grouped by institution, the bank or provider each account belongs to, in alphabetical order with the accounts that have no institution last. Each group has its own subtotal. **Group by Type**, beside the filters, groups them by account type instead; **Group by Institution** goes back. Your choice is remembered, and **Clear Filters** leaves it as it is. Click a group's heading to fold it away.
+The Accounts page lists all your accounts grouped by institution, the bank or provider each account belongs to, in alphabetical order with the accounts that have no institution last. Each group has its own subtotal. **Group by Type**, beside the filters, groups them by account type instead; **Group by Institution** goes back. Your choice is remembered, and **Clear Filters** leaves it as it is. Each group ends with a subtotal row (for example **Westpac subtotal**) showing the group's total in your default currency. Click a group's heading to fold it away; a folded group shows its total on the heading.
 
 ![The Accounts page](images/accounts-list.png)
 

@@ -768,12 +768,15 @@ describe('AccountList', () => {
 
     // Groups are rendered Chequing → Savings regardless of input order.
     // rows[0] = table header, rows[1] = Chequing group header,
-    // rows[2] = Chequing account, rows[3] = Savings group header, rows[4] = Savings account.
+    // rows[2] = Chequing account, rows[3] = Chequing subtotal,
+    // rows[4] = Savings group header, rows[5] = Savings account, rows[6] = Savings subtotal.
     const rows = screen.getAllByRole('row');
     expect(rows[1]).toHaveTextContent('Chequing');
     expect(rows[2]).toHaveTextContent('Chequing Acct');
-    expect(rows[3]).toHaveTextContent('Savings');
-    expect(rows[4]).toHaveTextContent('Savings Acct');
+    expect(rows[3]).toHaveTextContent('Chequing subtotal');
+    expect(rows[4]).toHaveTextContent('Savings');
+    expect(rows[5]).toHaveTextContent('Savings Acct');
+    expect(rows[6]).toHaveTextContent('Savings subtotal');
   });
 
   it('sorts accounts by status', () => {
@@ -2534,6 +2537,34 @@ describe('AccountList', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Group by Type' }));
       expect(screen.getByText('Westpac Cheq')).toBeInTheDocument();
+    });
+
+    it('closes each expanded group with a subtotal row carrying its total', () => {
+      renderList();
+      const subtotals = Array.from(document.querySelectorAll<HTMLTableRowElement>('tr.ui-ledger-subtotal'));
+      expect(subtotals.map((row) => row.cells[0].textContent)).toEqual([
+        'ANZ subtotal',
+        'Bendigo Bank subtotal',
+        'Westpac subtotal',
+        'No institution subtotal',
+      ]);
+      // Westpac nets the card against the chequing account, as its header does.
+      expect(subtotals[2].textContent).toContain('$60.00');
+      // The row sits after the group's last account, not before it.
+      const westpacCard = screen.getByText('Westpac Card').closest('tr')!;
+      expect(westpacCard.compareDocumentPosition(subtotals[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      // Not a fold control.
+      expect(subtotals[2]).not.toHaveAttribute('aria-expanded');
+    });
+
+    it('drops the subtotal row of a folded group, whose header still shows the total', () => {
+      renderList();
+      const westpac = Array.from(document.querySelectorAll<HTMLTableRowElement>('tr[aria-expanded]')).find(
+        (row) => row.textContent?.includes('Westpac'),
+      )!;
+      fireEvent.click(westpac);
+      expect(screen.queryByText('Westpac subtotal')).not.toBeInTheDocument();
+      expect(westpac.textContent).toContain('$60.00');
     });
 
     it('falls back to the institution grouping when storage holds an unknown choice', () => {
