@@ -200,7 +200,7 @@ On the **Financial Institutions** page, **New Institution** adds one with its **
 
 ## Account List
 
-The Accounts page lists all your accounts grouped by type, each group with its own subtotal.
+The Accounts page lists all your accounts grouped by type, each group with its own subtotal. **Group by Institution**, beside the filters, groups them by the bank or provider each account belongs to instead, in alphabetical order with the accounts that have no institution last; **Group by Type** goes back. Your choice is remembered, and **Clear Filters** leaves it as it is. Click a group's heading to fold it away.
 
 ![The Accounts page](images/accounts-list.png)
 
@@ -451,7 +451,7 @@ Reconciliation helps you verify that your Monize records match your bank stateme
 
 ### How to Reconcile
 
-1. Click **Reconcile** on the account in the list (or on its detail page)
+1. Click **Reconcile** on the account in the list (or on its detail page, or in the toolbar above the Transactions list)
 2. In **Start Reconciliation**, enter the **Statement Date** and **Statement Ending Balance** from your bank, then click **Start Reconciliation**
 3. The **Unreconciled Transactions** up to the statement date are listed. Tick each one that appears on your statement (**Select All** and **Select None** help); transactions already cleared start ticked
 4. Watch the summary: **Statement Balance**, **Reconciled Balance**, the **Selected** total, and the **Difference**

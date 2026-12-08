@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { ActionHistoryPanel } from '@/components/layout/ActionHistoryPanel';
 import { HelpMenu } from '@/components/layout/HelpMenu';
+import { BackButton } from '@/components/layout/BackButton';
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
 import { CollapsedHeaderTitleView } from '@/components/layout/CollapsedHeaderTitleView';
 import { HEADER_SURFACE_CLASS } from '@/components/layout/FloatingPageBar';
@@ -262,6 +263,7 @@ export function AppHeader() {
       <div className="px-4 sm:px-6 lg:px-12">
         <div className="flex justify-between h-16">
           <div className="flex items-center max-xl:min-w-0 max-xl:flex-1 max-xl:pr-2">
+            <BackButton />
             {collapsedTitle ? (
               <CollapsedHeaderTitleView content={collapsedTitle} />
             ) : (
@@ -319,13 +321,13 @@ export function AppHeader() {
             >
               <Image
                 src="/icons/monize-logo-transparent.svg"
-                alt="Monize"
+                alt="Monize AUD"
                 width={32}
                 height={32}
                 className="ui-wordmark-logo rounded"
                 priority
               />
-              <span className="hidden xl:inline">Monize</span>
+              <span className="hidden xl:inline">Monize AUD</span>
             </button>
             {(!isDelegateView ||
               visibleNavLinks.length > 0 ||
