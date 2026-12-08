@@ -530,7 +530,7 @@ Each transaction has a reconciliation status:
 
 The status flow is typically: **Unreconciled** -> **Cleared** -> **Reconciled**
 
-Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. To reconcile a transaction in one click, use **Reconcile** in the row's actions (on a phone, long-press the transaction; in the Pebble style, it is in the panel beside the list). It is offered on unreconciled and cleared transactions you can edit. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
+Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. To reconcile a transaction in one click, use **Reconcile** in the row's actions or in the menu that opens when you right-click the transaction (in the Pebble style, it is in the panel beside the list). It is offered on unreconciled and cleared transactions you can edit. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
 
 ---
 

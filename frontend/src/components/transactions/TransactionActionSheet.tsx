@@ -20,7 +20,7 @@ interface TransactionActionSheetProps {
   onShareExpense?: (transaction: Transaction) => void;
   /** Confirm a provisional amount; offered only on a provisional row. */
   onConfirmAmount?: (transaction: Transaction) => void;
-  /** Mark the row reconciled; the list passes it only for a row that may be. */
+  /** Mark the row reconciled (the right-click menu); the list passes it only for a row that may be. */
   onReconcile?: (transaction: Transaction) => void;
   onDeleteClick: (transaction: Transaction) => void;
   onDateFilterClick?: (date: string) => void;
