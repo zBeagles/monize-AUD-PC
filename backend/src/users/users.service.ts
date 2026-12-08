@@ -312,6 +312,7 @@ export class UsersService {
     }
     if (dto.financialYearStartMonth !== undefined) {
       patch.financialYearStartMonth = dto.financialYearStartMonth;
+    }
     if (dto.allowExternalLookups !== undefined) {
       patch.allowExternalLookups = dto.allowExternalLookups;
     }

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { localeBase } from './config';
+import { SUPPORTED_LOCALE_CODES, localeBase } from './config';
 
 /**
  * Structural parity between the English source catalogs and every translated
@@ -16,6 +16,9 @@ import { localeBase } from './config';
  *
  * In both cases a placeholder referenced in a translation but not supplied by
  * the component would break interpolation, so that is guarded for every locale.
+ *
+ * monizeAUD is English only: besides `en` and the generated `xx`, only the
+ * regional English variants may ship, which the first block guards.
  */
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -215,5 +218,20 @@ describe.each(TRANSLATED_LOCALES)('locale "%s"', (locale) => {
         ).toEqual([]);
       }
     });
+  });
+});
+
+describe('frontend locales (English only)', () => {
+  it('ships only English catalogs: en, its regional variants, and xx', () => {
+    const folders = readdirSync(messagesDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    for (const folder of folders) {
+      expect([folder, folder === 'xx' || /^en(-[A-Z]{2})?$/.test(folder)]).toEqual([folder, true]);
+    }
+  });
+
+  it('lists only en, its regional variants, and xx outside production', () => {
+    expect([...SUPPORTED_LOCALE_CODES].sort()).toEqual(['en', 'en-CA', 'en-GB', 'en-US', 'xx'].sort());
   });
 });

@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
-import { localeBase } from "./config";
+import { SUPPORTED_LOCALE_CODES, localeBase } from "./config";
 
 /**
  * Structural parity between the English source catalogues and every translated
@@ -11,6 +11,9 @@ import { localeBase } from "./config";
  * nestjs-i18n fall back to `en` per key, so they are checked as a *subset* of
  * `en`. In both cases a `{{ placeholder }}` that drifts from the source would
  * interpolate nothing, so that is guarded for every locale under `locales/`.
+ *
+ * monizeAUD is English only: besides `en` and the generated `xx`, only the
+ * regional English variants may ship, which the first block guards.
  */
 
 const localesDir = join(__dirname, "locales");
@@ -117,5 +120,25 @@ describe.each(TRANSLATED_LOCALES)("backend locale '%s'", (locale) => {
         );
       }
     });
+  });
+});
+
+describe("backend locales (English only)", () => {
+  it("ships only English catalogs: en, its regional variants, and xx", () => {
+    const folders = readdirSync(localesDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    for (const folder of folders) {
+      expect([
+        folder,
+        folder === "xx" || /^en(-[A-Z]{2})?$/.test(folder),
+      ]).toEqual([folder, true]);
+    }
+  });
+
+  it("supports only en, its regional variants, and xx", () => {
+    expect([...SUPPORTED_LOCALE_CODES].sort()).toEqual(
+      ["en", "en-CA", "en-GB", "en-US", "xx"].sort(),
+    );
   });
 });

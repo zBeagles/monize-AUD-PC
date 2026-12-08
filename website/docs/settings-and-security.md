@@ -61,7 +61,7 @@ Preferences are grouped into seven blocks. **They save as you change them** -- t
 
 | Setting | Description |
 |---------|-------------|
-| **Language** | The display language for the Monize interface (see [Language](#language)) |
+| **Language** | The English spelling for the Monize interface (see [Language](#language)) |
 | **Default Currency** | Primary currency for reporting and dashboard totals |
 
 #### Appearance
@@ -130,20 +130,9 @@ The tabs on the bar at the bottom of a phone or tablet. Choose up to three (**Ta
 
 ### Language
 
-Monize is built for multiple languages. Choose your preferred display language from the **Language** picker under **Language & Region**, and the interface -- menus, labels, buttons, messages, and email notifications -- is shown in that language.
+monizeAUD is English only. The interface, emails and notifications are written in English with Australian spelling. The **Language** picker under **Language & Region** (and on the sign-in screen) offers the regional spellings: **English**, **English (US)**, **English (Canada)** and **English (UK)**. Your choice is saved to your account, so it follows you across devices, and before you choose one Monize picks the closest match to your browser's language. Dates, numbers and currency amounts follow your **Date Format** and **Number Format** settings above.
 
-#### How It Works
-
-- **Pick once, applied everywhere** -- Your language is saved to your account preferences, so it follows you across devices and browser sessions when you sign in.
-- **Automatic detection** -- Before you set a preference, Monize detects a suitable language from your browser's settings. If your browser's language is not available, it falls back to the default language.
-- **Locale-aware formatting** -- Your language drives how dates, numbers, currency amounts, and percentages are formatted throughout the app, so they read naturally for your region. (Date and number formats can also be overridden independently -- see **Date Format** and **Number Format** above.)
-- **Right-to-left support** -- The layout adapts automatically for right-to-left languages.
-- **Email notifications** -- All transactional emails -- password reset, email verification, delegation invites, admin notifications, and bill reminders -- are sent in the recipient's stored language.
-
-#### Notes
-
-- AI assistant responses, insights, and forecasts are written in your chosen language; data values (account/category/payee names, currencies, numbers) are left as-is.
-- The set of available languages grows over time. Whichever languages are installed appear in the **Language** picker; if a particular language is not yet listed, the interface falls back to the default language.
+AI assistant responses, insights and forecasts are written in English; data values (account, category and payee names, currencies, numbers) are left as they are.
 
 ### Theme and Colour Theme
 
@@ -309,12 +298,13 @@ The preference matrix chooses which channel carries each kind of notification, a
 | **Email (alert)** | An immediate email, one per event |
 | **Push** | Browser push to your registered devices |
 | **UnifiedPush** | Push to your own UnifiedPush distributor |
+| **Windows** | A Windows notification on this PC while Monize is running, the window minimised to the tray included. Clicking it opens the notification's page. It needs no device and no internet, works with **Allow internet access** off, and is not affected by the cooldown. On by default for every category; switch a category off to keep it in the bell only. |
 
 A cell whose channel does not apply to that category renders as *not applicable* rather than as a dead toggle. A channel that cannot deliver says why: *"Turn on email notifications above to send these by email"*, or *"No device is registered for push, so this channel cannot deliver."*
 
 **Cooldown**
 
-Each category carries its own cooldown: **Off**, 5 minutes, 15 minutes, 30 minutes, 1 hour, 6 hours, or 24 hours. Within the window, a second alert or push from the same group is skipped. It gates the two interrupting channels (alert email and push) and never the report email, and never the bell.
+Each category carries its own cooldown: **Off**, 5 minutes, 15 minutes, 30 minutes, 1 hour, 6 hours, or 24 hours. Within the window, a second alert or push from the same group is skipped. It gates the two interrupting channels (alert email and push) and never the report email, the Windows column or the bell.
 
 Every cell and cooldown saves as you change it.
 

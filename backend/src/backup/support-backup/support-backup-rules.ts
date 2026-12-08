@@ -11,7 +11,6 @@ import {
 import { BUDGET_RULES } from "./support-backup-rules.budgets";
 import { LOAN_RULES } from "./support-backup-rules.loans";
 import { PLANNING_RULES } from "./support-backup-rules.planning";
-import { SUPERANNUATION_RULES } from "./support-backup-rules.superannuation";
 import { WARRANTY_RULES } from "./support-backup-rules.warranties";
 
 /**
@@ -602,8 +601,6 @@ export const RULES: Record<string, TableRules> = {
   // The loan tables, in their own file (support-backup-rules.loans.ts),
   // spread where they stood so the registry's order is unchanged.
   ...LOAN_RULES,
-  // The superannuation tables (support-backup-rules.superannuation.ts).
-  ...SUPERANNUATION_RULES,
   security_tags: { security_id: keep, tag_id: keep },
   // The budget tables, in their own file (support-backup-rules.budgets.ts),
   // spread where they stood so the registry's order is unchanged.
@@ -639,6 +636,7 @@ export const RULES: Record<string, TableRules> = {
     unifiedpush: keep, // UnifiedPush channel flag
     created_at: keep,
     updated_at: keep,
+    desktop: keep, // Windows notification channel flag
   },
   notification_reminders: {
     id: keep,
