@@ -15,7 +15,9 @@ import {
   Cog6ToothIcon,
   CurrencyDollarIcon,
   EnvelopeIcon,
+  FireIcon,
   HashtagIcon,
+  HomeIcon,
   InboxStackIcon,
   LightBulbIcon,
   ReceiptPercentIcon,
@@ -54,6 +56,14 @@ export const NAV_LINKS: NavLinkDef[] = [
   { href: '/reports', labelKey: 'reports' },
 ];
 
+/**
+ * The Home page (forecast, the week's bills, notifications). Outside
+ * `NAV_LINKS` like the dashboard, because those arrays also feed the mobile tab
+ * choices and the swipe chain, which the backend and the phone layout pin; the
+ * header, the drawer and the command palette prepend it for the owner.
+ */
+export const HOME_LINK: NavLinkDef = { href: '/home', labelKey: 'home' };
+
 export const TOOLS_LINKS: NavLinkDef[] = [
   { href: '/payees', labelKey: 'payees' },
   { href: '/categories', labelKey: 'categories' },
@@ -62,6 +72,8 @@ export const TOOLS_LINKS: NavLinkDef[] = [
   { href: '/institutions', labelKey: 'institutions' },
   { href: '/tags', labelKey: 'tags' },
   { href: '/warranties', labelKey: 'warranties' },
+  // Owner-only: the /fire routes refuse no one, but a plan is personal.
+  { href: '/fire', labelKey: 'fire', ownerOnly: true },
   { href: '/shared-expenses', labelKey: 'sharedExpenses', ownerOnly: true },
   // Owner-only: every /payroll-deductions route refuses a delegate session.
   { href: '/taxes', labelKey: 'taxes', ownerOnly: true },
@@ -90,6 +102,7 @@ export const AI_LINKS: NavLinkDef[] = [
 /** Icon per route, including the fixed drawer entries outside the arrays. */
 export const NAV_ICONS: Record<string, NavIcon> = {
   '/dashboard': Squares2X2Icon,
+  '/home': HomeIcon,
   '/transactions': ArrowsRightLeftIcon,
   '/bills': CalendarDaysIcon,
   '/investments': ArrowTrendingUpIcon,
@@ -108,6 +121,7 @@ export const NAV_ICONS: Record<string, NavIcon> = {
   "/shared-expenses": UsersIcon,
   '/email-receipts': EnvelopeIcon,
   '/taxes': ReceiptPercentIcon,
+  '/fire': FireIcon,
   '/securities': BanknotesIcon,
   '/currencies': CurrencyDollarIcon,
   '/import': ArrowDownTrayIcon,

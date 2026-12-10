@@ -19,7 +19,7 @@ test.describe('Guided tours', () => {
 
     // Start from the Getting Started card.
     await page.getByRole('button', { name: 'Take the tour' }).click();
-    await expect(page.getByText('Welcome to Monize AUD')).toBeVisible();
+    await expect(page.getByText('Welcome to Monize Aus')).toBeVisible();
 
     const next = page.getByRole('button', { name: 'Next', exact: true });
     // The coach mark is the dialog with a step counter ("4 of 17"); an
@@ -79,7 +79,8 @@ test.describe('Guided tours', () => {
 
     // Closing the form fires the disappear-advance to the next step.
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-    await expect(page.getByText('Bills & Deposits')).toBeVisible();
+    // Scoped to the coach mark: the Bills page's own title says the same.
+    await expect(coachMark.getByText('Bills & Deposits')).toBeVisible();
 
     // Bills -> Investments -> Budgets -> Reports -> finish.
     await advanceUntil("You're all set");

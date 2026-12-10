@@ -23,6 +23,7 @@ import { TwoFactorSignInDetails, User } from '@/types/auth';
 import { createLogger } from '@/lib/logger';
 import { buildEmailSchema } from '@/lib/zod-helpers';
 import { safeReturnTo } from '@/lib/return-to';
+import { DEFAULT_LANDING_PATH } from '@/lib/landing-path';
 
 const logger = createLogger('Login');
 
@@ -94,7 +95,7 @@ export default function LoginPage() {
       // server-side OAuth interaction route.
       window.location.replace(returnTo);
     } else {
-      router.replace('/dashboard');
+      router.replace(DEFAULT_LANDING_PATH);
     }
   }, [sessionRestored, profile, returnTo, router]);
 
@@ -151,7 +152,7 @@ export default function LoginPage() {
         // the freshly issued auth_token cookie on the very next request.
         window.location.assign(returnTo);
       } else {
-        router.push('/dashboard');
+        router.push(DEFAULT_LANDING_PATH);
       }
     } catch {
       // SECURITY: Use generic error message to prevent account enumeration
@@ -187,7 +188,7 @@ export default function LoginPage() {
     } else if (returnTo) {
       window.location.assign(returnTo);
     } else {
-      router.push('/dashboard');
+      router.push(DEFAULT_LANDING_PATH);
     }
   };
 

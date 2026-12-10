@@ -259,6 +259,18 @@ export const RESTORE_PLAN: ReadonlyArray<RestoreStep> = [
     countKey: "loanFees",
     scopeToUser: true,
   },
+  {
+    // After `accounts`, which it references (NOT NULL, ON DELETE CASCADE).
+    table: "superannuation_funds",
+    countKey: "superannuationFunds",
+    scopeToUser: true,
+  },
+  {
+    // After `categories` and `currencies`, which it references.
+    table: "superannuation_settings",
+    countKey: "superannuationSettings",
+    scopeToUser: true,
+  },
   { table: "loan_scenarios", countKey: "loanScenarios", scopeToUser: true },
   { table: "budgets", countKey: "budgets", scopeToUser: true },
   {
@@ -355,6 +367,8 @@ export const RESTORE_PLAN: ReadonlyArray<RestoreStep> = [
     countKey: "monteCarloCashFlows",
     scopeToUser: false,
   },
+  // References only its owner (docs/specs/fire-projection.md).
+  { table: "fire_scenarios", countKey: "fireScenarios", scopeToUser: true },
   // GEM strategies last: the children reference securities and accounts, both
   // already inserted above, and each other only through gem_strategies.
   { table: "gem_strategies", countKey: "gemStrategies", scopeToUser: true },

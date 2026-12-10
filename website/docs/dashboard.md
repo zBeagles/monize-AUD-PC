@@ -62,6 +62,16 @@ When the data behind one of the default widgets (Favourite Accounts, Upcoming Bi
 
 ---
 
+## Home Page
+
+**Home**, the house icon at the start of the main menu (the first entry in the menu on a phone), is the page Monize AUD opens on when you launch it or sign in. It is a short page for the things that need you this week, and the [Dashboard](#overview) is one click away in the menu. It has three sections:
+
+- **Cash Flow Forecast** (full width, at the top) -- the same forecast as the [Cash Flow Forecast](#cash-flow-forecast) widget and the [Bills & Deposits](bills-and-deposits.md#cash-flow-forecast) page, sharing the widget's period and accounts. It opens on your **Cash** and **Savings** accounts only. In its gear settings, **Account types** is a multi-select filter that limits the forecast to the types you choose, and **Accounts** picks individual accounts within them. Clear the types to forecast every account
+- **Upcoming Bills & Deposits** (half width, underneath on the left) -- the [Upcoming Bills](#upcoming-bills) list, opening on **Next 7 days**: everything overdue plus everything due in the next seven days, whatever each schedule's reminder window. Switch to **All upcoming** to see every schedule's next occurrence. Home keeps its own choice, so changing it here does not change the dashboard widget
+- **Notifications** (half width, underneath on the right) -- the same list as the bell in the header, with the same filters, **Active reminders** link, **Mark all read**, **Delete all**, dismiss and Remind me controls. Reading or dismissing a notification here updates the bell too
+
+---
+
 ## Customizing Your Dashboard
 
 Click the **Customize** gear beside the greeting to put the dashboard into edit mode. A bar appears under the header, each widget dims and shows its controls along its top, and a dashed **Add Widget** tile ends the grid. The widgets themselves do not respond to clicks while you arrange them.
@@ -86,7 +96,7 @@ On a phone, edit mode works the same way: you can add, remove and move widgets, 
 
 Configurable widgets show a **gear icon** in their header. Click it to open that widget's settings, where (depending on the widget) you can:
 
-- Choose a **Timeframe** preset. Each widget offers the ranges that suit it: the spending and income widgets offer MTD, 1M, 3M, 6M, 1Y and YTD; Portfolio Value offers 1W, MTD, 3M, 6M, YTD, 1Y, 2Y, 5Y and All; Net Worth offers 1Y, 2Y, 5Y and 10Y
+- Choose a **Timeframe** preset. Each widget offers the ranges that suit it: the spending and income widgets offer MTD, 1M, 3M, 6M, 1Y, YTD and FYTD (financial year to date); Portfolio Value offers 1W, MTD, 3M, 6M, YTD, 1Y, 2Y, 5Y and All; Net Worth offers 1Y, 2Y, 5Y and 10Y
 - Filter the widget to specific **Accounts**
 - Pick the **Chart type** or **View** (for example, pie or bar, region or country, labels or legend)
 - Set a custom **Display name** and **Description** so the widget's header reads however you like
@@ -182,7 +192,7 @@ This helps you anticipate upcoming cash flow needs and ensure sufficient funds a
 
 ## Cash Flow Forecast
 
-The **Cash Flow Forecast** widget (opt-in) is the same forecast as on the [Bills & Deposits](bills-and-deposits.md#cash-flow-forecast) page, with its own period and accounts. Choose **7D**, **30D**, **90D**, **6M**, or **1Y** in the header, and pick the accounts to forecast in the gear settings. No selection draws all your accounts as one line.
+The **Cash Flow Forecast** widget (opt-in) is the same forecast as on the [Bills & Deposits](bills-and-deposits.md#cash-flow-forecast) page, with its own period and accounts. Choose **7D**, **30D**, **90D**, **6M**, or **1Y** in the header, and pick the account types and accounts to forecast in the gear settings. The widget opens on your Cash and Savings accounts. With no account chosen, each account of the chosen types is drawn as its own line; with no type chosen either, all your accounts are drawn as one line.
 
 ![The Cash Flow Forecast widget](images/dashboard-cash-flow-forecast.png)
 
@@ -326,7 +336,7 @@ The Spending by Payee widget (opt-in) ranks spending after refunds by payee over
 
 ## Monthly Spending Trend
 
-The Monthly Spending Trend widget (opt-in) trends your expenses and income month by month, over 6M, YTD, 1Y (the default), or 2Y.
+The Monthly Spending Trend widget (opt-in) trends your expenses and income month by month, over 6M, YTD, FYTD, 1Y (the default), or 2Y.
 
 ![The Monthly Spending Trend widget](images/dashboard-monthly-spending-trend.png)
 

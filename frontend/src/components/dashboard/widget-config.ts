@@ -11,9 +11,9 @@ import { RECURRING_EXPENSE_RANGES, type RecurringExpenseRange } from '@/types/bu
 import { PORTFOLIO_CHART_RANGES } from '@/components/investments/portfolio-range-window';
 
 /** Range presets offered by the transaction-based spending/income widgets. */
-export const SPENDING_RANGES = ['mtd', '1m', '3m', '6m', '1y', 'ytd'] as const;
+export const SPENDING_RANGES = ['mtd', '1m', '3m', '6m', '1y', 'ytd', 'fytd'] as const;
 /** Range presets for month-trend widgets. */
-export const TREND_RANGES = ['6m', 'ytd', '1y', '2y'] as const;
+export const TREND_RANGES = ['6m', 'ytd', 'fytd', '1y', '2y'] as const;
 /**
  * Range presets for the portfolio value widget. 1W and MTD are measured from
  * the prior close (`PRIOR_CLOSE_BASELINE_RANGES`), which the daily series this
@@ -112,20 +112,25 @@ export interface GeographicConfig {
  * Upcoming Bills settings.
  *
  * `scope` is which occurrences the widget lists: `dueSoon` keeps the reminder
- * window each schedule carries, `all` shows every active schedule's next
+ * window each schedule carries, `week` is what is overdue plus the next seven
+ * days (the Home page's default), `all` shows every active schedule's next
  * occurrence however far off it is. `view` picks the list or the month grid.
  */
+export type UpcomingBillsScope = 'dueSoon' | 'week' | 'all';
+
 export interface UpcomingBillsConfig {
-  scope: 'dueSoon' | 'all';
+  scope: UpcomingBillsScope;
   view: 'list' | 'calendar';
 }
 
 /**
- * Cash Flow Forecast settings: how far ahead to project, and which accounts.
- * An empty `accountIds` is every account, drawn as one line.
+ * Cash Flow Forecast settings: how far ahead to project, which account types
+ * and which accounts. An empty `accountTypes` is every type; an empty
+ * `accountIds` is every account on offer (with no type filter, one line).
  */
 export interface CashFlowForecastConfig {
   period: ForecastPeriod;
+  accountTypes: string[];
   accountIds: string[];
 }
 
@@ -206,9 +211,17 @@ export const UPCOMING_BILLS_DEFAULT: UpcomingBillsConfig = {
   view: 'list',
 };
 
-// The Bills & Deposits chart's own default window.
+// The Home page's bills section: overdue and the week ahead.
+export const HOME_UPCOMING_BILLS_DEFAULT: UpcomingBillsConfig = {
+  scope: 'week',
+  view: 'list',
+};
+
+// The Bills & Deposits chart's own default window, over the cash and savings
+// accounts (the money a bill is paid from) until the reader picks types.
 export const CASH_FLOW_FORECAST_DEFAULT: CashFlowForecastConfig = {
   period: 'month',
+  accountTypes: ['CASH', 'SAVINGS'],
   accountIds: [],
 };
 

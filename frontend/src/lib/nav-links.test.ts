@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import navigation from '@/i18n/messages/en/navigation.json';
-import { ReceiptPercentIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
-import { NAV_LINKS, TOOLS_LINKS, AI_LINKS, NAV_ICONS } from './nav-links';
+import { FireIcon, ReceiptPercentIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { NAV_LINKS, TOOLS_LINKS, AI_LINKS, NAV_ICONS, HOME_LINK } from './nav-links';
 
 describe('nav-links', () => {
   it('gives every nav route an icon', () => {
@@ -14,9 +14,14 @@ describe('nav-links', () => {
   });
 
   it('covers the fixed drawer entries outside the arrays', () => {
-    for (const href of ['/dashboard', '/admin/users', '/settings']) {
+    for (const href of ['/dashboard', HOME_LINK.href, '/admin/users', '/settings']) {
       expect(NAV_ICONS[href], `no icon for ${href}`).toBeTruthy();
     }
+  });
+
+  it('keeps Home out of the arrays the mobile tabs and swipe chain are built from', () => {
+    expect([...NAV_LINKS, ...TOOLS_LINKS, ...AI_LINKS].map((l) => l.href)).not.toContain(HOME_LINK.href);
+    expect(navigation[HOME_LINK.labelKey as keyof typeof navigation]).toBe('Home');
   });
 
   it('keeps hrefs unique across the three arrays', () => {
@@ -33,6 +38,7 @@ describe('nav-links', () => {
     expect(AI_LINKS).toContainEqual({ href: '/ai-reviews', labelKey: 'aiReviews', ownerOnly: true });
     expect(NAV_ICONS['/ai-reviews']).toBeTruthy();
     expect([...NAV_LINKS, ...TOOLS_LINKS, ...AI_LINKS].filter((l) => l.ownerOnly).map((l) => l.href)).toEqual([
+      '/fire',
       '/shared-expenses',
       '/taxes',
       '/email-receipts',
@@ -52,10 +58,17 @@ describe('nav-links', () => {
     expect(NAV_ICONS['/warranties']).toBe(ShieldCheckIcon);
   });
 
-  it('puts Shared expenses between Warranties and Taxes and Rules under Taxes, owner-only, with an icon', () => {
+  it('puts the FIRE planner under Warranties, owner-only, with an icon', () => {
+    const hrefs = TOOLS_LINKS.map((l) => l.href);
+    expect(TOOLS_LINKS).toContainEqual({ href: '/fire', labelKey: 'fire', ownerOnly: true });
+    expect(hrefs.indexOf('/fire')).toBe(hrefs.indexOf('/warranties') + 1);
+    expect(NAV_ICONS['/fire']).toBe(FireIcon);
+  });
+
+  it('puts Shared expenses between the FIRE planner and Taxes and Rules under Taxes, owner-only, with an icon', () => {
     const hrefs = TOOLS_LINKS.map((l) => l.href);
     expect(TOOLS_LINKS).toContainEqual({ href: '/taxes', labelKey: 'taxes', ownerOnly: true });
-    expect(hrefs.indexOf('/shared-expenses')).toBe(hrefs.indexOf('/warranties') + 1);
+    expect(hrefs.indexOf('/shared-expenses')).toBe(hrefs.indexOf('/fire') + 1);
     expect(hrefs.indexOf('/taxes')).toBe(hrefs.indexOf('/shared-expenses') + 1);
     expect(hrefs.indexOf('/rules')).toBe(hrefs.indexOf('/taxes') + 1);
     expect(NAV_ICONS['/taxes']).toBe(ReceiptPercentIcon);

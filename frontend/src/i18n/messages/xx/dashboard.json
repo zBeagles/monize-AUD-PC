@@ -395,6 +395,7 @@
     },
     "scope": {
       "dueSoon": "[XX-Due soon-XX]",
+      "week": "[XX-Next 7 days-XX]",
       "all": "[XX-All upcoming-XX]"
     },
     "viewLabel": "[XX-View-XX]",
@@ -403,6 +404,7 @@
     "previousMonth": "[XX-Previous month-XX]",
     "nextMonth": "[XX-Next month-XX]",
     "emptyAll": "[XX-No active bills, deposits, or transfers scheduled.-XX]",
+    "emptyWeek": "[XX-Nothing is overdue, and no bills, deposits, or transfers are due in the next 7 days.-XX]",
     "estimated": "[XX-Estimated-XX]",
     "stripLabel": "[XX-The next two weeks, day by day: deposits rise above the line, bills fall below it-XX]",
     "dayEmpty": "[XX-No bills or deposits are scheduled for this day.-XX]",
@@ -414,7 +416,10 @@
   "cashFlowForecast": {
     "title": "[XX-Cash Flow Forecast-XX]",
     "period": "[XX-Forecast period-XX]",
-    "loadFailed": "[XX-Couldn't load the transactions already dated after today, so the forecast can't be shown. Reload the dashboard to try again.-XX]"
+    "loadFailed": "[XX-Couldn't load the transactions already dated after today, so the forecast can't be shown. Reload the dashboard to try again.-XX]",
+    "accountTypes": "[XX-Account types-XX]",
+    "allAccountTypes": "[XX-All account types-XX]",
+    "noMatchingAccounts": "[XX-None of your open accounts is of the chosen account types. Choose other types in the settings.-XX]"
   },
   "gettingStarted": {
     "title": "[XX-Getting Started-XX]",
@@ -646,6 +651,7 @@
       "5y": "[XX-5Y-XX]",
       "10y": "[XX-10Y-XX]",
       "ytd": "[XX-YTD-XX]",
+      "fytd": "[XX-FYTD-XX]",
       "all": "[XX-All-XX]"
     }
   },
@@ -742,5 +748,10 @@
     "viewDiagram": "[XX-Diagram-XX]",
     "viewTable": "[XX-Table-XX]"
   },
-  "accountsLoadFailed": "[XX-Couldn't load your accounts, so this widget can't be shown. Reload the dashboard to try again.-XX]"
+  "accountsLoadFailed": "[XX-Couldn't load your accounts, so this widget can't be shown. Reload the dashboard to try again.-XX]",
+  "home": {
+    "title": "[XX-Home-XX]",
+    "subtitle": "[XX-Your cash flow forecast, the bills and deposits due this week, and your notifications.-XX]",
+    "notifications": "[XX-Notifications-XX]"
+  }
 }

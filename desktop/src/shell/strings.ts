@@ -11,7 +11,7 @@ import { MOVE_TEXT } from "./move-strings";
  * change one module.
  */
 
-export const APP_NAME = "Monize AUD";
+export const APP_NAME = "Monize Aus";
 
 /**
  * What the splash says while the supervisor is in each status. A `Record` over
@@ -28,8 +28,8 @@ export const STATUS_TEXT: Readonly<Record<SupervisorStatus, string>> = {
   "restarting-backend": "The server stopped unexpectedly. Restarting it...",
   "restarting-frontend":
     "The web application stopped unexpectedly. Restarting it...",
-  fatal: "Monize AUD stopped working.",
-  failed: "Monize AUD could not start.",
+  fatal: "Monize Aus stopped working.",
+  failed: "Monize Aus could not start.",
   stopping: "Shutting down...",
   stopped: "Stopped.",
 };
@@ -37,12 +37,12 @@ export const STATUS_TEXT: Readonly<Record<SupervisorStatus, string>> = {
 export const TEXT = {
   splashPreparing: "Opening the data folder...",
   slowStart:
-    "This can take a few minutes the first time Monize AUD starts after it is " +
+    "This can take a few minutes the first time Monize Aus starts after it is " +
     "installed or updated. Please wait.",
-  bootFailedTitle: "Monize AUD could not start",
+  bootFailedTitle: "Monize Aus could not start",
   bootFailedAt: "This step failed:",
-  startupErrorTitle: "Monize AUD could not start",
-  startupErrorUnknown: "An unexpected error stopped Monize AUD from starting:",
+  startupErrorTitle: "Monize Aus could not start",
+  startupErrorUnknown: "An unexpected error stopped Monize Aus from starting:",
   retry: "Retry",
   quit: "Quit",
   showLogs: "Show logs",
@@ -50,7 +50,7 @@ export const TEXT = {
   copy: "Copy",
   cancel: "Cancel",
 
-  fatalTitle: "Monize AUD stopped working",
+  fatalTitle: "Monize Aus stopped working",
   fatalMessage:
     "A part of Monize stopped and could not be restarted. Your data is safe; " +
     "quit Monize and open it again. The logs say what happened.",
@@ -124,7 +124,7 @@ export const TEXT = {
     "Keep this file somewhere safe and off the PC that runs Monize, and " +
     "never share it: anyone who has it can read your encrypted data.",
 
-  logViewerTitle: "Monize AUD logs",
+  logViewerTitle: "Monize Aus logs",
   logViewerSourceLabel: "Log",
   logViewerPause: "Pause updates",
   logViewerRefresh: "Refresh",
@@ -132,7 +132,7 @@ export const TEXT = {
   logViewerMissing: "This log has not been written yet.",
   logViewerFailed: "This log could not be read.",
   logViewerSources: {
-    main: "Monize AUD",
+    main: "Monize Aus",
     backend: "Server",
     frontend: "Web application",
     postgres: "Database (Monize's view)",
@@ -143,34 +143,34 @@ export const TEXT = {
   /** Local-network access (`lan-strings.ts`). */
   lan: LAN_TEXT,
 
-  trayTooltip: "Monize AUD",
-  trayOpen: "Open Monize AUD",
+  trayTooltip: "Monize Aus",
+  trayOpen: "Open Monize Aus",
   trayOpenInBrowser: "Open in browser",
   trayViewLogs: "View logs",
   trayShowLogs: "Show logs folder",
   trayShowRecoveryKey: "Show recovery key...",
   trayExportRecoveryKey: "Export recovery key...",
-  trayStartAtLogin: "Start Monize AUD when I sign in",
+  trayStartAtLogin: "Start Monize Aus when I sign in",
   trayCheckForUpdates: "Check for updates",
   trayCheckingForUpdates: "Checking for updates...",
   trayDownloadingUpdate: (percent: number) =>
     `Downloading update... ${percent}%`,
   trayRestartToUpdate: (version: string) => `Restart to update to ${version}`,
   trayInstallingUpdate: "Installing update...",
-  trayQuit: "Quit Monize AUD",
+  trayQuit: "Quit Monize Aus",
   /** The window's menu bar entry; "&" makes Alt+M open it. */
-  appMenuMonize: "&Monize AUD",
+  appMenuMonize: "&Monize Aus",
 
-  updateUpToDateTitle: "Monize AUD is up to date",
+  updateUpToDateTitle: "Monize Aus is up to date",
   updateUpToDateMessage: (version: string) =>
     `You have the newest version, ${version}.`,
-  updateFailedTitle: "Monize AUD could not check for updates",
+  updateFailedTitle: "Monize Aus could not check for updates",
   updateFailedMessage:
     "The check or the download did not complete. Check the internet " +
     "connection and try again from the tray icon; the logs say what happened. " +
     "Monize keeps working as it is.",
   updateReadyTitle: (version: string) =>
-    `Monize AUD ${version} is ready to install`,
+    `Monize Aus ${version} is ready to install`,
   updateReadyMessage:
     "Monize closes, stops its database and installs the update, then opens " +
     "again. This takes a minute or two; your data stays where it is.",
@@ -181,7 +181,7 @@ export const TEXT = {
 
   // The page composes each notification's own title and body in the reader's
   // language; only the summary for a burst is the shell's.
-  notificationsMoreTitle: "Monize AUD",
+  notificationsMoreTitle: "Monize Aus",
   notificationsMoreBody: (count: number) =>
     count === 1
       ? "1 more notification is waiting in Monize."
