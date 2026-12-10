@@ -132,6 +132,7 @@ export const RULES: Record<string, TableRules> = {
     category_type: keep,
     auto_sign: keep,
     tax_deductible: keep,
+    tax_excluded: keep,
     is_system: keep,
     created_at: keep,
   },

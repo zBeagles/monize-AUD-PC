@@ -32,6 +32,12 @@ export interface Category {
    */
   taxDeductible?: boolean;
   /**
+   * Left out of the Tax Summary report altogether (neither taxable income
+   * nor an expense or deduction); a subcategory of a flagged parent is too. Optional: a copy cached
+   * before the field existed has none.
+   */
+  taxExcluded?: boolean;
+  /**
    * Income, expense or transfer; a Transfer category goes only on a transfer.
    * Read it through `@/lib/category-type`.
    */
@@ -118,6 +124,7 @@ export interface CreateCategoryData {
   type?: CategoryType;
   autoSign?: boolean | null;
   taxDeductible?: boolean;
+  taxExcluded?: boolean;
 }
 
 export interface UpdateCategoryData extends Partial<CreateCategoryData> {}

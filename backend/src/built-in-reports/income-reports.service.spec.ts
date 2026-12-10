@@ -46,6 +46,7 @@ describe("IncomeReportsService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-03"),
   };
@@ -63,6 +64,7 @@ describe("IncomeReportsService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -80,6 +82,7 @@ describe("IncomeReportsService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -371,6 +374,7 @@ describe("IncomeReportsService", () => {
         categoryType: "income",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));

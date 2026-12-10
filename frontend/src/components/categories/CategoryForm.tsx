@@ -29,6 +29,7 @@ const buildCategorySchema = (t: (key: string) => string) => z.object({
   // null = no explicit choice, inherit the nearest ancestor's (a root behaves as on).
   autoSign: z.boolean().nullable(),
   taxDeductible: z.boolean(),
+  taxExcluded: z.boolean(),
 });
 
 type CategoryFormData = z.infer<ReturnType<typeof buildCategorySchema>>;
@@ -74,12 +75,14 @@ export function CategoryForm({ category, categories, onSubmit, onCancel, onDirty
           type: categoryTypeOf(category),
           autoSign: category.autoSign ?? null,
           taxDeductible: category.taxDeductible ?? false,
+          taxExcluded: category.taxExcluded ?? false,
         }
       : {
           parentId: '',
           type: 'expense' as const,
           autoSign: null,
           taxDeductible: false,
+          taxExcluded: false,
         },
   });
 
@@ -94,6 +97,7 @@ export function CategoryForm({ category, categories, onSubmit, onCancel, onDirty
   const watchedType = useWatch({ control, name: 'type' });
   const watchedAutoSign = useWatch({ control, name: 'autoSign' });
   const watchedTaxDeductible = useWatch({ control, name: 'taxDeductible' });
+  const watchedTaxExcluded = useWatch({ control, name: 'taxExcluded' });
 
   // When parent category changes, set type to match parent. The automatic
   // sign is deliberately not copied: an inherited value and an explicit one
@@ -336,6 +340,27 @@ export function CategoryForm({ category, categories, onSubmit, onCancel, onDirty
           {hasParent && !watchedTaxDeductible && parentCategory?.taxDeductible && (
             <p className="mt-1 text-xs text-gray-500">
               {t('form.taxDeductibleInheritedFrom', { name: parentCategory.name })}
+            </p>
+          )}
+        </div>
+      )}
+
+      {watchedType !== 'transfer' && (
+        <div>
+          <div className="flex items-center gap-2">
+            <ToggleSwitch
+              checked={!!watchedTaxExcluded}
+              onChange={(next) => setValue('taxExcluded', next, { shouldDirty: true })}
+              label={t('form.taxExcludedLabel')}
+            />
+            <span className="text-sm text-gray-900 dark:text-gray-100">
+              {t('form.taxExcludedLabel')}
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-gray-500">{t('form.taxExcludedHelp')}</p>
+          {hasParent && !watchedTaxExcluded && parentCategory?.taxExcluded && (
+            <p className="mt-1 text-xs text-gray-500">
+              {t('form.taxExcludedInheritedFrom', { name: parentCategory.name })}
             </p>
           )}
         </div>

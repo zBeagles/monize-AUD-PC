@@ -45,6 +45,7 @@ describe("MonthlyCategoryBreakdownService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -62,6 +63,7 @@ describe("MonthlyCategoryBreakdownService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -79,6 +81,7 @@ describe("MonthlyCategoryBreakdownService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-03"),
   };
