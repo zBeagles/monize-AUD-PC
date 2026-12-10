@@ -41,23 +41,6 @@ const POINTER_SCRIPT = `(() => {
   if (document.documentElement) install(); else addEventListener('DOMContentLoaded', install);
 })();`;
 
-/** A translucent dot under the finger, so a swipe can be seen to be a swipe. */
-const TOUCH_SCRIPT = `(() => {
-  const install = () => {
-    if (document.getElementById('readme-touch')) return;
-    const dot = document.createElement('div');
-    dot.id = 'readme-touch';
-    Object.assign(dot.style, { position: 'fixed', left: '0', top: '0', width: '44px', height: '44px', borderRadius: '50%', background: 'rgba(96,165,250,.45)', border: '2px solid rgba(147,197,253,.95)', zIndex: '2147483647', pointerEvents: 'none', opacity: '0', transition: 'opacity .15s' });
-    document.documentElement.appendChild(dot);
-    const place = (t) => { dot.style.transform = 'translate(' + (t.clientX - 22) + 'px,' + (t.clientY - 22) + 'px)'; };
-    addEventListener('touchstart', (e) => { place(e.touches[0]); dot.style.opacity = '1'; }, true);
-    addEventListener('touchmove', (e) => { place(e.touches[0]); }, true);
-    addEventListener('touchend', () => { dot.style.opacity = '0'; }, true);
-    addEventListener('touchcancel', () => { dot.style.opacity = '0'; }, true);
-  };
-  if (document.documentElement) install(); else addEventListener('DOMContentLoaded', install);
-})();`;
-
 export interface Recording {
   name: string;
   context: BrowserContext;
@@ -74,17 +57,17 @@ export interface Recording {
 export async function startRecording(
   browser: Browser,
   name: string,
-  options: BrowserContextOptions & { size: { width: number; height: number }; touch?: boolean },
+  options: BrowserContextOptions & { size: { width: number; height: number } },
 ): Promise<Recording> {
   const storageState = await ensureSession(browser);
   mkdirSync(RAW_DIR, { recursive: true });
-  const { size, touch, ...contextOptions } = options;
+  const { size, ...contextOptions } = options;
   const context = await browser.newContext({
     ...contextOptions,
     storageState,
     recordVideo: { dir: RAW_DIR, size },
   });
-  await context.addInitScript(touch ? TOUCH_SCRIPT : POINTER_SCRIPT);
+  await context.addInitScript(POINTER_SCRIPT);
   const startedAt = Date.now();
   const page = await context.newPage();
   return { name, context, page, startedAt, readyAt: null };
@@ -146,26 +129,4 @@ export async function scrollToTarget(
 ): Promise<void> {
   const top = await target.first().evaluate((el) => el.getBoundingClientRect().top);
   await scrollBy(page, top - gap, steps);
-}
-
-/** Drag a finger across the screen with real touch events (what the swipe hooks listen for). */
-export async function swipe(
-  page: Page,
-  from: { x: number; y: number },
-  to: { x: number; y: number },
-  steps = 16,
-): Promise<void> {
-  const cdp = await page.context().newCDPSession(page);
-  try {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
-    for (let i = 1; i <= steps; i++) {
-      const x = from.x + ((to.x - from.x) * i) / steps;
-      const y = from.y + ((to.y - from.y) * i) / steps;
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
-      await page.waitForTimeout(24);
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  } finally {
-    await cdp.detach();
-  }
 }

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, render, screen, fireEvent } from '@/test/render';
 import { ActionMenu } from './ActionMenu';
 import { SortableHeader } from './SortableHeader';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 
 function renderHeader(props: Partial<Parameters<typeof SortableHeader>[0]> = {}) {
   const onSort = vi.fn();
@@ -140,8 +140,8 @@ describe('SortableHeader controls slot', () => {
 });
 
 describe('SortableHeader pressHandlers', () => {
-  function PressHeader({ onSort, onLongPress }: { onSort: (f: 'status') => void; onLongPress: () => void }) {
-    const { getRowHandlers } = useLongPress<'status'>({ onLongPress, onClick: onSort });
+  function PressHeader({ onSort, onOpenActions }: { onSort: (f: 'status') => void; onOpenActions: () => void }) {
+    const { getRowHandlers } = useRowPress<'status'>({ onOpenActions, onClick: onSort });
     return (
       <table>
         <thead>
@@ -165,7 +165,7 @@ describe('SortableHeader pressHandlers', () => {
     // The header's own onClick is dropped when handlers are given; spreading
     // both would sort twice per click.
     const onSort = vi.fn();
-    render(<PressHeader onSort={onSort} onLongPress={vi.fn()} />);
+    render(<PressHeader onSort={onSort} onOpenActions={vi.fn()} />);
 
     fireEvent.click(screen.getByRole('columnheader', { name: /Status/ }));
 
@@ -175,18 +175,18 @@ describe('SortableHeader pressHandlers', () => {
 
   it('does not sort on a right-click, which is the long-press', () => {
     const onSort = vi.fn();
-    const onLongPress = vi.fn();
-    render(<PressHeader onSort={onSort} onLongPress={onLongPress} />);
+    const onOpenActions = vi.fn();
+    render(<PressHeader onSort={onSort} onOpenActions={onOpenActions} />);
 
     fireEvent.contextMenu(screen.getByRole('columnheader', { name: /Status/ }));
 
-    expect(onLongPress).toHaveBeenCalledOnce();
+    expect(onOpenActions).toHaveBeenCalledOnce();
     expect(onSort).not.toHaveBeenCalled();
   });
 
   it.each(['Enter', ' '])('still sorts from the keyboard with %j', (key) => {
     const onSort = vi.fn();
-    render(<PressHeader onSort={onSort} onLongPress={vi.fn()} />);
+    render(<PressHeader onSort={onSort} onOpenActions={vi.fn()} />);
 
     fireEvent.keyDown(screen.getByRole('columnheader', { name: /Status/ }), { key });
 
@@ -196,14 +196,14 @@ describe('SortableHeader pressHandlers', () => {
 
   function WithControl({
     onSort,
-    onLongPress,
+    onOpenActions,
     withPressHandlers = true,
   }: {
     onSort: (f: 'date') => void;
-    onLongPress: () => void;
+    onOpenActions: () => void;
     withPressHandlers?: boolean;
   }) {
-    const { getRowHandlers } = useLongPress<'date'>({ onLongPress, onClick: onSort });
+    const { getRowHandlers } = useRowPress<'date'>({ onOpenActions, onClick: onSort });
     return (
       <>
         <ActionMenu label="Maintenance" items={[{ id: 'merge', label: 'Merge', onSelect: vi.fn() }]} />
@@ -231,8 +231,8 @@ describe('SortableHeader pressHandlers', () => {
     vi.useFakeTimers();
     try {
       const onSort = vi.fn();
-      const onLongPress = vi.fn();
-      render(<WithControl onSort={onSort} onLongPress={onLongPress} />);
+      const onOpenActions = vi.fn();
+      render(<WithControl onSort={onSort} onOpenActions={onOpenActions} />);
       const control = screen.getByRole('button', { name: 'Hide the year' });
 
       fireEvent.contextMenu(control);
@@ -243,12 +243,12 @@ describe('SortableHeader pressHandlers', () => {
       fireEvent.mouseUp(control);
       fireEvent.click(control);
 
-      expect(onLongPress).not.toHaveBeenCalled();
+      expect(onOpenActions).not.toHaveBeenCalled();
       expect(onSort).not.toHaveBeenCalled();
 
       // A press on the header itself still is one.
       fireEvent.contextMenu(screen.getByRole('columnheader'));
-      expect(onLongPress).toHaveBeenCalledOnce();
+      expect(onOpenActions).toHaveBeenCalledOnce();
     } finally {
       vi.useRealTimers();
     }
@@ -259,7 +259,7 @@ describe('SortableHeader pressHandlers', () => {
     (withPressHandlers) => {
       // Click-outside listens for mousedown on the document; a control that
       // stopped its mousedown would leave every open menu open.
-      render(<WithControl onSort={vi.fn()} onLongPress={vi.fn()} withPressHandlers={withPressHandlers} />);
+      render(<WithControl onSort={vi.fn()} onOpenActions={vi.fn()} withPressHandlers={withPressHandlers} />);
       fireEvent.click(screen.getByRole('button', { name: 'Maintenance' }));
       expect(screen.getByRole('menu')).toBeInTheDocument();
 

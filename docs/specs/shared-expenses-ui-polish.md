@@ -137,7 +137,7 @@ Type/status. A repayment row shows sender and recipient. Existing detail views
 continue to hold the full allocation and currency-conversion explanation.
 
 Use `Th`, `Td`, table constants, `Badge`, `Pagination`, `CellLabel` and
-`useLongPress`. Keep current server ordering and paging; do not sort just one
+`useRowPress`. Keep current server ordering and paging; do not sort just one
 page as if it were the entire dataset. Table density/column customization is not
 an extra deliverable in this iteration. A standard full-page pager is sufficient.
 

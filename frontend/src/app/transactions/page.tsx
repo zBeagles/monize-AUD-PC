@@ -82,23 +82,18 @@ import { usePreferencesStore } from '@/store/preferencesStore';
 import { useAuthStore } from '@/store/authStore';
 import { useFormModal } from '@/hooks/useFormModal';
 import { useCommandPaletteStore, type NewTransactionPayee } from '@/store/commandPaletteStore';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
-import { useTourStore } from '@/store/tourStore';
-import { useViewDefault } from '@/hooks/useViewDefault';
-import { BUILT_IN_VIEW_DEFAULTS } from '@/lib/view-defaults';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 import type { TransactionFormDraft } from '@/components/transactions/transaction-form-draft';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
-import { useSwipeToPaginate } from '@/hooks/useSwipeToPaginate';
-import { SWIPE_PAGINATE_ATTR } from '@/hooks/swipe-gesture';
 import { AccountFormModal } from '@/components/accounts/AccountFormModal';
 import { AccountInfoWidget } from '@/components/transactions/AccountInfoWidget';
 import { AccountInfoBar } from '@/components/transactions/AccountInfoBar';
 import { FloatingPageBar } from '@/components/layout/FloatingPageBar';
 import { FloatingAddButton } from '@/components/layout/FloatingAddButton';
-import { useHasMobileTabBar, useIsLgUp } from '@/hooks/useIsMobile';
+import { useIsBelowXl, useIsLgUp } from '@/hooks/useIsMobile';
 import { useScrolledPast } from '@/hooks/useScrolledPast';
 import { useAccountSwitcherItems } from '@/hooks/useAccountSwitcherItems';
-import type { CollapsedHeaderSwitcher } from '@/store/mobileChromeStore';
+import type { CollapsedHeaderSwitcher } from '@/store/headerChromeStore';
 import { PayeeInfoWidget } from '@/components/transactions/PayeeInfoWidget';
 import { CategoryInfoWidget } from '@/components/transactions/CategoryInfoWidget';
 import { WidgetFilterParams } from '@/components/transactions/widget-shared';
@@ -117,7 +112,6 @@ import { transactionModalProps } from '@/components/transactions/transaction-mod
 import { UnsavedChangesDialog } from '@/components/ui/UnsavedChangesDialog';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { reconcileHrefFor } from '@/components/transactions/reconcile-link';
 import { toastTransactionsDeleted } from '@/components/transactions/deleted-toast';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { CARD_CLASS } from '@/components/ui/Card';
@@ -450,16 +444,6 @@ function TransactionsContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [registerSort, setSort],
   );
-
-  // A horizontal finger swipe on the register turns its page in place, so a
-  // long list can be paged without scrolling to the pager. The zone owns the
-  // horizontal swipe only when there is more than one page; a single-page
-  // register yields it back to view navigation (SwipeShell).
-  const { swipeRef, paginates } = useSwipeToPaginate({
-    page: filters.currentPage,
-    totalPages: pagination?.totalPages ?? 1,
-    onPageChange: filters.goToPage,
-  });
 
   // Bumped after every transaction reload so the entity info widgets (which
   // fetch their own summaries) refetch in lockstep with the chart and list,
@@ -876,29 +860,13 @@ function TransactionsContent() {
     afterModalHistoryPop(() => openCreate());
   };
 
-  // Below `xl` the tab bar's + opens Quick Add by default (the header button
-  // is not drawn there), and the full form is one tap further, behind Full
-  // Form; the reader can choose the form for the + instead (`mobileAddOpens`).
-  // A delegate has no Quick Add, and a running tour walks the New Transaction
-  // form from the +, so both keep it; a desktop's pinned + does too. The Quick
-  // Add tour is the exception: it walks Quick Add from the +, whatever the
-  // reader chose. The + carries the anchor of the header button it stands in for.
-  const hasMobileTabBar = useHasMobileTabBar();
-  const runningTour = useTourStore((s) => s.active?.tour ?? null);
-  const addOpens = useViewDefault('mobileAddOpens') ?? BUILT_IN_VIEW_DEFAULTS.mobileAddOpens;
-  const plusOpensQuickAdd =
-    hasMobileTabBar &&
-    !actingAsDelegate &&
-    (runningTour ? runningTour.plusOpensQuickAdd === true : addOpens === 'quickAdd');
-  useMobileAddAction(
-    t(plusOpensQuickAdd ? 'quickAdd.button' : 'page.newButton'),
-    plusOpensQuickAdd ? () => openQuickAdd() : handleCreateNew,
-    {
-      tourAnchor: plusOpensQuickAdd
-        ? TOUR_ANCHORS.quickAddButton
-        : TOUR_ANCHORS.transactionsNewButton,
-    },
-  );
+  // Below `xl` the page's title collapses into the app header instead of
+  // pinning a bar of its own.
+  const belowXl = useIsBelowXl();
+
+  // The pinned page bar's + starts a new transaction, as the header's New
+  // Transaction button does, and carries that button's tour anchor.
+  usePageAddAction(t('page.newButton'), handleCreateNew);
 
   // The command palette's "New transaction", on arrival or while already here.
   const newTransactionRequest = useCommandPaletteStore((s) => s.newTransactionRequest);
@@ -1449,7 +1417,7 @@ function TransactionsContent() {
   const accountBandActive =
     singleFilteredAccount !== undefined && !singleFilteredPayee && !singleFilteredCategory;
   const [accountNameRef, accountNameScrolledAway] = useScrolledPast<HTMLHeadingElement>(
-    !hasMobileTabBar && accountBandActive,
+    !belowXl && accountBandActive,
   );
   // Which copy of the name is on screen: the full widget's, unless the widget
   // is folded (or, on a desktop, folded away with the chart), then the bar's.
@@ -1672,10 +1640,8 @@ function TransactionsContent() {
           floatingBar={!accountBandActive}
           collapsedContext={singleFilteredAccount?.name}
           collapsedSwitcher={collapsedSwitcher}
-          // Quick Add sits beside New Transaction in the slot drawn only from
-          // `xl` up: below it the tab bar's + already opens Quick Add, and a
-          // phone keeps no full-width row for either. Not offered to an
-          // acting delegate.
+          // Quick Add sits beside New Transaction. Not offered to an acting
+          // delegate.
           primaryAction={
             <>
               {!actingAsDelegate && (
@@ -1896,7 +1862,7 @@ function TransactionsContent() {
                   {chartCollapsed ? strip : chart}
                 </div>
               </div>
-              {retainedWidget.kind === 'account' && activeMatches && !hasMobileTabBar && (
+              {retainedWidget.kind === 'account' && activeMatches && !belowXl && (
                 <FloatingPageBar visible={accountNameScrolledAway} testId="account-info-floating">
                   <AccountInfoBar
                     floating
@@ -2179,7 +2145,7 @@ function TransactionsContent() {
             scroll container and the Pebble inspector is `sticky` against the
             window. Standard and Folio keep `hidden`. */}
         <div className={`${CARD_CLASS} overflow-hidden ui-register-card`}>
-          <div ref={swipeRef} {...(paginates ? { [SWIPE_PAGINATE_ATTR]: 'true' } : {})}>
+          <div>
           {isLoading && transactions.length === 0 ? (
             <LoadingSpinner text={t('page.loading')} />
           ) : (
@@ -2201,7 +2167,6 @@ function TransactionsContent() {
               onPayeeFilterClick={filters.handlePayeeFilterClick}
               onExport={handleExport}
               isExporting={isExporting}
-              onReconcile={() => router.push(reconcileHrefFor(singleFilteredAccount))}
               viewToggle={<ViewModeToggle value={view} onChange={handleViewChange} />}
               isSingleAccountView={filters.filterAccountIds.length === 1}
               selectionMode={bulkSelectMode}

@@ -4,7 +4,7 @@ import { ReactNode, type SyntheticEvent } from 'react';
 import { SortIcon } from './SortIcon';
 import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from './interactive-row';
 import type { SortDirection } from '@/hooks/useSortableTable';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 
 interface SortableHeaderProps<F extends string> {
   field: F;
@@ -24,25 +24,20 @@ interface SortableHeaderProps<F extends string> {
    */
   controls?: ReactNode;
   /**
-   * Press-and-hold handlers for a header that opens a sheet of its own (the
-   * hideable columns' "Hide column", from `useColumnHeaderActions`). When
+   * Click and right-click handlers for a header that opens a sheet of its own
+   * (the hideable columns' "Hide column", from `useColumnHeaderActions`). When
    * present the header spreads them and drops its own `onClick`: the sort
-   * arrives through their `onClick`, which `useLongPress` withholds after a
-   * long-press, so one press never both opens the sheet and sorts. The
+   * arrives through their `onClick` and the sheet through a right-click. The
    * keyboard sort is unchanged.
    */
-  pressHandlers?: LongPressRowHandlers;
+  pressHandlers?: RowPressHandlers;
 }
 
 /**
- * The press handlers with the three that start a press (mouse down, touch
- * start, right-click) ignoring a press that begins on a header control. The
- * control's own wrapper cannot stop those events instead: a stopped
- * `mousedown` never reaches `document`, so every `useClickOutside` popover
- * open elsewhere would stay open when the control is pressed. Its click is
- * already stopped by the wrapper, which is harmless for the same reason.
+ * The press handlers with the right-click ignoring one that lands on a header
+ * control. The control's click is already stopped by its own wrapper.
  */
-function outsideControls(handlers: LongPressRowHandlers): LongPressRowHandlers {
+function outsideControls(handlers: RowPressHandlers): RowPressHandlers {
   const unlessInControls =
     <E extends SyntheticEvent>(handler: (event: E) => void) =>
     (event: E) => {
@@ -52,8 +47,6 @@ function outsideControls(handlers: LongPressRowHandlers): LongPressRowHandlers {
     };
   return {
     ...handlers,
-    onMouseDown: unlessInControls(handlers.onMouseDown),
-    onTouchStart: unlessInControls(handlers.onTouchStart),
     onContextMenu: unlessInControls(handlers.onContextMenu),
   };
 }

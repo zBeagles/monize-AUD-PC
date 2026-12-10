@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@/test/render';
 import { FloatingAddButton } from './FloatingAddButton';
-import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
+import { usePageAddActionStore } from '@/store/pageAddActionStore';
 
 const register = (choices: { key: string; label: string; run: () => void }[] | null, run = vi.fn()) =>
   act(() =>
-    useMobileAddActionStore.getState().setAction({
+    usePageAddActionStore.getState().setAction({
       owner: Symbol('test'),
       label: 'New Account',
       run,
@@ -15,7 +15,7 @@ const register = (choices: { key: string; label: string; run: () => void }[] | n
 
 describe('FloatingAddButton', () => {
   beforeEach(() => {
-    useMobileAddActionStore.setState({ action: null });
+    usePageAddActionStore.setState({ action: null });
   });
 
   it('draws nothing where the page registered no action', () => {

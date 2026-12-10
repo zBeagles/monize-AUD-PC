@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { render } from '@/test/render';
 import { CashFlowForecastWidget } from './CashFlowForecastWidget';
-import type { CashFlowForecastConfig } from './widget-config';
+import { CASH_FLOW_FORECAST_DEFAULT, type CashFlowForecastConfig } from './widget-config';
 import type { Account } from '@/types/account';
 import type { ScheduledTransaction } from '@/types/scheduled-transaction';
 
@@ -11,7 +11,9 @@ vi.mock('recharts', async () => (await import('@/test/recharts-mock')).rechartsM
 const mockUpdateConfig = vi.fn();
 // Typed as the stored preference can hold it, not as the widget wants it, so a
 // case can store a value that is not a period.
-const configState: { current: Omit<CashFlowForecastConfig, 'period'> & { period: string } } = {
+const configState: {
+  current: Omit<CashFlowForecastConfig, 'period' | 'accountTypes'> & { period: string; accountTypes?: unknown };
+} = {
   current: { period: 'month', accountIds: [] },
 };
 vi.mock('@/hooks/useWidgetConfig', () => ({
@@ -265,5 +267,71 @@ describe('CashFlowForecastWidget', () => {
     )!;
     fireEvent.click(savings.querySelector('input') as HTMLInputElement);
     expect(mockUpdateConfig).toHaveBeenCalledWith({ accountIds: ['acc-sav'] });
+  });
+  describe('account type filter', () => {
+    const TYPED: Account[] = [
+      account({ id: 'acc-chq', name: 'Chequing' }),
+      account({ id: 'acc-sav', name: 'Savings', accountType: 'SAVINGS', currentBalance: 5000 }),
+      account({ id: 'acc-house', name: 'House', accountType: 'ASSET' }),
+    ];
+    it('opens on the cash and savings accounts', () => {
+      expect(CASH_FLOW_FORECAST_DEFAULT.accountTypes).toEqual(['CASH', 'SAVINGS']);
+      expect(CASH_FLOW_FORECAST_DEFAULT.accountIds).toEqual([]);
+    });
+
+    it('forecasts only the accounts of the chosen types when none is picked', async () => {
+      configState.current = { period: 'month', accountTypes: ['CASH', 'SAVINGS'], accountIds: [] };
+      await renderWidget({ accounts: TYPED });
+      // One matching account: its own line, never the all-accounts line.
+      expect(forecastSpies.buildForecast.mock.calls.at(-1)![3]).toBe('acc-sav');
+      expect(screen.getByText('Starting').nextElementSibling).toHaveTextContent('CAD 5000.00');
+    });
+
+    it('draws each matching account, not the all-accounts line, so transfers in still arrive', async () => {
+      configState.current = { period: 'month', accountTypes: ['CHEQUING', 'SAVINGS'], accountIds: [] };
+      await renderWidget({ accounts: TYPED });
+      expect(forecastSpies.buildMultiAccountForecast.mock.calls.at(-1)![3]).toEqual(['acc-chq', 'acc-sav']);
+      expect(forecastSpies.buildForecast).not.toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), 'all', expect.anything(), expect.anything(), expect.anything(),
+      );
+    });
+
+    it('keeps only the picked accounts that are of the chosen types', async () => {
+      configState.current = { period: 'month', accountTypes: ['SAVINGS'], accountIds: ['acc-chq', 'acc-sav'] };
+      await renderWidget({ accounts: TYPED });
+      expect(forecastSpies.buildForecast.mock.calls.at(-1)![3]).toBe('acc-sav');
+    });
+
+    it('says so when no open account is of the chosen types, rather than forecasting everything', async () => {
+      configState.current = { period: 'month', accountTypes: ['MORTGAGE'], accountIds: [] };
+      await renderWidget({ accounts: TYPED });
+      expect(screen.getByText(/None of your open accounts is of the chosen account types/)).toBeInTheDocument();
+      expect(screen.queryByText('Starting')).not.toBeInTheDocument();
+    });
+
+    it('ignores a stored value that is not a list of account types', async () => {
+      configState.current = { period: 'month', accountTypes: 'SAVINGS', accountIds: [] };
+      await renderWidget({ accounts: TYPED });
+      expect(forecastSpies.buildForecast.mock.calls.at(-1)![3]).toBe('all');
+    });
+
+    it('offers the account types in its settings, assets left out, and saves a new choice', async () => {
+      configState.current = { period: 'month', accountTypes: ['CASH', 'SAVINGS'], accountIds: [] };
+      await renderWidget({ accounts: TYPED });
+      fireEvent.click(screen.getByLabelText('Configure Cash Flow Forecast'));
+      fireEvent.click(screen.getByLabelText('Account types'));
+      const labels = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(
+        (input) => input.closest('label')?.textContent ?? '',
+      );
+      expect(labels).toContain('Chequing');
+      expect(labels).not.toContain('Asset');
+      const chequing = Array.from(document.querySelectorAll('label')).find(
+        (label) => label.textContent === 'Chequing',
+      )!;
+      fireEvent.click(chequing.querySelector('input') as HTMLInputElement);
+      expect(mockUpdateConfig).toHaveBeenCalledWith({
+        accountTypes: expect.arrayContaining(['CASH', 'SAVINGS', 'CHEQUING']),
+      });
+    });
   });
 });

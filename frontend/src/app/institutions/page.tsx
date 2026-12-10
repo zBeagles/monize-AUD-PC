@@ -27,7 +27,7 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { createLogger } from '@/lib/logger';
 import { getErrorMessage } from '@/lib/errors';
 import { PAGE_SIZE } from '@/lib/constants';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 
 const logger = createLogger('Institutions');
 
@@ -193,7 +193,7 @@ function InstitutionsContent() {
     0,
   );
 
-  useMobileAddAction(t('page.newInstitution'), openCreate);
+  usePageAddAction(t('page.newInstitution'), openCreate);
 
   return (
     <PageLayout>

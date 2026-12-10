@@ -14,7 +14,7 @@ import { useDensityPreference } from '@/store/densityStore';
 import { SortIcon } from '@/components/ui/SortIcon';
 import { toSafeExternalUrl } from '@/lib/external-url';
 import { InstitutionLogo } from './InstitutionLogo';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
@@ -22,7 +22,7 @@ import { DensityToggleBar } from '@/components/ui/DensityToggle';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { CellLabel } from '@/components/ui/Table';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 import type { DensityLevel } from '@/hooks/useTableDensity';
 
 const logger = createLogger('InstitutionList');
@@ -158,7 +158,7 @@ interface InstitutionRowProps {
   onEdit: (institution: Institution) => void;
   onDeleteClick: (institution: Institution) => void;
   onManageAccounts: (institution: Institution) => void;
-  getRowHandlers: (institution: Institution) => LongPressRowHandlers;
+  getRowHandlers: (institution: Institution) => RowPressHandlers;
   /**
    * Render the row as a wrapped card instead of the tier table's cells. The
    * list sets it for phones at Normal density only (Model B: on a phone the
@@ -168,8 +168,7 @@ interface InstitutionRowProps {
    * The card carries every value the tier row shows -- the logo, the name, the
    * account count, the country and the website, the last three captioned with
    * the column labels the card no longer has a header to supply. Only the
-   * Actions column is left out: Edit and Delete are what the long-press (and
-   * right-click) sheet these same row handlers open already carries. The
+   * Actions column is left out: Edit and Delete are what the right-click   * sheet these same row handlers open already carries. The
    * country keeps its em-dash placeholder rather than disappearing, because
    * that is what the column it comes from shows.
    *
@@ -348,8 +347,8 @@ export function InstitutionList({
   const [isDeleting, setIsDeleting] = useState(false);
   const [contextInstitution, setContextInstitution] = useState<Institution | null>(null);
 
-  const { getRowHandlers } = useLongPress<Institution>({
-    onLongPress: setContextInstitution,
+  const { getRowHandlers } = useRowPress<Institution>({
+    onOpenActions: setContextInstitution,
   });
 
   const handleDeleteConfirm = async () => {

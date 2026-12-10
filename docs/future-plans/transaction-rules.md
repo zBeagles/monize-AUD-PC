@@ -53,7 +53,7 @@ users.
 | MCP write confirmation | `confirmWrite` (`backend/src/mcp/mcp-confirm.ts`), `emitRelayCard` (`backend/src/mcp/mcp-relay-confirm.ts`), `McpWriteLimiter` (`backend/src/mcp/mcp-write-limiter.ts`) | Required for a new write tool (`docs/backend/mcp.md`). |
 | Undo | `ActionHistoryService.record` (`backend/src/action-history/action-history.service.ts`) | A manual run records one bulk entry, so undo reverts it. |
 | Reconciled lock | `assertReconciledRowsMutable` (`backend/src/transactions/reconciled-lock.util.ts`) | A manual run skips a locked row and reports it (INV-RECONCILE-001). |
-| Tools menu | `TOOLS_LINKS` and `NAV_ICONS` (`frontend/src/lib/nav-links.ts`), `AppHeader` (`frontend/src/components/layout/AppHeader.tsx`), `MobileNavDrawer` (`frontend/src/components/layout/MobileNavDrawer.tsx`) | A delegate sees only the tools in `toolsCapabilityByHref`, so "Rules" is hidden from a delegate by default. |
+| Tools menu | `TOOLS_LINKS` and `NAV_ICONS` (`frontend/src/lib/nav-links.ts`), `AppHeader` (`frontend/src/components/layout/AppHeader.tsx`), `NavDrawer` (`frontend/src/components/layout/NavDrawer.tsx`) | A delegate sees only the tools in `toolsCapabilityByHref`, so "Rules" is hidden from a delegate by default. |
 | UI parts | `Card`, `Modal`, `Select`, `Combobox`, `MultiSelect`, `ToggleSwitch`, `ActionMenu`, `EmptyState`, `Badge`, `CurrencyInput`, `DateInput` (`frontend/src/components/ui/`) | The editor is built from these (`frontend/CLAUDE.md`). |
 
 ## 3. Product decisions

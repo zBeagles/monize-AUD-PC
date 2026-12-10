@@ -39,6 +39,7 @@ const NAMESPACES = [
   "dashboard",
   "emailReceipts",
   "emergencyAccess",
+  "fire",
   "help",
   "import",
   "insights",

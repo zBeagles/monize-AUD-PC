@@ -8,7 +8,7 @@ Shared entries stay **separate from your personal accounts**. Adding an expense 
 
 ## Where It Lives
 
-**Shared Expenses** is in the **Tools** menu on a computer, and in the navigation menu on a phone. It belongs to your own profile: a delegate viewing your data does not see it, and you switch back to your own profile to open your groups.
+**Shared Expenses** is in the **Tools** menu, or in the navigation drawer in a narrow window. It belongs to your own profile: a delegate viewing your data does not see it, and you switch back to your own profile to open your groups.
 
 ![The Shared Expenses page: what you are owed and what you owe across your groups, above the list of groups](images/shared-expenses-overview.png)
 

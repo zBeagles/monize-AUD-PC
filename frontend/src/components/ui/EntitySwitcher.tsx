@@ -12,7 +12,6 @@ import {
 import { createPortal } from 'react-dom';
 import { ChevronDownIcon } from '@heroicons/react/24/outline';
 import { useClickOutside } from '@/hooks/useClickOutside';
-import { isTouchDevice } from '@/lib/touch-device';
 import { searchIncludes } from '@/lib/helpers/search-match';
 
 export interface EntitySwitcherItem {
@@ -160,11 +159,7 @@ export function placeMenu(
  * fixed one. Page scroll and resize re-measure the caret so the menu follows
  * it: closing on them instead made the menu vanish as it opened, because
  * focusing the filter scrolled it into view and a phone's keyboard resized the
- * viewport. The filter is focused with `preventScroll` for the same reason --
- * and only where a pointer is a mouse: focusing a text box on a touch device
- * raises the keyboard over the list the reader opened the menu to see, so
- * there the filter waits to be tapped. The pointer decides, never the
- * viewport (`isTouchDevice`).
+ * viewport. The filter is focused with `preventScroll` for the same reason.
  */
 export function EntitySwitcher({
   currentId,
@@ -241,7 +236,7 @@ export function EntitySwitcher({
   // scroll that `autoFocus` triggered is what closed the menu on open. Not on
   // a touch device, where focus raises the keyboard over the list.
   useEffect(() => {
-    if (isOpen && !isTouchDevice()) filterRef.current?.focus({ preventScroll: true });
+    if (isOpen) filterRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
   // Open on the current row, centred in the list, so its neighbours are what

@@ -10,7 +10,6 @@ import { MENU_ENTER_CLASS, MENU_ORIGIN_LEFT } from '@/components/ui/menu-motion'
 import { COMMON_ICONS } from '@/lib/icons/icon-lists';
 import { searchIcons, suggestIcons, useIconTags } from '@/lib/icons/icon-search';
 import { FALLBACK_ICON, resolveIconName, useIconNodes, type IconNodes } from '@/lib/icons/icon-set';
-import { isTouchDevice } from '@/lib/touch-device';
 
 interface IconPickerProps {
   value: string | null;
@@ -195,8 +194,7 @@ function IconPickerPanel({ value, suggestFor, clearLabel, onClear, onPick }: Ico
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    // A phone's keyboard would cover the grid the reader came to browse.
-    if (!isTouchDevice()) searchRef.current?.focus({ preventScroll: true });
+    searchRef.current?.focus({ preventScroll: true });
   }, []);
 
   const allNames = useMemo(() => (nodes ? Object.keys(nodes) : []), [nodes]);

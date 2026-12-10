@@ -15,7 +15,7 @@ import { useOnAiAction } from '@/hooks/useOnAiAction';
 import { useHighlightParam } from '@/hooks/useHighlightTarget';
 import dynamic from 'next/dynamic';
 import { Button } from '@/components/ui/Button';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 const CategoryForm = dynamic(() => import('@/components/categories/CategoryForm').then(m => m.CategoryForm), { ssr: false });
 import { ImportDefaultCategoriesDialog } from '@/components/categories/ImportDefaultCategoriesDialog';
 import { CategoryList, type SortField, type SortDirection } from '@/components/categories/CategoryList';
@@ -184,7 +184,7 @@ function CategoriesContent() {
   const transferCount = categories.filter(isTransferCategory).length;
   const topLevelCount = categories.filter((c) => !c.parentId).length;
 
-  useMobileAddAction(t('page.newButton'), openCreate);
+  usePageAddAction(t('page.newButton'), openCreate);
 
   return (
     <PageLayout>

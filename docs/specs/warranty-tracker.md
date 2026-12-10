@@ -67,8 +67,8 @@ and never contributes to a balance, a report or a total.
 | Delegate sections | `account_delegates.*_can_read`, `DelegateSection`, `DelegateRequiresSection` (`backend/src/delegation/decorators/delegate-access.decorator.ts`), `SECTION_FIELD` (`backend/src/delegation/delegation.service.ts`), `DelegateSectionGuard.tsx` (`frontend/src/components/auth/`), `DelegateAccessModal.tsx` (`frontend/src/components/settings/`) | A sixth section, `warranties`. |
 | Narrowing a read to a delegate's accounts | `delegateReadableAccountScope` (`backend/src/delegation/delegate-account-scope.util.ts`) | Decides whether the linked transaction is shown. |
 | Dashboard widget registry | `DASHBOARD_WIDGETS` (`frontend/src/components/dashboard/widget-registry.tsx`), `WIDGET_ICONS` (`widget-meta.tsx`) | Template: `InsightsWidget.tsx` (self-fetching). No backend change for a new id. |
-| Tools menu | `TOOLS_LINKS`, `NAV_ICONS` (`frontend/src/lib/nav-links.ts`); `AppHeader.tsx`, `MobileNavDrawer.tsx` (`frontend/src/components/layout/`) | Tools links are gated for delegates by capability today; decision 9 adds a section gate beside it. |
-| List chrome | `Table.tsx`, `SortableHeader.tsx`, `ListTopToolbar.tsx`, `ListBottomPager.tsx`, `EmptyState.tsx`, `Modal.tsx`, `ConfirmDialog.tsx`, `row-actions/` (`frontend/src/components/ui/`), `useLongPress` (`frontend/src/hooks/useLongPress.ts`), `useFormModal` (`frontend/src/hooks/useFormModal.ts`) | Page to mirror: `PayeeList.tsx` (`frontend/src/components/payees/`) for rows, the Tags page for the shell. |
+| Tools menu | `TOOLS_LINKS`, `NAV_ICONS` (`frontend/src/lib/nav-links.ts`); `AppHeader.tsx`, `NavDrawer.tsx` (`frontend/src/components/layout/`) | Tools links are gated for delegates by capability today; decision 9 adds a section gate beside it. |
+| List chrome | `Table.tsx`, `SortableHeader.tsx`, `ListTopToolbar.tsx`, `ListBottomPager.tsx`, `EmptyState.tsx`, `Modal.tsx`, `ConfirmDialog.tsx`, `row-actions/` (`frontend/src/components/ui/`), `useRowPress` (`frontend/src/hooks/useRowPress.ts`), `useFormModal` (`frontend/src/hooks/useFormModal.ts`) | Page to mirror: `PayeeList.tsx` (`frontend/src/components/payees/`) for rows, the Tags page for the shell. |
 | The one CSV writer | `csv-export.ts` (`frontend/src/lib/`) | `ui-conventions.test.ts` fails a second one. |
 | An RFC 4180 reader | `parseCsv`, `validateCsvContent` (`backend/src/import/csv-parser.ts`) | Reused by the warranty importer. |
 | Cron and contexts | `withSystemContext` / `withUserContext` (`backend/src/common/db/with-context.ts`), `WITH_CONTEXT_ALLOWLIST` (`backend/eslint.config.mjs`), `docs/cron-jobs.md` | One row, one allowlist entry. |
@@ -531,7 +531,7 @@ tick (the smallest mark at or above 20 is 30), then the 7-day one.
   `PageHeader`, a `SummaryCard` strip from `GET /warranties/summary`, status
   filter pills (`Badge`), a search box, `ListTopToolbar` with Add, Export CSV
   and Import CSV, `WarrantyList.tsx` (`Table.tsx` chrome, `SortableHeader`,
-  `useLongPress` rows with `INTERACTIVE_ROW_FOCUS_CLASS`, `RowActions` and
+  `useRowPress` rows with `INTERACTIVE_ROW_FOCUS_CLASS`, `RowActions` and
   `RowActionSheet` from one `RowAction[]`, the `PayeeList.tsx` pattern),
   `ListBottomPager`, `EmptyState`, `useFormModal` with `WarrantyForm.tsx`
   loaded through `dynamic()` (`DateInput`, `CurrencyInput` in a `Controller`,
@@ -580,7 +580,7 @@ tick (the smallest mark at or above 20 is 30), then the 7-day one.
   from `GET /warranties?status=expiring&limit=5`, visible to a delegate with
   the section.
 - Delegate section on the client: `DelegateAccessModal.tsx` section list and
-  `frontend/src/lib/delegation.ts`; `AppHeader.tsx` and `MobileNavDrawer.tsx`
+  `frontend/src/lib/delegation.ts`; `AppHeader.tsx` and `NavDrawer.tsx`
   gain a `toolsSectionByHref` map beside `toolsCapabilityByHref` so a Tools
   link can be gated by a section; `/warranties` in `TOOLS_LINKS` between
   `/rules` and `/email-receipts`, `ShieldCheckIcon` in `NAV_ICONS`.

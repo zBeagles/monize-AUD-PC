@@ -3,7 +3,7 @@ import { act, render, screen, within } from "@/test/render";
 import { SharedPeople } from "./SharedPeople";
 import { sharedExpensesApi } from "@/lib/shared-expenses";
 import { payeesApi } from "@/lib/payees";
-import { useMobileAddActionStore } from "@/store/mobileAddActionStore";
+import { usePageAddActionStore } from "@/store/pageAddActionStore";
 import type { SharedPerson, SharedPosition } from "@/types/shared-expense";
 
 vi.mock("@/lib/shared-expenses", async (original) => ({
@@ -52,7 +52,7 @@ describe("SharedPeople", () => {
     vi.mocked(payeesApi.getAll).mockResolvedValue([
       { id: "payee-anna", name: "Anna Smith" },
     ] as Awaited<ReturnType<typeof payeesApi.getAll>>);
-    useMobileAddActionStore.setState({ action: null });
+    usePageAddActionStore.setState({ action: null });
   });
 
   it("lists contacts in a table with the linked payee and each group", async () => {
@@ -83,7 +83,7 @@ describe("SharedPeople", () => {
 
   it("makes the mobile add button start a new contact", async () => {
     await renderPeople();
-    const action = useMobileAddActionStore.getState().action;
+    const action = usePageAddActionStore.getState().action;
     expect(action?.label).toBe("New Person");
     await act(async () => action?.run());
     expect(

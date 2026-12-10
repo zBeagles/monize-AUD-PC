@@ -21,7 +21,7 @@ import { Modal } from "@/components/ui/Modal";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
 import { useReportData } from "@/hooks/useReportData";
-import { useMobileAddAction } from "@/store/mobileAddActionStore";
+import { usePageAddAction } from "@/store/pageAddActionStore";
 import { sharedExpensesApi } from "@/lib/shared-expenses";
 import { payeesApi } from "@/lib/payees";
 import type { SharedPerson } from "@/types/shared-expense";
@@ -62,7 +62,7 @@ export function SharedPeople({
     setName(payees.data?.find((p) => p.id === linkedPayeeId)?.name ?? "");
     setPayee(linkedPayeeId ?? "");
   };
-  useMobileAddAction(t("newContact"), startNew);
+  usePageAddAction(t("newContact"), startNew);
   const payeeNames = new Map(
     (payees.data ?? []).map((payee) => [payee.id, payee.name]),
   );

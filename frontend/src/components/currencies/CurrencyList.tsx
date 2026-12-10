@@ -15,7 +15,7 @@ import { FX_RATE_DISPLAY_DECIMALS, resolveCurrencySymbol } from '@/lib/format';
 import { DensityLevel, useTableDensity } from '@/hooks/useTableDensity';
 import { useDensityPreference } from '@/store/densityStore';
 import { SortIcon } from '@/components/ui/SortIcon';
-import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
+import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
@@ -306,7 +306,7 @@ interface CurrencyRowProps {
   onDelete: (currency: CurrencyInfo) => void;
   /** Opens the detail page; absent for a delegate, who cannot open it. */
   onDetails?: (currency: CurrencyInfo) => void;
-  getRowHandlers: (currency: CurrencyInfo) => LongPressRowHandlers;
+  getRowHandlers: (currency: CurrencyInfo) => RowPressHandlers;
   /** A click opens the detail page; false for a delegate, who cannot open it. */
   opensDetail: boolean;
   index: number;
@@ -324,7 +324,7 @@ interface CurrencyRowProps {
    * how the other five get back on screen, and eight columns still fit two
    * lines because six of them are three characters, a symbol, a digit and a
    * count. Only the Actions column is left out: those actions are what the
-   * long-press (and right-click) sheet these same row handlers open already
+   * right-click sheet these same row handlers open already
    * carries.
    *
    * The two breakpoints are not the same one. The tier row's Actions cell is
@@ -558,7 +558,7 @@ export function CurrencyList({
   }, [onSort, localSortField]);
   const sortProps = { sortField, sortDirection, onSort: handleSort };
 
-  // Long-press opens a per-row action sheet on mobile (and via right-click).
+  // Right-click opens a per-row action sheet.
   const [contextCurrency, setContextCurrency] = useState<CurrencyInfo | null>(null);
 
   // A row click opens the currency's detail page; editing stays one step away
@@ -573,8 +573,8 @@ export function CurrencyList({
     [router],
   );
 
-  const { getRowHandlers } = useLongPress<CurrencyInfo>({
-    onLongPress: setContextCurrency,
+  const { getRowHandlers } = useRowPress<CurrencyInfo>({
+    onOpenActions: setContextCurrency,
     onClick: isDelegateView ? undefined : handleViewDetails,
   });
 
@@ -741,7 +741,7 @@ export function CurrencyList({
         </table>
       </div>
 
-      {/* Long-press Context Menu */}
+      {/* Right-click context menu */}
       <RowActionSheet
         isOpen={!!contextCurrency}
         title={contextCurrency?.code ?? ''}

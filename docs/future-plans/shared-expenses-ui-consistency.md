@@ -30,7 +30,7 @@ run, guard weakening, dependency change or unrelated cleanup.
 ## Final review follow-up
 
 Merge current main without rewriting published history. Apply the 30 October
-specification to shared pages/tables, the explicit review page and SwipeShell.
+specification to shared pages/tables, the explicit review page and AppShell.
 Migrate review component tests with the component, retaining identity/error cases.
 Update consumer/invariant documentation, run the bounded checks and new browser
 layout/paging regressions, then normal-push and post new replies with evidence.

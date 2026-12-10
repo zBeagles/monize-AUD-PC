@@ -2,14 +2,14 @@
   <img src="frontend/public/icons/monize-logo.svg" alt="Monize" width="128" height="128" />
 </p>
 
-# Monize
+# Monize Aus
 
 > [!NOTE]
-> **monizeAUD** is an Australian version of Monize, and it runs on a Windows
+> **monize Aus** is an Australian version of Monize, and it runs on a Windows
 > PC only: the app, its database and everything it needs are installed on
 > one computer, with no Docker and no server. See
 > [Install on a Windows PC](#install-on-a-windows-pc). Everything below the
-> install instructions describes upstream Monize, of which monizeAUD is a fork.
+> install instructions describes upstream Monize, of which Monize Aus is a fork.
 > [!CAUTION] 
 > This project is 100% written by AI. I've done practically zero manual changes. I am not a programmer by trade, but have dabbled in various languages over the years. This gives me high-level awareness on coding practices, but **I AM NOT SKILLED IN THE LANGUAGES USED IN THIS PRODUCT**. I have spent months prompting Claude Code for features, updates, fixes and tweaks. I have taken steps to ensure this is secure as it can be, given the constraints. I've performed numerous security audits (both AI-prompted and 3rd party) and have implemented best-practice security measures as much as I can (including 2FA and OIDC support). Every build must pass NPM audits and security scans before publishing. However, I can't personally guarantee the security of this code. **YOU HAVE BEEN WARNED**. 
 
@@ -28,14 +28,6 @@
 <td align="center"><b>Investments</b></td>
 </tr>
 </table>
-</div>
-
-A comprehensive personal finance management application built with NestJS and Next.js. Designed as a replacement for Microsoft Money and Intuit Quicken. 100% built using farm-fresh, free-range Claude Code.
-
-<div align="center">
-
-### [**Live Demo**](https://demo.monize.net) | [**Documentation**](https://www.monize.net/docs/) | [**Release Notes**](docs/release-notes/) | [**Screenshots**](#screenshots)
-
 </div>
 
 <p align="center">
@@ -400,29 +392,6 @@ Every screenshot comes from the built-in demo data ([`e2e/readme/README.md`](e2e
 <tr>
 <td width="50%" align="center"><a href="docs/images/readme/notifications-settings.png"><img src="docs/images/readme/notifications-settings.png" alt="Notification preferences: types against channels"/></a><br/><sub><b>Notifications</b>: each type against each channel</sub></td>
 <td width="50%" align="center"><a href="docs/images/readme/theme-msmoney.png"><img src="docs/images/readme/theme-msmoney.png" alt="Dashboard in the Microsoft Money colour theme"/></a><br/><sub><b>Colour themes</b>: the dashboard in the "msmoney" palette</sub></td>
-</tr>
-</table>
-
-### On a phone
-
-<p align="center">
-  <img src="docs/images/readme/mobile.gif" width="300" alt="Phone: the navigation drawer and swiping between views" />
-</p>
-
-<table>
-<tr>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-dashboard.png"><img src="docs/images/readme/mobile-dashboard.png" alt="Phone: dashboard"/></a><br/><sub>Dashboard</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-transactions.png"><img src="docs/images/readme/mobile-transactions.png" alt="Phone: transactions as cards"/></a><br/><sub>Transactions as cards</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-calendar.png"><img src="docs/images/readme/mobile-calendar.png" alt="Phone: calendar view"/></a><br/><sub>Calendar</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-menu.png"><img src="docs/images/readme/mobile-menu.png" alt="Phone: navigation drawer"/></a><br/><sub>Navigation drawer</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-investments.png"><img src="docs/images/readme/mobile-investments.png" alt="Phone: investments"/></a><br/><sub>Investments</sub></td>
-</tr>
-<tr>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-account-mortgage.png"><img src="docs/images/readme/mobile-account-mortgage.png" alt="Phone: mortgage page"/></a><br/><sub>Mortgage</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-bills.png"><img src="docs/images/readme/mobile-bills.png" alt="Phone: bills and deposits"/></a><br/><sub>Bills & Deposits</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-report.png"><img src="docs/images/readme/mobile-report.png" alt="Phone: report with a donut chart"/></a><br/><sub>Report</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-budget.png"><img src="docs/images/readme/mobile-budget.png" alt="Phone: budget"/></a><br/><sub>Budget</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-budget-wizard.png"><img src="docs/images/readme/mobile-budget-wizard.png" alt="Phone: budget wizard"/></a><br/><sub>Budget wizard</sub></td>
 </tr>
 </table>
 
