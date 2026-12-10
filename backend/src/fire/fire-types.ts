@@ -143,11 +143,17 @@ export interface FireYearRow {
   mortgageRepayment: number;
   salary: number;
   otherIncome: number;
-  /** Tax on salary and other income alone, with the Medicare levy and any surcharge. */
+  /** Tax on salary and other income alone, with the Medicare levy. */
   incomeTax: number;
-  /** The part of `incomeTax` that is the Medicare levy surcharge. */
+  /**
+   * The Medicare levy surcharge on the whole taxable income, the investment
+   * return's taxable part included; paid from savings.
+   */
   medicareLevySurcharge: number;
-  /** Division 293 tax on concessional contributions, paid from income. */
+  /**
+   * Division 293 tax on concessional contributions, tested on income with
+   * the investment return's taxable part; paid from savings.
+   */
   division293Tax: number;
   /** The extra tax the outside-super investment return adds on top of that income. */
   investmentTax: number;

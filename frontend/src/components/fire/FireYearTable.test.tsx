@@ -63,9 +63,10 @@ describe('FireYearTable year detail', () => {
     expect(screen.getByRole('heading', { name: '2035 in detail (age 50)' })).toBeInTheDocument();
     const detail = screen.getByRole('table', { name: 'Detailed workings for 2035' });
     const valueOf = (label: string) => within(within(detail).getByText(label).closest('tr')!).getAllByRole('cell')[1];
-    expect(valueOf('Medicare levy surcharge')).toHaveTextContent('$450');
+    expect(valueOf('Medicare levy surcharge (on all taxable income)')).toHaveTextContent('$450');
     expect(valueOf('Division 293 tax')).toHaveTextContent('$4875');
-    expect(valueOf('Income tax and Medicare levy')).toHaveTextContent('$550');
+    expect(valueOf('Income tax and Medicare levy')).toHaveTextContent('$1000');
+    expect(valueOf('Total tax')).toHaveTextContent('$6425');
     expect(valueOf('Car')).toHaveTextContent('$30000');
     expect(valueOf('Growth after earnings tax')).toHaveTextContent('$1500');
     expect(valueOf('Super alone is enough')).toHaveTextContent('Yes');

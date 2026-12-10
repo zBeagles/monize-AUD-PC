@@ -18,6 +18,7 @@ import {
   oldestIndex,
   preservationAgeOf,
   realisedShare,
+  taxableShare,
   realRate,
 } from "./fire-tax";
 
@@ -327,27 +328,11 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     otherIncomeTotal += other;
   }
 
-  // The surcharge tests taxable income plus salary sacrifice (reportable
-  // super contributions); a couple is tested on their combined income.
-  const surchargeIncomes = taxable.map((t, i) => t + sacrifices[i]);
-  const householdSurchargeIncome = sum(surchargeIncomes);
-  const surchargeRates = surchargeIncomes.map((own) =>
-    medicareSurchargeRate(
-      count > 1 ? householdSurchargeIncome : own,
-      inputs.medicareLevySurcharge,
-    ),
-  );
-
   for (let i = 0; i < count; i++) {
     const base = taxable[i];
-    const surcharge = base > 0 ? base * surchargeRates[i] : 0;
-    const div293 = division293Tax(base, concessional[i], inputs.division293);
-    const tax =
-      incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate) + surcharge;
+    const tax = incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate);
     incomeTaxTotal += tax;
-    surchargeTotal += surcharge;
-    division293Total += div293;
-    afterTax += base - tax - div293;
+    afterTax += base - tax;
   }
 
   const cash = afterTax - nonConcessionalTotal - args.expenses - args.mortgage;
@@ -378,23 +363,50 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   let superGrowthTotal = 0;
   let deficit = 0;
   const mix = inputs.returnMix;
+  const taxableInvestment = new Array<number>(count).fill(0);
   for (let i = 0; i < count; i++) {
     const start = balances.nonSuper[i];
     const earnings = Math.max(0, start + nonSuperFlow[i] / 2) * args.growth;
     const withdrawn = Math.max(0, -nonSuperFlow[i]);
     const realisedGain = withdrawn * inputs.withdrawalGainShare;
-    const m =
-      marginalRate(
-        taxable[i] + earnings * realisedShare(mix) + realisedGain * 0.5,
-        inputs.taxBrackets,
-        inputs.medicareLevyRate,
-      ) + surchargeRates[i];
+    taxableInvestment[i] =
+      earnings * taxableShare(mix, inputs.frankingCreditRate) +
+      realisedGain * 0.5;
+    const m = marginalRate(
+      taxable[i] + earnings * realisedShare(mix) + realisedGain * 0.5,
+      inputs.taxBrackets,
+      inputs.medicareLevyRate,
+    );
     const tax =
       earnings * investmentTaxRate(m, mix, inputs.frankingCreditRate) +
       realisedGain * 0.5 * m;
     investmentTaxTotal += tax;
     investmentGrowthTotal += earnings;
     const end = start + nonSuperFlow[i] + earnings - tax;
+    if (end < 0) deficit += -end;
+    balances.nonSuper[i] = roundMoney(Math.max(0, end));
+  }
+
+  // The Medicare levy surcharge and Division 293 test the whole year's
+  // income, the taxable part of the investment return included, so they are
+  // worked out once that return is known and paid from savings. The
+  // surcharge's income adds salary sacrifice (reportable super
+  // contributions); a couple is tested on their combined income.
+  const surchargeIncomes = taxable.map(
+    (t, i) => t + taxableInvestment[i] + sacrifices[i],
+  );
+  const householdSurchargeIncome = sum(surchargeIncomes);
+  for (let i = 0; i < count; i++) {
+    const income = taxable[i] + taxableInvestment[i];
+    const rate = medicareSurchargeRate(
+      count > 1 ? householdSurchargeIncome : surchargeIncomes[i],
+      inputs.medicareLevySurcharge,
+    );
+    const surcharge = income > 0 ? income * rate : 0;
+    const div293 = division293Tax(income, concessional[i], inputs.division293);
+    surchargeTotal += surcharge;
+    division293Total += div293;
+    const end = balances.nonSuper[i] - surcharge - div293;
     if (end < 0) deficit += -end;
     balances.nonSuper[i] = roundMoney(Math.max(0, end));
   }

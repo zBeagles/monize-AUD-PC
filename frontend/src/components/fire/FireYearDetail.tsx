@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
+import { sumMoney } from '@/lib/format';
 import type { FireAdjustment, FireYearRow } from '@/types/fire';
 
 interface FireYearDetailProps {
@@ -51,11 +52,14 @@ export function FireYearDetail({ row, adjustments }: FireYearDetailProps) {
       key: 'tax',
       title: t('groups.tax'),
       lines: [
-        line('incomeTaxBeforeSurcharge', money(row.incomeTax - row.medicareLevySurcharge)),
-        line('medicareLevySurcharge', money(row.medicareLevySurcharge)),
         line('incomeTax', money(row.incomeTax)),
-        line('division293Tax', money(row.division293Tax)),
         line('investmentTax', money(row.investmentTax)),
+        line('medicareLevySurcharge', money(row.medicareLevySurcharge)),
+        line('division293Tax', money(row.division293Tax)),
+        line(
+          'totalTax',
+          money(sumMoney([row.incomeTax, row.investmentTax, row.medicareLevySurcharge, row.division293Tax])),
+        ),
       ],
     },
     {

@@ -117,6 +117,23 @@ export function realisedShare(mix: FireReturnMix): number {
 }
 
 /**
+ * The share of a year's return that is taxable income: franked dividends
+ * grossed up by their credits, unfranked income, half of discounted gains
+ * and all other realised gains. Unrealised growth is not income.
+ */
+export function taxableShare(
+  mix: FireReturnMix,
+  frankingCreditRate: number,
+): number {
+  return (
+    mix.frankedDividends / (1 - frankingCreditRate) +
+    mix.unfrankedIncome +
+    mix.discountedGains * 0.5 +
+    mix.undiscountedGains
+  );
+}
+
+/**
  * Concessional contributions tax: `rate` on the contributions within the cap.
  * The projection never contributes above the cap, so excess contributions tax
  * does not arise.
