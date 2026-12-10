@@ -33,6 +33,37 @@ export const STATUS_TEXT: Readonly<Record<SupervisorStatus, string>> = {
   stopped: "Stopped.",
 };
 
+/**
+ * Light-hearted lines the splash shows under the step while it boots. The
+ * first group names features that exist in the app; the second is made-up
+ * Australian silliness. None claims to be doing work the boot does not do.
+ */
+export const LOADING_QUIPS: readonly string[] = [
+  "Balancing the books...",
+  "Reconciling your accounts...",
+  "Counting up your superannuation...",
+  "Checking your budgets...",
+  "Lining up your bills and deposits...",
+  "Sorting your categories...",
+  "Matching up your payees...",
+  "Tidying your transactions...",
+  "Adding up your net worth...",
+  "Applying your rules...",
+  "Polishing your reports...",
+  "Working out your tax summary...",
+  // Australian and made up: playful, not real app steps.
+  "Rounding up the kangaroos...",
+  "Teaching the wombats to count...",
+  "Asking a koala for a second opinion...",
+  "Polishing the Big Pineapple...",
+  "Waiting for the kookaburras to finish laughing...",
+  "Putting the billy on...",
+  "Checking the Outback for loose change...",
+  "Training the emus to file receipts...",
+  "Sending a dingo to fetch your statements...",
+  "Packing the esky for the long weekend...",
+];
+
 export const TEXT = {
   splashPreparing: "Opening the data folder...",
   slowStart:
