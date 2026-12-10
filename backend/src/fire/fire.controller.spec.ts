@@ -12,7 +12,7 @@ describe("FireController", () => {
   beforeEach(async () => {
     mockService = {
       defaults: jest.fn().mockReturnValue(inputs),
-      project: jest.fn().mockReturnValue({ summary: {}, years: [] }),
+      project: jest.fn().mockResolvedValue({ summary: {}, years: [] }),
       findAll: jest.fn(),
       findOne: jest.fn(),
       create: jest.fn(),
@@ -28,11 +28,11 @@ describe("FireController", () => {
 
   it("delegates every route with the JWT user id", async () => {
     expect(controller.defaults()).toBe(inputs);
-    expect(controller.project(inputs as never)).toEqual({
+    await expect(controller.project(req, inputs as never)).resolves.toEqual({
       summary: {},
       years: [],
     });
-    expect(mockService.project).toHaveBeenCalledWith(inputs);
+    expect(mockService.project).toHaveBeenCalledWith("user-1", inputs);
 
     await controller.findAll(req);
     expect(mockService.findAll).toHaveBeenCalledWith("user-1");

@@ -26,7 +26,7 @@ interface FireProjectionChartProps {
 
 /**
  * Outside-super and super balances at the start of each year, stacked, with
- * the FIRE and preservation years marked.
+ * the FIRE, preservation and super-must-last years marked.
  */
 export function FireProjectionChart({ projection }: FireProjectionChartProps) {
   const t = useTranslations('fire.chart');
@@ -40,7 +40,7 @@ export function FireProjectionChart({ projection }: FireProjectionChartProps) {
       })),
     [projection.years],
   );
-  const { fireYear, preservationYear } = projection.summary;
+  const { fireYear, preservationYear, superMustLastYear } = projection.summary;
 
   return (
     <section className={`${CARD_CLASS} p-4`}>
@@ -95,6 +95,12 @@ export function FireProjectionChart({ projection }: FireProjectionChartProps) {
               stroke={chartColors.neutral}
               strokeDasharray="4 4"
               label={{ value: t('preservationMarker'), fill: chartColors.axis, fontSize: 12, position: 'insideTopRight' }}
+            />
+            <ReferenceLine
+              x={superMustLastYear}
+              stroke={chartColors.expense}
+              strokeDasharray="4 4"
+              label={{ value: t('superLastMarker'), fill: chartColors.axis, fontSize: 12, position: 'insideTopLeft' }}
             />
           </AreaChart>
         </ResponsiveContainer>

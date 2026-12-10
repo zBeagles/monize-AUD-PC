@@ -1,5 +1,6 @@
 import { roundMoney, sumMoney } from "../common/round.util";
 import {
+  FireAdjustment,
   FireInputs,
   FirePhase,
   FireProjection,
@@ -9,12 +10,15 @@ import {
   annualRepayment,
   birthYear,
   contributionsTax,
+  division293Tax,
   incomeTax,
   investmentTaxRate,
   marginalRate,
+  medicareSurchargeRate,
   oldestIndex,
   preservationAgeOf,
   realisedShare,
+  taxableShare,
   realRate,
 } from "./fire-tax";
 
@@ -67,6 +71,9 @@ export function projectFire(
   );
   const mortgageFor = (year: number): number => mortgage.get(year) ?? 0;
 
+  const adjustmentApplies = (a: FireAdjustment, year: number): boolean =>
+    year >= a.fromYear && (a.toYear === null || year <= a.toYear);
+
   const adjustmentFor = (
     kind: string,
     year: number,
@@ -77,8 +84,7 @@ export function projectFire(
         (a) =>
           a.kind === kind &&
           (person === null || a.person === person) &&
-          year >= a.fromYear &&
-          (a.toYear === null || year <= a.toYear),
+          adjustmentApplies(a, year),
       )
       .reduce((sum, a) => sum + a.amount, 0);
 
@@ -196,7 +202,14 @@ export function projectFire(
       salary: roundMoney(flows.salary),
       otherIncome: roundMoney(flows.otherIncome),
       incomeTax: roundMoney(flows.incomeTax),
+      medicareLevySurcharge: roundMoney(flows.medicareLevySurcharge),
+      division293Tax: roundMoney(flows.division293Tax),
       investmentTax: roundMoney(flows.investmentTax),
+      investmentGrowth: roundMoney(flows.investmentGrowth),
+      superGrowth: roundMoney(flows.superGrowth),
+      adjustmentAmounts: inputs.adjustments.map((a) =>
+        adjustmentApplies(a, year) ? roundMoney(a.amount) : null,
+      ),
       superContributions: roundMoney(flows.superContributions),
       superWithdrawals: roundMoney(flows.superWithdrawals),
       nonSuperStart: roundMoney(nonSuperStart),
@@ -223,6 +236,7 @@ export function projectFire(
       ageAtFire: fireYear === null ? null : fireYear - oldestBirthYear,
       preservationAge,
       preservationYear,
+      superMustLastYear: superEndYear,
       nonSuperAtPreservation: preservationRow
         ? preservationRow.nonSuperStart
         : null,
@@ -253,7 +267,11 @@ interface YearFlows {
   salary: number;
   otherIncome: number;
   incomeTax: number;
+  medicareLevySurcharge: number;
+  division293Tax: number;
   investmentTax: number;
+  investmentGrowth: number;
+  superGrowth: number;
   superContributions: number;
   superWithdrawals: number;
   shortfall: number;
@@ -269,8 +287,12 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   const count = inputs.people.length;
   const salaries: number[] = [];
   const taxable: number[] = [];
+  const sacrifices: number[] = [];
+  const concessional: number[] = [];
   const superIn: number[] = [];
   let incomeTaxTotal = 0;
+  let surchargeTotal = 0;
+  let division293Total = 0;
   let afterTax = 0;
   let nonConcessionalTotal = 0;
   let otherIncomeTotal = 0;
@@ -291,21 +313,26 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     );
     const nonConcessional = salary * person.nonConcessionalRate;
     const other = args.otherIncomeFor(i, year);
-    const base = salary - sacrifice + other;
-    const tax = incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate);
 
     salaries.push(salary);
-    taxable.push(base);
+    taxable.push(salary - sacrifice + other);
+    sacrifices.push(sacrifice);
+    concessional.push(employer + sacrifice);
     superIn.push(
       employer +
         sacrifice -
         contributionsTax(employer + sacrifice, inputs) +
         nonConcessional,
     );
-    incomeTaxTotal += tax;
-    afterTax += base - tax;
     nonConcessionalTotal += nonConcessional;
     otherIncomeTotal += other;
+  }
+
+  for (let i = 0; i < count; i++) {
+    const base = taxable[i];
+    const tax = incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate);
+    incomeTaxTotal += tax;
+    afterTax += base - tax;
   }
 
   const cash = afterTax - nonConcessionalTotal - args.expenses - args.mortgage;
@@ -332,13 +359,19 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   }
 
   let investmentTaxTotal = 0;
+  let investmentGrowthTotal = 0;
+  let superGrowthTotal = 0;
   let deficit = 0;
   const mix = inputs.returnMix;
+  const taxableInvestment = new Array<number>(count).fill(0);
   for (let i = 0; i < count; i++) {
     const start = balances.nonSuper[i];
     const earnings = Math.max(0, start + nonSuperFlow[i] / 2) * args.growth;
     const withdrawn = Math.max(0, -nonSuperFlow[i]);
     const realisedGain = withdrawn * inputs.withdrawalGainShare;
+    taxableInvestment[i] =
+      earnings * taxableShare(mix, inputs.frankingCreditRate) +
+      realisedGain * 0.5;
     const m = marginalRate(
       taxable[i] + earnings * realisedShare(mix) + realisedGain * 0.5,
       inputs.taxBrackets,
@@ -348,7 +381,32 @@ function yearFlows(args: YearFlowArgs): YearFlows {
       earnings * investmentTaxRate(m, mix, inputs.frankingCreditRate) +
       realisedGain * 0.5 * m;
     investmentTaxTotal += tax;
+    investmentGrowthTotal += earnings;
     const end = start + nonSuperFlow[i] + earnings - tax;
+    if (end < 0) deficit += -end;
+    balances.nonSuper[i] = roundMoney(Math.max(0, end));
+  }
+
+  // The Medicare levy surcharge and Division 293 test the whole year's
+  // income, the taxable part of the investment return included, so they are
+  // worked out once that return is known and paid from savings. The
+  // surcharge's income adds salary sacrifice (reportable super
+  // contributions); a couple is tested on their combined income.
+  const surchargeIncomes = taxable.map(
+    (t, i) => t + taxableInvestment[i] + sacrifices[i],
+  );
+  const householdSurchargeIncome = sum(surchargeIncomes);
+  for (let i = 0; i < count; i++) {
+    const income = taxable[i] + taxableInvestment[i];
+    const rate = medicareSurchargeRate(
+      count > 1 ? householdSurchargeIncome : surchargeIncomes[i],
+      inputs.medicareLevySurcharge,
+    );
+    const surcharge = income > 0 ? income * rate : 0;
+    const div293 = division293Tax(income, concessional[i], inputs.division293);
+    surchargeTotal += surcharge;
+    division293Total += div293;
+    const end = balances.nonSuper[i] - surcharge - div293;
     if (end < 0) deficit += -end;
     balances.nonSuper[i] = roundMoney(Math.max(0, end));
   }
@@ -370,6 +428,7 @@ function yearFlows(args: YearFlowArgs): YearFlows {
       Math.max(0, superStart + superNet / 2) *
       args.growth *
       (1 - inputs.superEarningsTaxRate);
+    superGrowthTotal += superEarnings;
     balances.super[i] = roundMoney(
       Math.max(0, superStart + superNet + superEarnings),
     );
@@ -379,7 +438,11 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     salary: sum(salaries),
     otherIncome: otherIncomeTotal,
     incomeTax: incomeTaxTotal,
+    medicareLevySurcharge: surchargeTotal,
+    division293Tax: division293Total,
     investmentTax: investmentTaxTotal,
+    investmentGrowth: investmentGrowthTotal,
+    superGrowth: superGrowthTotal,
     superContributions: sum(superIn),
     superWithdrawals: sum(superOut),
     shortfall,

@@ -5,6 +5,7 @@ import {
 } from "@nestjs/common";
 import { FireService, assertCoherent } from "./fire.service";
 import { FireScenario } from "./entities/fire-scenario.entity";
+import { UserPreference } from "../users/entities/user-preference.entity";
 import { defaultFireInputs } from "./fire-defaults";
 import { FireInputs } from "./fire-types";
 import { createScopedDbMocks } from "../test-helpers/scoped-db-testing";
@@ -17,6 +18,7 @@ describe("FireService", () => {
   let service: FireService;
   let repo: Record<string, jest.Mock>;
   let queryBuilder: Record<string, jest.Mock>;
+  let getLlmAccounts: jest.Mock;
   const userId = "user-1";
   const inputs = defaultFireInputs();
   const scenario = {
@@ -41,18 +43,123 @@ describe("FireService", () => {
       delete: jest.fn(),
       createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
     };
-    const { dataSource } = createScopedDbMocks([[FireScenario, repo]]);
-    service = new FireService(dataSource as never);
+    const prefs = {
+      findOne: jest.fn().mockResolvedValue({ defaultCurrency: "AUD" }),
+    };
+    const { dataSource } = createScopedDbMocks([
+      [FireScenario, repo],
+      [UserPreference, prefs],
+    ]);
+    getLlmAccounts = jest.fn().mockResolvedValue({
+      accounts: [],
+      defaultCurrency: "AUD",
+    });
+    service = new FireService(
+      dataSource as never,
+      {
+        getLlmAccounts,
+      } as never,
+    );
   });
 
   it("returns the defaults", () => {
     expect(service.defaults()).toEqual(defaultFireInputs());
   });
 
-  it("projects from the current calendar year", () => {
-    const result = service.project(inputs, new Date(2031, 5, 1));
+  it("projects from the current calendar year", async () => {
+    const result = await service.project(userId, inputs, new Date(2031, 5, 1));
     expect(result.summary.startYear).toBe(2031);
     expect(result.years[0].year).toBe(2031);
+    expect(result.linkedBalances).toEqual([{ nonSuper: 0, super: 0 }]);
+    expect(result.currency).toBe("AUD");
+    // Nothing picked: no account is read at all.
+    expect(getLlmAccounts).not.toHaveBeenCalled();
+  });
+
+  it("starts each balance from the picked accounts plus the amount typed", async () => {
+    getLlmAccounts.mockResolvedValue({
+      defaultCurrency: "AUD",
+      accounts: [
+        { id: "a-1", name: "Shares", balanceInDefaultCurrency: 50000.5 },
+        { id: "a-2", name: "Cash", balanceInDefaultCurrency: 10000 },
+        { id: "a-3", name: "Super", balanceInDefaultCurrency: 200000 },
+      ],
+    });
+    const picked: FireInputs = {
+      ...inputs,
+      people: [
+        {
+          ...inputs.people[0],
+          nonSuperBalance: 1000,
+          superBalance: 0,
+          nonSuperAccountIds: ["a-1", "a-2"],
+          superAccountIds: ["a-3"],
+        },
+      ],
+    };
+    const result = await service.project(userId, picked, new Date(2031, 5, 1));
+    expect(getLlmAccounts).toHaveBeenCalledWith(userId, {
+      accountIds: ["a-1", "a-2", "a-3"],
+      status: "all",
+    });
+    expect(result.linkedBalances).toEqual([
+      { nonSuper: 60000.5, super: 200000 },
+    ]);
+    expect(result.years[0].nonSuperStart).toBe(61000.5);
+    expect(result.years[0].superStart).toBe(200000);
+  });
+
+  it("refuses an account it cannot value, naming it, rather than counting zero", async () => {
+    getLlmAccounts.mockResolvedValue({
+      defaultCurrency: "AUD",
+      accounts: [
+        {
+          id: "a-1",
+          name: "US shares",
+          currency: "USD",
+          valuationComplete: true,
+          balanceInDefaultCurrency: null,
+        },
+        {
+          id: "a-2",
+          name: "Unpriced",
+          currency: "AUD",
+          valuationComplete: false,
+          balanceInDefaultCurrency: null,
+        },
+      ],
+    });
+    const withAccount = (id: string): FireInputs => ({
+      ...inputs,
+      people: [{ ...inputs.people[0], nonSuperAccountIds: [id] }],
+    });
+    await expect(service.project(userId, withAccount("a-1"))).rejects.toThrow(
+      /US shares is in USD and there is no exchange rate to AUD/,
+    );
+    await expect(service.project(userId, withAccount("a-2"))).rejects.toThrow(
+      /Unpriced holds a security with no current price/,
+    );
+  });
+
+  it("refuses an account that is gone or picked twice", async () => {
+    await expect(
+      service.project(userId, {
+        ...inputs,
+        people: [{ ...inputs.people[0], superAccountIds: ["gone"] }],
+      }),
+    ).rejects.toThrow(BadRequestException);
+    await expect(
+      service.project(userId, {
+        ...inputs,
+        people: [
+          {
+            ...inputs.people[0],
+            nonSuperAccountIds: ["a-1"],
+            superAccountIds: ["a-1"],
+          },
+        ],
+      }),
+    ).rejects.toThrow(/count only once/);
   });
 
   it("lists the owner's scenarios by name", async () => {

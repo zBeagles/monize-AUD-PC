@@ -247,6 +247,174 @@ describe("projectFire", () => {
     ]);
   });
 
+  it("reports each dated change's amount only in the years it applies", () => {
+    const inputs = single(
+      { salary: 0 },
+      {
+        annualExpenses: 10000,
+        adjustments: [
+          {
+            label: "Car",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2027,
+            toYear: 2028,
+            amount: 30000,
+          },
+          {
+            label: "Less",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2029,
+            toYear: null,
+            amount: -2000,
+          },
+        ],
+      },
+    );
+    const { years } = projectFire(inputs, 2026);
+    expect(years.slice(0, 5).map((r) => r.adjustmentAmounts)).toEqual([
+      [null, null],
+      [30000, null],
+      [30000, null],
+      [null, -2000],
+      [null, -2000],
+    ]);
+  });
+
+  it("reports the investment growth and super growth that move the balances", () => {
+    const inputs = spreadsheetExample();
+    const { years } = projectFire(inputs, 2024);
+    const first = years[0];
+    expect(first.investmentGrowth).toBeGreaterThan(0);
+    expect(first.superGrowth).toBeGreaterThan(0);
+    // Super closes on its opening balance plus net contributions plus growth.
+    expect(first.superEnd).toBeCloseTo(
+      first.superStart +
+        first.superContributions -
+        first.superWithdrawals +
+        first.superGrowth,
+      2,
+    );
+    // Income tax is on salary and other income alone; the return adds its own.
+    expect(first.incomeTax).toBeGreaterThan(0);
+    expect(first.investmentTax).toBeGreaterThan(0);
+    expect(first.investmentTax).toBeLessThan(first.investmentGrowth);
+  });
+
+  it("adds the Medicare levy surcharge and Division 293 tax to a high earner's year", () => {
+    const base = defaultFireInputs();
+    const highEarner = single(
+      { salary: 300000, employerSuperRate: 0.12, salarySacrificeRate: 0 },
+      {
+        annualExpenses: 80000,
+        // Growth that is never realised adds no income, so the figures
+        // below are the salary's alone.
+        returnMix: {
+          frankedDividends: 0,
+          unfrankedIncome: 0,
+          discountedGains: 0,
+          undiscountedGains: 0,
+          unrealisedGains: 1,
+        },
+        medicareLevySurcharge: {
+          ...base.medicareLevySurcharge!,
+          applies: true,
+        },
+      },
+    );
+    const [withBoth] = projectFire(highEarner, 2026).years;
+    // Taxable income 300,000 passes the top tier: 1.5% on all of it.
+    expect(withBoth.medicareLevySurcharge).toBeCloseTo(4500, 2);
+    // Concessional 32,500 (capped); 300,000 + 32,500 passes 250,000 by more.
+    expect(withBoth.division293Tax).toBeCloseTo(32500 * 0.15, 2);
+
+    const covered = single(
+      { salary: 300000, employerSuperRate: 0.12, salarySacrificeRate: 0 },
+      { annualExpenses: 80000 },
+    );
+    const [withCover] = projectFire(
+      { ...covered, division293: undefined },
+      2026,
+    ).years;
+    expect(withCover.medicareLevySurcharge).toBe(0);
+    expect(withCover.division293Tax).toBe(0);
+    // The surcharge is its own figure, not inside the income tax.
+    expect(withBoth.incomeTax).toBeCloseTo(withCover.incomeTax, 2);
+    // Both come out of the year's savings.
+    expect(withBoth.nonSuperEnd).toBeLessThan(withCover.nonSuperEnd);
+  });
+
+  it("counts the taxable investment return in the surcharge and Division 293 tests", () => {
+    const base = defaultFireInputs();
+    const investor = single(
+      {
+        salary: 100000,
+        employerSuperRate: 0.12,
+        salarySacrificeRate: 0,
+        nonSuperBalance: 2000000,
+      },
+      {
+        // Too much spending to retire yet, so the salary keeps coming.
+        annualExpenses: 250000,
+        // No capital gain on the year's withdrawals, to isolate the return.
+        withdrawalGainShare: 0,
+        returnMix: {
+          frankedDividends: 0,
+          unfrankedIncome: 1,
+          discountedGains: 0,
+          undiscountedGains: 0,
+          unrealisedGains: 0,
+        },
+        medicareLevySurcharge: {
+          ...base.medicareLevySurcharge!,
+          applies: true,
+        },
+        division293: { threshold: 120000, rate: 0.15 },
+      },
+    );
+    const [year] = projectFire(investor, 2026).years;
+    // Salary alone (100,000) is under the first tier; the return takes the
+    // income past the top tier, and the whole income is surcharged.
+    const income = 100000 + year.investmentGrowth;
+    expect(year.investmentGrowth).toBeGreaterThan(64000);
+    expect(year.medicareLevySurcharge).toBeCloseTo(income * 0.015, 2);
+    // Division 293 counts the return too: 12,000 of contributions, all over.
+    expect(year.division293Tax).toBeCloseTo(12000 * 0.15, 2);
+  });
+
+  it("tests a couple's surcharge on their combined income", () => {
+    const base = defaultFireInputs();
+    const tiers = [
+      { threshold: 0, rate: 0 },
+      { threshold: 210000, rate: 0.01 },
+    ];
+    const couple: FireInputs = {
+      ...base,
+      people: [
+        { ...base.people[0], birthDate: "1980-01-01", salary: 120000 },
+        { ...base.people[0], birthDate: "1981-01-01", salary: 120000 },
+      ],
+      annualExpenses: 80000,
+      returnMix: {
+        frankedDividends: 0,
+        unfrankedIncome: 0,
+        discountedGains: 0,
+        undiscountedGains: 0,
+        unrealisedGains: 1,
+      },
+      medicareLevySurcharge: { applies: true, tiers },
+    };
+    const [year] = projectFire(couple, 2026).years;
+    // Each earns under the family threshold; together they pass it.
+    expect(year.medicareLevySurcharge).toBeCloseTo(2400, 2);
+  });
+
+  it("dates the year super must last until from the oldest person", () => {
+    const { summary } = projectFire(spreadsheetExample(), 2024);
+    expect(summary.superMustLastYear).toBe(1978 + 80);
+  });
+
   it("deflates a fixed nominal mortgage repayment and stops when it is paid off", () => {
     const inputs = single(
       { salary: 200000 },

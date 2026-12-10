@@ -603,7 +603,11 @@
     "nameConflict": "A FIRE scenario named \"{{ name }}\" already exists",
     "returnMixTotal": "The parts of the investment return must add up to 100%",
     "adjustmentPerson": "A change to income names a person who is not in this scenario",
-    "adjustmentYears": "A change's last year cannot be before its first year"
+    "adjustmentYears": "A change's last year cannot be before its first year",
+    "accountPickedTwice": "An account can count only once: pick it for one person and one balance",
+    "accountNotFound": "An account picked for the FIRE planner no longer exists. Remove it from the scenario.",
+    "accountUnpriced": "{{ name }} holds a security with no current price. Update its price on the Securities page, or remove the account from the scenario.",
+    "accountNoRate": "{{ name }} is in {{ from }} and there is no exchange rate to {{ to }}. Add one on the Currencies page, or remove the account from the scenario."
   },
   "netWorth": {},
   "notifications": {

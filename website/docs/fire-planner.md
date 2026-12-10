@@ -29,13 +29,15 @@ Other income that continues after FIRE, such as a defined-benefit pension or net
 - **Money runs out**: the first year after FIRE that spending could not be paid from any balance, or the last projected year if the money lasts.
 - **Would more super help?** **Yes** means your outside investments cover the years until preservation age but super alone would not last, so contributing more to super would bring FIRE forward.
 
-**Projected balances** charts your outside-super investments and super each year, with the FIRE and preservation years marked. **Show workings** opens the year-by-year table: salary, other income, tax, spending, both balances, what was needed to bridge to super, the super needed, and any shortfall.
+**Projected balances** charts your outside-super investments and super each year, with the FIRE year, the preservation year and the year super must last to marked. **Show workings** opens the year-by-year table: salary, other income, income tax (on salary and other income alone, with the Medicare levy), investment growth outside super, investment tax (the extra tax that growth adds on top of your income), super growth after the tax on super earnings, spending, each of your changes over time in its own column in the years it applies, both balances, what was needed to bridge to super, the super needed, and any shortfall. Select a year in the table to see all of that year's workings below it: income, each change, every tax (including the surcharge and Division 293), spending, how each balance moved, and each part of the FIRE test.
 
 ## Your Assumptions
 
 ### People
 
-Up to two people, each with a date of birth, investments outside super (not the equity in your home), a super balance, a gross salary (before salary sacrifice, without employer super), other income, the employer super rate, salary sacrifice and after-tax super contributions as a percentage of salary. Leave **Preservation age** blank to use the age set by law for the date of birth. With two people, **Share of savings invested by person 1** decides whose name new investments go in, which affects the tax on their earnings.
+Up to two people, each with a date of birth, their investments outside super (not the equity in your home), their super, a gross salary (before salary sacrifice, without employer super), other income, the employer super rate, salary sacrifice and after-tax super contributions as a percentage of salary. Leave **Preservation age** blank to use the age set by law for the date of birth.
+
+For the starting balances, pick the Monize accounts that hold each person's investments in **Investment accounts outside super** and their super funds in **Super accounts**. The planner uses each account's current value, the same figure the Accounts page shows (an investment account at the market value of its holdings), converted into your reporting currency; the value appears under the picker. Anything you hold outside Monize goes in **Other investments not in Monize** and **Other super not in Monize**, which are added on top. An account can be picked only once. If an account cannot be valued, because a security has no price or there is no exchange rate for its currency, the planner says which account and what to add rather than guessing. With two people, **Share of savings invested by person 1** decides whose name new investments go in, which affects the tax on their earnings.
 
 ### Spending and Growth
 
@@ -51,8 +53,14 @@ A change adds its amount to spending, salary or other income every year from its
 
 The planner starts with the 2026-27 Australian resident tax rates, the 2% Medicare levy, the 12% Superannuation Guarantee and the 2026-27 concessional contributions cap. Keep them current when the law changes. You can also set the tax on concessional contributions and on super earnings, the company tax rate franked dividends carry, and what share of a withdrawal from your investments is a capital gain.
 
+**Medicare levy surcharge**: switch on **No private hospital cover** when the household has none. Income here is salary, other income and the taxable part of the investment return (franked dividends with their credits, unfranked income, half of gains held over a year, other realised gains and the gains on what you withdraw), plus salary sacrifice. The rate of the highest threshold it passes applies to the whole taxable income, and the surcharge is paid from savings. It starts at the 2026-27 single thresholds; for a couple, enter the family thresholds, which are tested on your combined income.
+
+**Division 293 tax**: extra tax on concessional super contributions once income, the taxable investment return included, plus those contributions passes the threshold (250,000 to start with). It is charged on the contributions over it and paid from savings. Switch it off to leave it out.
+
 **How your outside-super return arrives** splits each year's return into franked dividends, unfranked income and interest, gains held over a year (taxed on half), other gains, and unrealised growth (not taxed until sold). The parts must add up to 100% before a projection is shown.
 
 ## Saving Scenarios
 
-Name the assumptions and **Save** them to come back later, or **Save as new** to keep a variation, such as a lean and a comfortable budget side by side. Choose a saved scenario from **Scenario** to load it; the projection is always worked out afresh from the current year. **Delete** removes a scenario.
+Name the assumptions and **Save** them to come back later, or **Save as new** to keep a variation, such as a lean and a comfortable budget side by side. Choose a saved scenario from **Scenario** to load it; the planner opens on the scenario you saved last, and the projection is always worked out afresh from the current year. **Delete** removes a scenario.
+
+With two or more saved scenarios, **Compare scenarios** shows them side by side: each one's FIRE year, age at FIRE, years to FIRE, outside-super balance at preservation and when the money runs out, with each scenario's total balance on one chart.

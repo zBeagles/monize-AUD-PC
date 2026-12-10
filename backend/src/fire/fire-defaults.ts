@@ -42,6 +42,17 @@ export function defaultFireInputs(): FireInputs {
       { threshold: 190000, rate: 0.45 },
     ],
     medicareLevyRate: 0.02,
+    // 2026-27 single thresholds; off until the household has no hospital cover.
+    medicareLevySurcharge: {
+      applies: false,
+      tiers: [
+        { threshold: 0, rate: 0 },
+        { threshold: 105000, rate: 0.01 },
+        { threshold: 123000, rate: 0.0125 },
+        { threshold: 164000, rate: 0.015 },
+      ],
+    },
+    division293: { threshold: 250000, rate: 0.15 },
     concessionalCap: 32500,
     contributionsTaxRate: 0.15,
     superEarningsTaxRate: 0,

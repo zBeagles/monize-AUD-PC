@@ -26,12 +26,19 @@ vi.mock('@/lib/fire', async (importOriginal) => ({
   },
 }));
 
+const getAllAccounts = vi.fn();
+vi.mock('@/lib/accounts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/accounts')>()),
+  accountsApi: { getAll: (...a: unknown[]) => getAllAccounts(...a) },
+}));
+
 describe('FirePlanner', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getDefaults.mockResolvedValue(fireInputsFixture());
     listScenarios.mockResolvedValue([]);
     project.mockResolvedValue(fireProjectionFixture());
+    getAllAccounts.mockResolvedValue([]);
   });
 
   it('projects the defaults and shows the FIRE year', async () => {
@@ -97,7 +104,7 @@ describe('FirePlanner', () => {
     expect(await screen.findByRole('option', { name: 'Lean FIRE' })).toBeInTheDocument();
   });
 
-  it('opens on the first saved scenario and can delete it', async () => {
+  it('opens on the saved scenario and can delete it', async () => {
     const saved = { ...fireInputsFixture(), annualExpenses: 90000 };
     listScenarios.mockResolvedValue([{ id: 's-9', name: 'Fat FIRE', inputs: saved, createdAt: '', updatedAt: '' }]);
     deleteScenario.mockResolvedValue(undefined);
@@ -112,6 +119,53 @@ describe('FirePlanner', () => {
     });
     expect(deleteScenario).toHaveBeenCalledWith('s-9');
     await waitFor(() => expect(screen.getByLabelText('Scenario name')).toHaveValue(''));
+  });
+
+  it('reopens on the scenario saved last, not the first by name', async () => {
+    const older = { ...fireInputsFixture(), annualExpenses: 50000 };
+    const newer = { ...fireInputsFixture(), annualExpenses: 77000 };
+    listScenarios.mockResolvedValue([
+      { id: 's-a', name: 'Aardvark', inputs: older, createdAt: '', updatedAt: '2026-12-01T00:00:00Z' },
+      { id: 's-z', name: 'Zebra', inputs: newer, createdAt: '', updatedAt: '2026-12-09T00:00:00Z' },
+    ]);
+    await act(async () => {
+      render(<FirePlanner />);
+    });
+    await waitFor(() => expect(project).toHaveBeenCalledWith(newer), { timeout: 2000 });
+    expect(screen.getByLabelText('Scenario name')).toHaveValue('Zebra');
+  });
+
+  it('shows what the picked accounts are worth beside the amounts typed', async () => {
+    const saved = {
+      ...fireInputsFixture(),
+      people: [{ ...fireInputsFixture().people[0], nonSuperAccountIds: ['acc-1'] }],
+    };
+    listScenarios.mockResolvedValue([{ id: 's-1', name: 'Mine', inputs: saved, createdAt: '', updatedAt: '' }]);
+    getAllAccounts.mockResolvedValue([
+      { id: 'acc-1', name: 'Share account', accountType: 'INVESTMENT', isClosed: false },
+      { id: 'acc-2', name: 'Visa', accountType: 'CREDIT_CARD', isClosed: false },
+    ]);
+    project.mockResolvedValue({ ...fireProjectionFixture(), linkedBalances: [{ nonSuper: 64000, super: 0 }] });
+    await act(async () => {
+      render(<FirePlanner />);
+    });
+    expect(await screen.findByText(/Worth .*64,000.* now in Monize/, {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByText('Other investments not in Monize')).toBeInTheDocument();
+  });
+
+  it("shows the server's reason when it refuses an account it cannot value", async () => {
+    const { AxiosError } = await import('axios');
+    const refusal = new AxiosError('Bad Request', '400', undefined, undefined, {
+      status: 400,
+      data: { message: 'US shares is in USD and there is no exchange rate to AUD.' },
+    } as never);
+    project.mockRejectedValue(refusal);
+    await act(async () => {
+      render(<FirePlanner />);
+    });
+    expect(
+      await screen.findByText('US shares is in USD and there is no exchange rate to AUD.', {}, { timeout: 2000 }),
+    ).toBeInTheDocument();
   });
 
   it('says so when the planner cannot load', async () => {
