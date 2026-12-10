@@ -1,7 +1,7 @@
 {
   "form": {
     "accountTypeOptions": {
-      "chequing": "Current account"
+      "chequing": "Transaction"
     }
   },
   "loanPaymentSetup": {

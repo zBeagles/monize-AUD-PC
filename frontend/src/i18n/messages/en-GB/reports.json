@@ -17,7 +17,7 @@
   },
   "accountBalances": {
     "accountTypes": {
-      "CHEQUING": "Current account"
+      "CHEQUING": "Transaction"
     }
   },
   "budgetHealthScore": {

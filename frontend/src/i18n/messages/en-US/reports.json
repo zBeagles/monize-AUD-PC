@@ -14,7 +14,7 @@
     "groupFavourite": "Favorites",
     "groupOther": "Not favorites",
     "accountTypes": {
-      "CHEQUING": "Checking"
+      "CHEQUING": "Transaction"
     }
   },
   "customReport": {

@@ -12,7 +12,7 @@
     "addToFavourites": "Add to favorites",
     "removeFromFavourites": "Remove from favorites",
     "accountTypeOptions": {
-      "chequing": "Checking"
+      "chequing": "Transaction"
     }
   },
   "loanDetail": {
