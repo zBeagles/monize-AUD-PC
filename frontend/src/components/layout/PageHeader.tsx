@@ -11,8 +11,8 @@ import {
   useCollapsingHeaderTitle,
 } from '@/hooks/useCollapsingHeaderTitle';
 import { TOUR_ANCHORS, tourAnchor } from '@/lib/tours/anchors';
-import type { CollapsedHeaderSwitcher } from '@/store/mobileChromeStore';
-import { useHasMobileTabBar } from '@/hooks/useIsMobile';
+import type { CollapsedHeaderSwitcher } from '@/store/headerChromeStore';
+import { useIsBelowXl } from '@/hooks/useIsMobile';
 import { useScrolledPast } from '@/hooks/useScrolledPast';
 import { FloatingPageBar } from '@/components/layout/FloatingPageBar';
 import { FloatingAddButton } from '@/components/layout/FloatingAddButton';
@@ -30,11 +30,7 @@ interface PageHeaderProps {
   eyebrow?: string;
   /** Action buttons to render on the right side */
   actions?: ReactNode;
-  /**
-   * The page's "New ..." button, drawn after `actions`. Not drawn below `xl`,
-   * where the mobile tab bar's add button runs the same action
-   * (`useMobileAddAction`), so a phone does not spend a full-width row on it.
-   */
+  /** The page's "New ..." button, drawn after `actions`. */
   primaryAction?: ReactNode;
   /**
    * The guide's page for this feature, a key of `DOCS_LINKS`
@@ -66,8 +62,8 @@ interface PageHeaderProps {
   /** A caret after `collapsedContext` in the app header that switches it. Memoize it. */
   collapsedSwitcher?: CollapsedHeaderSwitcher;
   /**
-   * On a desktop, pin a bar with the section name and the page's "+" (the
-   * action it registered with `useMobileAddAction`) to the top once the title
+   * From `xl` up, pin a bar with the section name and the page's "+" (the
+   * action it registered with `usePageAddAction`) to the top once the title
    * has scrolled away. On by default; a page that pins a richer bar of its own
    * (Investments, Transactions narrowed to one account) turns it off.
    */
@@ -86,10 +82,10 @@ export function PageHeader({ title, subtitle, eyebrow, actions, primaryAction, h
   const titleRef = useCollapsingHeaderTitle<HTMLHeadingElement>(
     collapses ? { title, context: collapsedContext, switcher: collapsedSwitcher } : null,
   );
-  // From `xl` up, where there is no tab bar and so no collapsed title, the
+  // From `xl` up, where the title does not collapse into the app header, the
   // pinned bar takes the title's place once it has scrolled away.
-  const hasMobileTabBar = useHasMobileTabBar();
-  const pinsBar = floatingBar && !hasMobileTabBar;
+  const belowXl = useIsBelowXl();
+  const pinsBar = floatingBar && !belowXl;
   const [floatRef, titleScrolledAway] = useScrolledPast<HTMLHeadingElement>(pinsBar);
   // Both watchers on the one heading; stable, since both refs are.
   const headingRef = useCallback(
@@ -194,18 +190,14 @@ export function PageHeader({ title, subtitle, eyebrow, actions, primaryAction, h
       )}
       {hasActions && (
         <div
-          className={`ui-page-actions ${
-            // With nothing but the primary action, the whole row goes where it
-            // goes, so a phone keeps no empty gap under the title.
-            actions ? 'flex' : 'hidden xl:flex'
-          } flex-wrap items-center gap-3 ${
+          className={`ui-page-actions flex flex-wrap items-center gap-3 ${
             compactMobileActions
               ? 'w-auto'
               : 'w-full sm:w-auto [&>*]:w-full [&>*]:sm:w-auto'
           }`}
         >
           {actions}
-          {primaryAction && <div className="hidden xl:contents">{primaryAction}</div>}
+          {primaryAction}
         </div>
       )}
     </div>

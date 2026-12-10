@@ -24,15 +24,10 @@ import {
   type CalendarDayRows,
 } from '@/lib/calendar-rows';
 import {
-  CALENDAR_MONTH_PAGES,
-  monthFromPageNumber,
   monthGridDays,
   monthOf,
-  monthPageNumber,
   type WeekStart,
 } from '@/lib/calendar-month';
-import { useSwipeToPaginate } from '@/hooks/useSwipeToPaginate';
-import { SWIPE_PAGINATE_ATTR } from '@/hooks/swipe-gesture';
 import { occurrenceTouchesAccounts } from '@/lib/scheduled-effective-amount';
 import { useCalendarDayNotes } from '@/hooks/useCalendarDayNotes';
 import { useAuthStore } from '@/store/authStore';
@@ -165,16 +160,6 @@ export function TransactionsCalendarView({
     [notes, onMonthChange],
   );
 
-  // A horizontal swipe across the grid turns the month the way one turns a
-  // register page: the months ARE the pages (`monthPageNumber`), so the gesture
-  // is the register's, not a second one written here. The grid is marked as a
-  // pagination zone so the view-level swipe cedes to it instead of leaving the
-  // page for the next section of the app.
-  const { swipeRef } = useSwipeToPaginate({
-    page: monthPageNumber(month),
-    totalPages: CALENDAR_MONTH_PAGES,
-    onPageChange: (page) => goToMonth(monthFromPageNumber(page)),
-  });
 
   const data = useCalendarMonthData(gridStart, gridEnd, filters, refreshKey);
 
@@ -383,8 +368,6 @@ export function TransactionsCalendarView({
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div
-          ref={swipeRef}
-          {...{ [SWIPE_PAGINATE_ATTR]: 'true' }}
           className="min-w-0 flex-1"
           aria-busy={data.isLoading || (balancesOn && balances.isLoading)}
           inert={!isActionable}

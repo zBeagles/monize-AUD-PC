@@ -7,7 +7,7 @@ import { PageLayout } from '@/components/layout/PageLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { TOUR_ANCHORS, tourAnchor } from '@/lib/tours/anchors';
 import { CreateRuleLink, NEW_RULE_HREF, RulesManager } from '@/components/rules/RulesManager';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 
 export default function RulesPage() {
   return (
@@ -20,7 +20,7 @@ export default function RulesPage() {
 function RulesContent() {
   const t = useTranslations('rules');
   const router = useRouter();
-  useMobileAddAction(t('page.createButton'), () => router.push(NEW_RULE_HREF));
+  usePageAddAction(t('page.createButton'), () => router.push(NEW_RULE_HREF));
 
   return (
     <PageLayout>

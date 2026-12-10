@@ -57,10 +57,6 @@ function renderRow(overrides: Partial<TransactionRowProps> = {}, txOverrides: Pa
     formatAmount: (a) => <span>{a.toFixed(2)}</span>,
     formatBalance: (b) => <span>{b.toFixed(2)}</span>,
     onRowClick: vi.fn(),
-    onLongPressStart: vi.fn(),
-    onLongPressStartTouch: vi.fn(),
-    onLongPressEnd: vi.fn(),
-    onTouchMove: vi.fn(),
     onContextMenu: vi.fn(),
     onCycleStatus: vi.fn(),
     onDeleteClick: vi.fn(),
@@ -884,62 +880,6 @@ describe('TransactionRow', () => {
     expect(screen.queryByText('Duplicate')).not.toBeInTheDocument();
   });
 
-  it('row triggers onLongPressStart on mouseDown', () => {
-    const onLongPressStart = vi.fn();
-    renderRow({ onLongPressStart });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.mouseDown(tr);
-    expect(onLongPressStart).toHaveBeenCalled();
-  });
-
-  it('row triggers onLongPressEnd on mouseUp', () => {
-    const onLongPressEnd = vi.fn();
-    renderRow({ onLongPressEnd });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.mouseUp(tr);
-    expect(onLongPressEnd).toHaveBeenCalled();
-  });
-
-  it('row triggers onLongPressEnd on mouseLeave', () => {
-    const onLongPressEnd = vi.fn();
-    renderRow({ onLongPressEnd });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.mouseLeave(tr);
-    expect(onLongPressEnd).toHaveBeenCalled();
-  });
-
-  it('row triggers onLongPressStartTouch on touchStart', () => {
-    const onLongPressStartTouch = vi.fn();
-    renderRow({ onLongPressStartTouch });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.touchStart(tr, { touches: [{ clientX: 0, clientY: 0 }] });
-    expect(onLongPressStartTouch).toHaveBeenCalled();
-  });
-
-  it('row triggers onTouchMove on touchMove', () => {
-    const onTouchMove = vi.fn();
-    renderRow({ onTouchMove });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.touchMove(tr);
-    expect(onTouchMove).toHaveBeenCalled();
-  });
-
-  it('row triggers onLongPressEnd on touchEnd', () => {
-    const onLongPressEnd = vi.fn();
-    renderRow({ onLongPressEnd });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.touchEnd(tr);
-    expect(onLongPressEnd).toHaveBeenCalled();
-  });
-
-  it('row triggers onLongPressEnd on touchCancel', () => {
-    const onLongPressEnd = vi.fn();
-    renderRow({ onLongPressEnd });
-    const tr = screen.getByText('Coffee Co').closest('tr')!;
-    fireEvent.touchCancel(tr);
-    expect(onLongPressEnd).toHaveBeenCalled();
-  });
-
   it('row triggers onContextMenu on right-click', () => {
     const onContextMenu = vi.fn();
     renderRow({ onContextMenu });
@@ -1326,12 +1266,10 @@ describe('TransactionRow compact dates (the day/month view)', () => {
       expect(props.onRowClick).not.toHaveBeenCalled();
     });
 
-    it('does not start the row long-press', () => {
+    it('does not open the row action sheet on a right-click', () => {
       const { props } = renderRow({}, { description: WITH_LINK });
-      fireEvent.mouseDown(screen.getByRole('link'));
-      fireEvent.touchStart(screen.getByRole('link'));
-      expect(props.onLongPressStart).not.toHaveBeenCalled();
-      expect(props.onLongPressStartTouch).not.toHaveBeenCalled();
+      fireEvent.contextMenu(screen.getByRole('link'));
+      expect(props.onContextMenu).not.toHaveBeenCalled();
     });
 
     it('leaves the rest of the description cell opening the transaction', () => {

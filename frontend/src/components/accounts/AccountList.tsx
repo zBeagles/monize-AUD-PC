@@ -28,7 +28,7 @@ import {
   type AccountActionLabels,
 } from './AccountRow';
 import { ACCOUNT_COLUMN_TIER, ACCOUNT_TABLE_CONTAINER, accountActionDensity } from './account-list-columns';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import { useTableDensity } from '@/hooks/useTableDensity';
 import { useDensityPreference } from '@/store/densityStore';
@@ -380,7 +380,7 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
     );
   }, [collapsedGroups]);
 
-  // Long-press opens a per-row action sheet on mobile (and via right-click).
+  // Right-click opens a per-row action sheet.
   const [contextAccount, setContextAccount] = useState<Account | null>(null);
 
   // An investment row opens the account's own detail page, the same as every
@@ -407,8 +407,8 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
     }
   }, [router, accountOpenTarget]);
 
-  const { getRowHandlers } = useLongPress<Account>({
-    onLongPress: setContextAccount,
+  const { getRowHandlers } = useRowPress<Account>({
+    onOpenActions: setContextAccount,
     onClick: handleRowClick,
   });
 
@@ -1195,7 +1195,7 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
       </div>
       )}
 
-      {/* Long-press action sheet */}
+      {/* Right-click action sheet */}
       <RowActionSheet
         isOpen={!!contextAccount}
         title={

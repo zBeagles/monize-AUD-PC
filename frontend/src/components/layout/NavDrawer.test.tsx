@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@/test/render';
 import { InformationCircleIcon } from '@heroicons/react/24/outline';
-import { MobileNavDrawer } from './MobileNavDrawer';
+import { NavDrawer } from './NavDrawer';
 
 vi.mock('next/image', () => ({
   default: ({ priority, fill, ...props }: any) => <img {...props} />,
@@ -19,7 +19,7 @@ const toolsLinks = [
   { href: '/categories', label: 'Categories' },
   { href: '/import', label: 'Import Transactions', badge: 'Beta' },
 ];
-const helpEntries: React.ComponentProps<typeof MobileNavDrawer>['helpEntries'] = {
+const helpEntries: React.ComponentProps<typeof NavDrawer>['helpEntries'] = {
   helpForPage: null,
   actions: [
     { key: 'search', label: 'Search help', onClick: vi.fn(), Icon: InformationCircleIcon },
@@ -43,11 +43,11 @@ const helpEntries: React.ComponentProps<typeof MobileNavDrawer>['helpEntries'] =
   ],
 };
 
-function renderDrawer(overrides: Partial<React.ComponentProps<typeof MobileNavDrawer>> = {}) {
+function renderDrawer(overrides: Partial<React.ComponentProps<typeof NavDrawer>> = {}) {
   const onClose = vi.fn();
   const onNavigate = vi.fn();
   const onLogout = vi.fn();
-  const props: React.ComponentProps<typeof MobileNavDrawer> = {
+  const props: React.ComponentProps<typeof NavDrawer> = {
     isOpen: true,
     onClose,
     pathname: '/dashboard',
@@ -61,11 +61,11 @@ function renderDrawer(overrides: Partial<React.ComponentProps<typeof MobileNavDr
     helpEntries,
     ...overrides,
   };
-  render(<MobileNavDrawer {...props} />);
+  render(<NavDrawer {...props} />);
   return { onClose, onNavigate, onLogout };
 }
 
-describe('MobileNavDrawer', () => {
+describe('NavDrawer', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

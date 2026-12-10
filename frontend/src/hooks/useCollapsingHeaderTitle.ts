@@ -2,9 +2,9 @@
 
 import { createContext, useEffect, useState } from 'react';
 import {
-  useMobileChromeStore,
+  useHeaderChromeStore,
   type CollapsedHeaderTitle,
-} from '@/store/mobileChromeStore';
+} from '@/store/headerChromeStore';
 
 /** The app header's height before it is laid out. */
 const HEADER_HEIGHT_PX = 64;
@@ -58,7 +58,7 @@ export function useCollapsingHeaderTitle<T extends Element>(
 
   useEffect(() => {
     if (!collapsed || title === undefined) return;
-    const { setCollapsedTitle } = useMobileChromeStore.getState();
+    const { setCollapsedTitle } = useHeaderChromeStore.getState();
     setCollapsedTitle({
       title,
       context,

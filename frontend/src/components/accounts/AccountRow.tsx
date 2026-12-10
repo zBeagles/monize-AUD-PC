@@ -13,7 +13,7 @@ import { AccountTypePill, AccountTypeIcon } from '@/lib/account-type-meta';
 import { hasAccountDetailView } from '@/lib/account-detail-views';
 import { InstitutionLogo, InstitutionLogoData } from '@/components/institutions/InstitutionLogo';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
 import { securitiesValueOf, type LogicalAccount } from '@/lib/logical-accounts';
 import { LinkIcon } from '@heroicons/react/24/outline';
@@ -415,14 +415,13 @@ export interface AccountRowProps {
    * brand badge, the favourite star, the name with its Joint badge and its
    * paired/shared/description lines, the balance with its breakdown, credit
    * limit and approximate-in-default lines, the type pill and the status pill.
-   * Only the Actions column is left out: they are what the long-press (and
-   * right-click) action sheet these same row handlers open already carries.
+   * Only the Actions column is left out: they are what the right-click   * action sheet these same row handlers open already carries.
    *
    * Note the two breakpoints are not the same one. The tier row's Actions cell
    * is `min-[480px]`, and `wrapped` covers everything below 640px, so between
    * 480px and 639px at Normal density the actions move from inline buttons to
    * that sheet -- which also means they stop being tab-reachable there, since
-   * the sheet opens on long-press or right-click. It is the price of the card,
+   * the sheet opens on right-click. It is the price of the card,
    * paid for the Type and Status this table drops when it is narrow, and the
    * register's wrapped card makes the same trade at the same two widths
    * (`exceptPhones` is 480 in `register-columns.ts`, its card is `< 640`), so
@@ -451,7 +450,7 @@ export interface AccountRowProps {
   onCloseClick: (account: Account) => void;
   onDeleteClick: (account: Account) => void;
   onReopen: (account: Account) => void;
-  getRowHandlers: (account: Account) => LongPressRowHandlers;
+  getRowHandlers: (account: Account) => RowPressHandlers;
   // Provided only in delegate (acting) view: makes the favourite star an
   // interactive toggle for the delegate's own (non-shared) favourites.
   onToggleFavourite?: (account: Account) => void;
@@ -670,7 +669,7 @@ export const AccountRow = memo(function AccountRow({
   // table's five cells (see the `wrapped` prop). It is a LAYOUT mode, not a
   // different set of facts -- every value below is the same value the tier
   // branch renders, from the same helper. Only the Actions cell is absent:
-  // its actions are what the long-press sheet these same handlers open
+  // its actions are what the right-click sheet these same handlers open
   // already carries on a phone.
   if (wrapped) {
     return (

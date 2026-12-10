@@ -47,7 +47,7 @@ npm run docs:build         # Regenerate the user docs (website/docs/) from their
 | Decimal places, symbol and rounding of a non-ISO currency (a coin) | `decimalPlacesForCurrency` / `currencySymbolFor` (`lib/currency-decimals.ts`, filled by `CurrencyRegistryLoader`), `getDecimalPlacesForCurrency` / `entryDecimalPlaces` / `roundToEntryPlaces` / `moneyDecimalsForCurrency` (`lib/format.ts`) and `averageDailyBalance` (`lib/balance-history.ts`): an amount in an account's currency rounds at that currency's places, and `roundToCents` is for fiat-only surfaces | `Intl`'s default of two, a hard-coded 4, a one-argument `roundMoney`/`sumMoney` on a coin, or `roundToCents` on an amount a coin account can hold |
 | Today, for a financial decision | `useFinancialToday()` / `financialTodayYmd` | `new Date().toISOString().slice(0, 10)` |
 | Help that explains a figure or setting | `InfoTooltip` (opens on hover, focus and tap; `learnMore` for a "Learn more" link into the guide) | a hand-rolled `role="tooltip"`, or a help icon hidden below a breakpoint |
-| Clickable table row | `useLongPress({ onClick })` spread on the `<tr>` | a button around the name |
+| Clickable table row | `useRowPress({ onClick })` spread on the `<tr>` | a button around the name |
 | Category colour and icon | `CategoryGlyph`, `CategoryPill`, `buildCategoryIconMap` / `buildCategoryColorMap` | reading `category.icon` or interpolating it into text |
 | Brand favicon | `InstitutionLogo` / `PayeeLogo` over `BrandLogo` | a third-party favicon URL |
 | Row density | `useDensityPreference(view)` and `DensityToggle` | a local density `useState` or a second store |

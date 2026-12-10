@@ -19,7 +19,7 @@ import { useTableDensity, type DensityLevel } from '@/hooks/useTableDensity';
 import { useDensityPreference } from '@/store/densityStore';
 import { HIGHLIGHT_FLASH, HIGHLIGHT_FLASH_CELL, useScrollIntoViewWhen } from '@/hooks/useHighlightTarget';
 import { SortIcon } from '@/components/ui/SortIcon';
-import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
+import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
@@ -123,7 +123,7 @@ interface CategoryRowProps {
   onDeleteClick: (category: Category) => void;
   onViewTransactions: (category: Category) => void;
   index: number;
-  getRowHandlers: (category: Category) => LongPressRowHandlers;
+  getRowHandlers: (category: Category) => RowPressHandlers;
   isHighlighted?: boolean;
   /**
    * Render the row as a wrapped card instead of the tier table's cells. The
@@ -132,7 +132,7 @@ interface CategoryRowProps {
    * row, unchanged. The card carries every value the tier row shows (name,
    * system marker, type, count, description), indented by its tree level;
    * only the Actions column is left out, because Edit and Delete are what the
-   * long-press (and right-click) sheet these same row handlers open carries.
+   * right-click sheet these same row handlers open carries.
    */
   wrapped?: boolean;
 }
@@ -367,9 +367,9 @@ export function CategoryList({
 
   // A row click opens the category's detail page, matching the payees,
   // accounts and securities lists; Edit stays on the row actions and the
-  // long-press sheet.
-  const { getRowHandlers } = useLongPress<Category>({
-    onLongPress: (category) => setActionSheet({ open: true, category }),
+  // right-click sheet.
+  const { getRowHandlers } = useRowPress<Category>({
+    onOpenActions: (category) => setActionSheet({ open: true, category }),
     onClick: (category) => router.push(`/categories/${category.id}`),
   });
 

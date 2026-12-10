@@ -36,7 +36,7 @@ import { createLogger } from '@/lib/logger';
 import { getErrorMessage } from '@/lib/errors';
 import { PAGE_SIZE } from '@/lib/constants';
 import { useHighlightParam } from '@/hooks/useHighlightTarget';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 import { searchIncludes } from '@/lib/helpers/search-match';
 
 const logger = createLogger('Payees');
@@ -314,7 +314,7 @@ function PayeesContent() {
   const payeesWithoutCategory = payees.length - payeesWithCategory;
   const payeesWithUncategorizedTx = payees.filter((p) => (p.uncategorizedCount ?? 0) > 0).length;
 
-  useMobileAddAction(t('page.newPayee'), openCreate);
+  usePageAddAction(t('page.newPayee'), openCreate);
 
   return (
     <PageLayout>

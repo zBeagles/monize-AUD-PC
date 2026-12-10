@@ -8,7 +8,7 @@ import { TransactionStatus } from '@/types/transaction';
 import { HOVER_ROW_ON_PAGE } from '@/components/ui/Card';
 import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from '@/components/ui/interactive-row';
 import { StatusCellButton } from '@/components/transactions/StatusCellButton';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 import type { HideableColumn } from '@/lib/hidden-columns';
 import {
   previousDay,
@@ -40,8 +40,8 @@ export interface InvestmentPebbleRegisterProps {
   defaultCurrency: string;
   formatCurrency: FormatCurrency;
   formatQuantity: (value: number) => string;
-  /** The list's long-press handlers: a click edits, a long press opens the sheet. */
-  getRowHandlers: (tx: InvestmentTransaction) => LongPressRowHandlers;
+  /** The list's right-click handlers: a click edits, a right-click opens the sheet. */
+  getRowHandlers: (tx: InvestmentTransaction) => RowPressHandlers;
   onEdit?: (tx: InvestmentTransaction) => void;
   onDuplicate?: (tx: InvestmentTransaction) => void;
   /** Opens the list's delete confirmation. */
@@ -84,7 +84,7 @@ function SecurityAvatar({ symbol }: { symbol: string | undefined }) {
  * the same in every layout. A click edits the trade, as the tier row does;
  * there is no inspector (issue #2510), so the row keeps the tier row's Edit,
  * Duplicate and Delete buttons, the one pointer- and keyboard-reachable way
- * to them besides the long-press sheet.
+ * to them besides the right-click sheet.
  */
 function PebbleTradeRow({ tx, actionInfo, accountName, isFuture, p, actionLabels }: PebbleTradeRowProps) {
   const isVoid = tx.status === TransactionStatus.VOID;

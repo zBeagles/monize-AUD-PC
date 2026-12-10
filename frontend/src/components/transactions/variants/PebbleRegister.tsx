@@ -69,10 +69,6 @@ export interface PebbleRegisterProps {
   highlightTransactionId?: string | null;
   onRowClick: (transaction: Transaction) => void;
   onPayeeClick?: (payeeId: string) => void;
-  onLongPressStart: (transaction: Transaction, e: React.MouseEvent) => void;
-  onLongPressStartTouch: (transaction: Transaction, e: React.TouchEvent) => void;
-  onLongPressEnd: () => void;
-  onTouchMove: (e: React.TouchEvent) => void;
   onContextMenu: (transaction: Transaction, e: React.MouseEvent) => void;
   onCycleStatus: (transaction: Transaction) => void;
   onEdit?: (transaction: Transaction) => void;
@@ -241,10 +237,6 @@ interface PebbleRowProps {
   onRowClick: PebbleRegisterProps['onRowClick'];
   onPayeeClick: PebbleRegisterProps['onPayeeClick'];
   onToggleSelection: PebbleRegisterProps['onToggleSelection'];
-  onLongPressStart: PebbleRegisterProps['onLongPressStart'];
-  onLongPressStartTouch: PebbleRegisterProps['onLongPressStartTouch'];
-  onLongPressEnd: PebbleRegisterProps['onLongPressEnd'];
-  onTouchMove: PebbleRegisterProps['onTouchMove'];
   onContextMenu: PebbleRegisterProps['onContextMenu'];
   onCycleStatus: PebbleRegisterProps['onCycleStatus'];
 }
@@ -300,13 +292,6 @@ const PebbleRow = React.memo(function PebbleRow({
         activateOnKey(open)(e);
       }}
       onContextMenu={(e) => p.onContextMenu(tx, e)}
-      onMouseDown={(e) => p.onLongPressStart(tx, e)}
-      onMouseUp={p.onLongPressEnd}
-      onMouseLeave={p.onLongPressEnd}
-      onTouchStart={(e) => p.onLongPressStartTouch(tx, e)}
-      onTouchMove={p.onTouchMove}
-      onTouchEnd={p.onLongPressEnd}
-      onTouchCancel={p.onLongPressEnd}
       className={`ui-pebble-row flex items-center gap-3 sm:gap-3.5 min-h-[60px] px-3 sm:px-3.5 rounded-2xl cursor-pointer select-none touch-manipulation border-t border-gray-100 first:border-t-0 dark:border-gray-800 ${INTERACTIVE_ROW_FOCUS_CLASS} ${
         inspected
           ? 'bg-gray-900 text-gray-50 dark:bg-gray-100 dark:text-gray-900'
@@ -660,10 +645,6 @@ export function PebbleRegister(p: PebbleRegisterProps) {
         onRowClick={p.onRowClick}
         onPayeeClick={p.onPayeeClick}
         onToggleSelection={p.onToggleSelection}
-        onLongPressStart={p.onLongPressStart}
-        onLongPressStartTouch={p.onLongPressStartTouch}
-        onLongPressEnd={p.onLongPressEnd}
-        onTouchMove={p.onTouchMove}
         onContextMenu={p.onContextMenu}
         onCycleStatus={p.onCycleStatus}
       />,

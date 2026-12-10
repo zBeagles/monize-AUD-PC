@@ -508,9 +508,9 @@ describe('TourHost', () => {
           screen.getByText("Open an account's detailed view"),
         ).toBeInTheDocument(),
       );
-      // The instruction names Details and both ways to reach it, so a mobile
-      // user has something to do; nothing here anchors on the desktop icon.
-      expect(screen.getByText(/press and hold/i)).toBeInTheDocument();
+      // The instruction names Details and the icon that reaches it; nothing
+      // here anchors on the icon itself.
+      expect(screen.getByText(/eye icon/i)).toBeInTheDocument();
 
       await navigateTo(utils, '/accounts/6f1c4e2a');
 

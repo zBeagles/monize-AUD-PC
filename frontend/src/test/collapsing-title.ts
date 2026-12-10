@@ -1,6 +1,6 @@
 import { act } from '@/test/render';
 import { vi } from 'vitest';
-import { useMobileChromeStore } from '@/store/mobileChromeStore';
+import { useHeaderChromeStore } from '@/store/headerChromeStore';
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 
@@ -12,7 +12,7 @@ type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
  */
 export function stubCollapsingTitle() {
   const headings = new Map<Element, Callback>();
-  useMobileChromeStore.setState({ collapsedTitle: null });
+  useHeaderChromeStore.setState({ collapsedTitle: null });
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -41,6 +41,6 @@ export function stubCollapsingTitle() {
       });
     },
     /** What the header currently shows in place of the page title. */
-    current: () => useMobileChromeStore.getState().collapsedTitle,
+    current: () => useHeaderChromeStore.getState().collapsedTitle,
   };
 }

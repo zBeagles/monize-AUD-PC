@@ -6,36 +6,30 @@ export const QUICK_ADD_MINOR = '1.22';
 
 /**
  * Quick Add: the reader opens the dialog, types a line of their own, reads the
- * chips it produces, saves (or cancels), and is then shown the Preferences
- * select that decides what the + button opens on a phone. Evergreen like
+ * chips it produces, and saves (or cancels). Evergreen like
  * `deleted-transactions/basics`: the id carries no release stamp, so finishing
  * it once is not undone by a later release.
  *
- * **Opening it.** The header's Quick Add button is drawn only from `xl` up;
- * below it the tab bar's + is the way in. Both carry `quickAddButton`
- * whenever the + opens Quick Add (`findTourAnchor` takes the drawn copy), and
- * `plusOpensQuickAdd` makes the + open Quick Add during this tour even when
- * the reader chose the New Transaction form for it, so the step works on every
- * width.
+ * **Opening it.** The header's Quick Add button carries `quickAddButton`.
  *
  * **Trying it out.** The line step advances when the chips appear, i.e. once
  * the reader has typed something Quick Add could read. The steps inside the
  * dialog are `skipOnBack`: once it is closed their anchors cannot mount.
  *
  * **Closing it.** The last dialog step waits for the reader to close the
- * dialog with Save or Cancel before the tour goes to Settings. It passes
+ * dialog with Save or Cancel before the closing card. It passes
  * clicks through the dim (`allowInteraction`): a fresh user's account chip
  * reads "Missing", Save stays disabled until it is chosen, and the chips sit
  * above the spotlit buttons. Full Form is disabled on the dialog steps
  * (`disableQuickAddFullForm`): it would hand the entry to a New Transaction
- * form that the move to Settings then unmounts. "Skip this step" there moves
+ * form the tour would then leave behind. "Skip this step" there moves
  * on with the dialog open and drops the typed line, as it does for every tour
  * step that waits for a form to close.
  *
  * **Gated on `ownerView`.** Quick Add is not offered to an acting delegate.
  * The four dialog steps also need an account to record against
  * (`requires: 'transactionEntry'`, as the introduction's form steps do): a
- * reader with none sees the welcome, the + setting and the closing card.
+ * reader with none sees the welcome and the closing card.
  */
 export const QUICK_ADD_TOUR: TourDefinition = {
   id: 'quick-add/basics',
@@ -43,7 +37,6 @@ export const QUICK_ADD_TOUR: TourDefinition = {
   version: QUICK_ADD_MINOR,
   i18nPrefix: 'quickAdd.basics',
   requiresData: 'ownerView',
-  plusOpensQuickAdd: true,
   docs: 'quickAdd',
   steps: [
     {
@@ -99,13 +92,6 @@ export const QUICK_ADD_TOUR: TourDefinition = {
       allowInteraction: true,
       skipOnBack: true,
       disableQuickAddFullForm: true,
-    },
-    {
-      id: 'plusButton',
-      route: '/settings',
-      anchorId: TOUR_ANCHORS.settingsMobileAddOpens,
-      placement: 'auto',
-      allowInteraction: true,
     },
     {
       id: 'done',

@@ -92,7 +92,7 @@ The shell splits the screen from `lg` up with `AuthBrandPanel`: a gradient from 
 
 The header's link arrays and the per-route Heroicon map are declared side by side so `nav-links.test.ts` can hold "every nav route has an icon". The mobile drawer and header dropdowns render `NAV_ICONS[href]`; the desktop top-bar pills stay text-only on purpose (six leading icons overflow 1280-1440px laptops). A new route means one entry in the array and one in the map, in the same file.
 
-**Below `xl` the navigation is `MobileTabBar`.** Up to three tabs read through `useMobileTabs` (the `mobileTabs` view default), the add button, and More, which is never a choice because it is the way to everything else. A tab's id is its link's `labelKey`, and `view-defaults.test.ts` holds the list equal to the links. The bar is fixed outside `AppHeader`, whose transform would capture it; a page that sets its own height subtracts `--tab-bar-space`, which is non-zero only while the bar is drawn. The pinned header pads itself for the status bar of an installed app, so anything stuck below it adds `env(safe-area-inset-top)` to its `top`. The header stays pinned at those widths so `useCollapsingHeaderTitle` can hand it the page title (`PageHeader`) or the dashboard's headline figure (`HeroHeadline`).
+**Below `xl` the navigation is `NavDrawer`, opened by the header's menu button.** monizeAUD runs only as the Windows desktop app, so there is no bottom tab bar, swipe navigation or long-press: a narrow window gets the same drawer, and the header stays pinned at those widths so `useCollapsingHeaderTitle` can hand it the page title (`PageHeader`) or the dashboard's headline figure (`HeroHeadline`). From `xl` up the header slides away on scroll and `FloatingPageBar` pins the page's name and its "+" (`usePageAddAction`, `store/pageAddActionStore.ts`).
 
 ## Account-type colour and icon come from `lib/account-type-meta.tsx`
 
@@ -289,28 +289,11 @@ Four rules the viewer holds, each with a test:
 `useIsMobile` is a 639px media query; `isTouchDevice` (`lib/touch-device.ts`) is
 `(pointer: coarse)`, and they answer different questions. The viewport hook is
 right for choosing a *layout* (the register's card rows show the same figures
-either way) and wrong for anything that changes what a control can do:
-`capture="environment"` on the scan input replaces the OS file picker with the
-camera on a browser that honours it, so keyed off the width it took "choose an
-existing photo" away from anyone with a narrow desktop window and handed it back
-when they widened it. The media query lives in that one helper -- `DateInput`
-held the only other copy -- and `ui-conventions.test.ts` fails a `capture` in a
-file that imports `useIsMobile`, and a second hand-rolled `pointer: coarse`.
-
-## A drag that moves an element ends on `touchcancel` too
-
-A touch gesture that writes an inline `transform` (`useSwipeNavigation`,
-`useSwipeToPaginate`) listens for `touchcancel` as well as `touchend`, and
-slides back to rest on either a cancel or a second finger. Android's edge Back
-gesture, the notification shade and an incoming call take the touch away
-mid-drag with no `touchend`; before issue #2273 that left the page sitting about
-a quarter of the way across the screen, and because `SwipeShell`'s content
-element outlives the route, the offset rode along onto every page the Back
-gesture reached until a reload. For the same reason a route change that no
-swipe animated in clears the element's inline styles, and an effect cleanup
-that drops the listeners mid-drag clears them too. The cases are in
-`useSwipeNavigation.test.ts` and `useSwipeToPaginate.test.ts` under the
-interrupted-gesture tests.
+either way) and wrong for anything that changes what a control can do. The only
+remaining caller is the document scanner's `capture="environment"`, which
+replaces the OS file picker with the camera; `ui-conventions.test.ts` fails a
+`capture` in a file that imports `useIsMobile`, and a second hand-rolled
+`pointer: coarse`.
 
 ## Contextual help is `InfoTooltip`, and a touch reader can open it
 
@@ -323,7 +306,7 @@ The trigger used to be `hidden md:inline-flex`, because its popover opened only 
 - **Never hide the trigger at a breakpoint.** Its hit area is extended with a `before:` inset so a finger finds the 16px icon.
 - **Hover belongs to a mouse.** A phone emulates `mouseenter` on a tap, and a hover state that opened then would be toggled shut by the tap's own click; the handlers read `pointerType`. For the same reason the inline popover shows on `group-focus-visible`, never `group-focus` (Android focuses a tapped button).
 - **A tap opens the portal.** A tap-opened popover goes through the fixed, viewport-clamped portal whatever the call site chose: the inline `absolute w-64` box is placed for a desktop column and runs off a phone's edge. `placePopover` (tested pure) clamps both axes and flips to the side that fits, and the popover re-measures on scroll and resize rather than closing, the rule for a portalled menu above.
-- **A pinned popover takes its own tap.** It drops `pointer-events-none` so a tap on it closes it instead of landing on the row beneath, and the trigger stops `click`, `mousedown`, `touchstart` and `contextmenu`, the events `useLongPress` listens to, so a tap on the icon neither opens its row nor arms the long press.
+- **A pinned popover takes its own tap.** It drops `pointer-events-none` so a tap on it closes it instead of landing on the row beneath, and the trigger stops `click`, `mousedown`, `touchstart` and `contextmenu`, the events `useRowPress` listens to, so a tap on the icon neither opens its row nor arms the long press.
 
 A mark already on screen that needs saying what it is (a dot on a Pebble day chip) is `InfoTooltip`'s `trigger`, not a second popover: the same hover, focus and tap, through `usePortal` where the mark sits in a scrolling strip.
 
@@ -337,7 +320,7 @@ A tooltip that can point somewhere deeper takes `learnMore`, a `DocsLink` key: `
 
 ## Help for a screen is `PageHeader` `help`, and it opens the help panel
 
-A screen's `?` icon is `<PageHeader help="budgets" />`: a key of `DOCS_LINKS` (`lib/docs-links.ts`), never a URL, and the retired `helpUrl` prop does not exist. The icon stays a link to the same page on monize.net, so a middle or modified click and "copy link" reach the website; a plain click calls `onHelpLinkClick(event, key)` (`lib/help-open.ts`), which decides synchronously from `helpStore.guideAvailable` (filled by `useHelpPrefetch`, which a `PageHeader` with `help` runs on mount): known-bundled opens `HelpPanel` at `helpTarget(key)`, anything else leaves the anchor to open the website natively. Never await before opening a window, because an `await` ends the click's user activation and a popup blocker then swallows it; the panel owns its own loading and error states. The panel is mounted once in `SwipeShell` through `HelpPanelLoader`, a dynamic import, so the panel and its Markdown renderer load only when help is opened; state is `store/helpStore.ts` (open, target, history, pin, expanded; nothing persisted). Every move to a different page or section pushes a history entry, a table-of-contents click included, so Back returns to the section the reader came from; an earlier rule that replaced the entry for a same-page move left Back and Forward disabled through a whole visit, which read as dead buttons.
+A screen's `?` icon is `<PageHeader help="budgets" />`: a key of `DOCS_LINKS` (`lib/docs-links.ts`), never a URL, and the retired `helpUrl` prop does not exist. The icon stays a link to the same page on monize.net, so a middle or modified click and "copy link" reach the website; a plain click calls `onHelpLinkClick(event, key)` (`lib/help-open.ts`), which decides synchronously from `helpStore.guideAvailable` (filled by `useHelpPrefetch`, which a `PageHeader` with `help` runs on mount): known-bundled opens `HelpPanel` at `helpTarget(key)`, anything else leaves the anchor to open the website natively. Never await before opening a window, because an `await` ends the click's user activation and a popup blocker then swallows it; the panel owns its own loading and error states. The panel is mounted once in `AppShell` through `HelpPanelLoader`, a dynamic import, so the panel and its Markdown renderer load only when help is opened; state is `store/helpStore.ts` (open, target, history, pin, expanded; nothing persisted). Every move to a different page or section pushes a history entry, a table-of-contents click included, so Back returns to the section the reader came from; an earlier rule that replaced the entry for a same-page move left Back and Forward disabled through a whole visit, which read as dead buttons.
 
 The panel docks at the right edge, the assistant's edge: opening one closes the other (`AiChatBubble` watches the help store and its launcher closes help), and on `xl` the shell makes room beside a docked panel. The docked panel's width is the reader's: a `role="separator"` handle on its left edge (`HelpResizeHandle`: pointer events with capture, Left/Right arrows, Home/End, a visible focus ring, `aria-valuetext` and `aria-controls`) between 320 px and the smallest of 960 px, 70% of the window and, on `xl` where the page is pushed aside, the window minus 640 px so the page keeps room for its own `xl:` layouts. The width is kept in this browser by `store/helpWidthStore.ts` (key `monize-help-width`, listed in `persisted-storage.guard.test.ts`; a pixel count, no personal data, and importing it writes nothing because the shell that imports it also renders the sign-in screens), and it is written when a drag ends or a key steps it, never on each pointer move: a drag writes only the root's `--help-panel-width` once a frame, and the panel (`width: var(...)`), the shell's literal `xl:pr-(--help-panel-width)` and the assistant launcher's `right: calc(var(--help-panel-width, 420px) + 16px)` all read that variable, so no component re-renders and nothing is stored until release (a dynamic width cannot be a Tailwind class, and a class is never glued to a `${}`). `useHelpPanelWidth()` (`components/help/`), called only by the panel, which exists only while help is open, clamps the stored value again on every read and never writes it back, so a shrunken window never stores a smaller choice. Where the browser draws overlay scrollbars (`scrollbarsOverlay()`, asked each time the panel mounts because the system can switch), the panel's scroller stops 16 px short of the window edge so its scrollbar is not under the page's, which floats at that same edge; classic scrollbars take layout width and the panel already ends where the page's begins.
 
@@ -347,7 +330,7 @@ The panel docks at the right edge, the assistant's edge: opening one closes the 
 
 ## A global keyboard shortcut checks `isEditableTarget` before a plain character fires
 
-`Ctrl/Cmd+K` opens the command palette (`components/command-palette/CommandPaletteShortcut.tsx`) and a bare `?` opens help search (`components/help/HelpSearchShortcut.tsx`), each one `keydown` listener mounted once in `SwipeShell`, beside `HelpPanelLoader` and `AiChatBubble`: `Ctrl/Cmd+K` fires from anywhere, including a field, because no input binds that combination; `?` fires only when `isEditableTarget(event.target)` (`lib/helpers/is-editable-target.ts`) is false, so a payee named with a question mark still gets one. Any later global single-character shortcut goes through the same helper rather than a local `tagName` check -- it already covers `contenteditable`, which a hand-rolled check tends to miss. Over another dialog `Ctrl/Cmd+K` opens help search rather than the palette: every palette result navigates, and a `pushHistory` Modal's unmount pops its history entry, undoing that navigation. `HelpSearchShortcut` is the one place that owns the `?` listener; it loads `HelpSearchDialog` as a dynamic import, like the panel, so neither ships with a page that never opens search. `useHelpSearchStore` (`store/helpSearchStore.ts`) holds only whether the dialog is open -- separate from `helpStore`, the panel's own state -- so the panel's own **Search** button and (later) the header Help menu can open the same dialog by calling `openSearch()` rather than threading a prop through either.
+`Ctrl/Cmd+K` opens the command palette (`components/command-palette/CommandPaletteShortcut.tsx`) and a bare `?` opens help search (`components/help/HelpSearchShortcut.tsx`), each one `keydown` listener mounted once in `AppShell`, beside `HelpPanelLoader` and `AiChatBubble`: `Ctrl/Cmd+K` fires from anywhere, including a field, because no input binds that combination; `?` fires only when `isEditableTarget(event.target)` (`lib/helpers/is-editable-target.ts`) is false, so a payee named with a question mark still gets one. Any later global single-character shortcut goes through the same helper rather than a local `tagName` check -- it already covers `contenteditable`, which a hand-rolled check tends to miss. Over another dialog `Ctrl/Cmd+K` opens help search rather than the palette: every palette result navigates, and a `pushHistory` Modal's unmount pops its history entry, undoing that navigation. `HelpSearchShortcut` is the one place that owns the `?` listener; it loads `HelpSearchDialog` as a dynamic import, like the panel, so neither ships with a page that never opens search. `useHelpSearchStore` (`store/helpSearchStore.ts`) holds only whether the dialog is open -- separate from `helpStore`, the panel's own state -- so the panel's own **Search** button and (later) the header Help menu can open the same dialog by calling `openSearch()` rather than threading a prop through either.
 
 The command palette (`components/command-palette/CommandPalette.tsx`, results from `useCommandItems`) is one box over accounts, payees, categories, bills, securities, reports, pages, transactions, the guide and actions. A source is read only when its route is reachable for the session (`useVisibleNavLinks`, the same answer the header gives a delegate), and a refused or failed source leaves its group empty without taking the others with it. Accounts through pages filter client-side on every keystroke; transactions and the guide debounce to the server. The active row is held by id, so a late server answer cannot move it. The palette's "New transaction" reaches the Transactions page through `commandPaletteStore.newTransactionRequest`, a one-shot request rather than a URL, so it works on a mounted page and does not reopen the form from history.
 
@@ -367,7 +350,7 @@ With an empty query the dialog shows the current screen's table of contents unde
 
 ## The header's `?` menu and the mobile drawer share one entry list
 
-`useHelpMenuEntries()` (`hooks/useHelpMenuEntries.ts`) builds the Help menu's entries once -- "Help for this page" (hidden when `helpStore.contextPage` is `null`), Search help, Keyboard shortcuts, Take the tour, What's new, and the GitHub Report an issue / Discussions links `HelpSection` already has -- so `HelpMenu` (the header's `?`, the existing dropdown pattern, `HOVER_ROW_ON_CARD` / `HOVER_TOOLBAR_BUTTON` for its hover) and `MobileNavDrawer`'s own Help section render the same list rather than two that can drift apart. "Take the tour" resolves the current page's mapped tour (`lib/help-tours.ts`, gated through `isTourOfferable` the same way the panel's "Show me" is) or falls back to the evergreen `INTRO_TOUR`. The menu is `hidden sm:block`: a phone reaches the same entries through the drawer instead of a dropdown it has no room for. `KeyboardShortcutsDialog` (opened only from here, so it has no shortcut of its own, unlike `HelpSearchShortcut`'s dialog) lists the shortcuts that work from anywhere -- search, undo/redo (`useUndoRedo`), Escape.
+`useHelpMenuEntries()` (`hooks/useHelpMenuEntries.ts`) builds the Help menu's entries once -- "Help for this page" (hidden when `helpStore.contextPage` is `null`), Search help, Keyboard shortcuts, Take the tour, What's new, and the GitHub Report an issue / Discussions links `HelpSection` already has -- so `HelpMenu` (the header's `?`, the existing dropdown pattern, `HOVER_ROW_ON_CARD` / `HOVER_TOOLBAR_BUTTON` for its hover) and `NavDrawer`'s own Help section render the same list rather than two that can drift apart. "Take the tour" resolves the current page's mapped tour (`lib/help-tours.ts`, gated through `isTourOfferable` the same way the panel's "Show me" is) or falls back to the evergreen `INTRO_TOUR`. The menu is `hidden sm:block`: a phone reaches the same entries through the drawer instead of a dropdown it has no room for. `KeyboardShortcutsDialog` (opened only from here, so it has no shortcut of its own, unlike `HelpSearchShortcut`'s dialog) lists the shortcuts that work from anywhere -- search, undo/redo (`useUndoRedo`), Escape.
 
 ## A random id is `newClientId()`, never `Math.random()` or a bare `crypto.randomUUID()`
 
@@ -381,9 +364,9 @@ The login page pre-fills `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` from that modu
 
 `buildTransactionsHref` (`frontend/src/lib/transactions-href.ts`) writes the parameters `useTransactionFilters` reads (`categoryId` including the `SPECIAL_CATEGORY_FILTER_IDS` pseudo-ids, `categoryType`, `accountIds`, `startDate`, `endDate`) through `URLSearchParams`. The Cash Flow Sankey uses it; the other reports still build their own URLs and migrate onto it in a separate cleanup (follow-up M1 in `docs/specs/sankey-cash-flow.md` section 14).
 
-## A clickable table row -- `useLongPress({ onClick })`
+## A clickable table row -- `useRowPress({ onClick })`
 
-`useLongPress` takes `onClick` alongside `onLongPress`: a plain click runs the row's primary action, a 750ms press (or right-click) opens the mobile action sheet, and a click following a long-press is suppressed. Spread `getRowHandlers(item)` on the `<tr>` and add `cursor-pointer` (accounts, payees, tags, categories, securities lists all do). Do not put the click on a button around the name instead -- the rest of the row becomes dead area. Controls *inside* the row (a favourite star, `RowActions`) must `stopPropagation`.
+`useRowPress` takes `onClick` alongside `onOpenActions`: a plain click runs the row's primary action and a right-click opens the row's action sheet. There is no press-and-hold or touch handling: monizeAUD runs only as the Windows desktop app. Spread `getRowHandlers(item)` on the `<tr>` and add `cursor-pointer` (accounts, payees, tags, categories, securities lists all do). Do not put the click on a button around the name instead -- the rest of the row becomes dead area. Controls *inside* the row (a favourite star, `RowActions`) must `stopPropagation`.
 
 ## A detail page returns to its list above the title, and switches with the caret beside it
 
@@ -753,7 +736,7 @@ and unlink remain in `SharedPrivateFinances`.
 
 Shared overview and entry rows use `SharedGroupTable` and `SharedEntryTable`,
 with `Th`/`Td`, `CellLabel` with `CAPTION_CLASS`, CSS-wrapped phone rows and
-`useLongPress` plus `activateOnKey` and `INTERACTIVE_ROW_FOCUS_CLASS` from
+`useRowPress` plus `activateOnKey` and `INTERACTIVE_ROW_FOCUS_CLASS` from
 `components/ui/interactive-row.ts`. `FilterPanelHeader` is shared with Transactions; filter state and
 request keys stay in each page. `components/shared-expenses/SharedTables.test.tsx` holds stale-row refusal
 and collapsed-filter state. Money uses the square `CurrencyPickerButton` beside

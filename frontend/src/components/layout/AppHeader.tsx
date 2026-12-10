@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { useHideOnScroll } from '@/hooks/useHideOnScroll';
-import { useHasMobileTabBar } from '@/hooks/useIsMobile';
+import { useIsBelowXl } from '@/hooks/useIsMobile';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { holdPushForSignOut } from '@/lib/push';
@@ -21,10 +21,10 @@ import { NotificationBell } from '@/components/notifications/NotificationBell';
 import { ActionHistoryPanel } from '@/components/layout/ActionHistoryPanel';
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { BackButton, ForwardButton } from '@/components/layout/BackButton';
-import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer';
+import { NavDrawer } from '@/components/layout/NavDrawer';
 import { CollapsedHeaderTitleView } from '@/components/layout/CollapsedHeaderTitleView';
 import { HEADER_SURFACE_CLASS } from '@/components/layout/FloatingPageBar';
-import { useMobileChromeStore } from '@/store/mobileChromeStore';
+import { useHeaderChromeStore } from '@/store/headerChromeStore';
 import { useHelpMenuEntries } from '@/hooks/useHelpMenuEntries';
 import { TOUR_ANCHORS, tourAnchor } from '@/lib/tours/anchors';
 import { useTourOpensToolsMenu } from '@/store/tourStore';
@@ -36,7 +36,7 @@ import {
   HOME_LINK,
 } from '@/lib/nav-links';
 import toast from 'react-hot-toast';
-import { ChevronDownIcon, HomeIcon } from '@heroicons/react/24/outline';
+import { Bars3Icon, ChevronDownIcon, HomeIcon } from '@heroicons/react/24/outline';
 import { MENU_ENTER_CLASS, MENU_ORIGIN_LEFT } from '@/components/ui/menu-motion';
 import { renderForStyle, useUiStyle } from '@/hooks/useUiStyle';
 import { HEADER_SEARCH_VARIANTS, HEADER_USER_VARIANTS } from '@/components/layout/variants/header-controls';
@@ -115,11 +115,12 @@ export function AppHeader() {
   const toolsExpanded = toolsOpen || tourOpensTools;
   const [aiOpen, setAiOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
-  // Opened by the tab bar's More; drawn here, beside what it needs.
-  const mobileMenuOpen = useMobileChromeStore((s) => s.drawerOpen);
-  const setMobileMenuOpen = useMobileChromeStore((s) => s.setDrawerOpen);
-  const collapsedTitle = useMobileChromeStore((s) => s.collapsedTitle);
-  const hasTabBar = useHasMobileTabBar();
+  // The navigation drawer that stands in for the nav links below `xl`.
+  const menuOpen = useHeaderChromeStore((s) => s.drawerOpen);
+  const setMenuOpen = useHeaderChromeStore((s) => s.setDrawerOpen);
+  const toggleMenu = useHeaderChromeStore((s) => s.toggleDrawer);
+  const collapsedTitle = useHeaderChromeStore((s) => s.collapsedTitle);
+  const belowXl = useIsBelowXl();
   const toolsRef = useRef<HTMLDivElement>(null);
   const adminRef = useRef<HTMLDivElement>(null);
   const aiRef = useRef<HTMLDivElement>(null);
@@ -131,8 +132,8 @@ export function AppHeader() {
 
   // Close the drawer on route change, the Back button's included.
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname, setMobileMenuOpen]);
+    setMenuOpen(false);
+  }, [pathname, setMenuOpen]);
 
   const isToolsActive = toolsLinks.some((link) =>
     isNavSectionActive(pathname, link.href),
@@ -146,9 +147,9 @@ export function AppHeader() {
   // menu or the search field is open so the open surface never scrolls away.
   // Below `xl` it stays put: the page's title collapses into it.
   const { ref: headerRef, offset: scrollOffset } =
-    useHideOnScroll<HTMLElement>(!hasTabBar);
+    useHideOnScroll<HTMLElement>(!belowXl);
   const anyMenuOpen =
-    mobileMenuOpen || toolsExpanded || aiOpen || adminOpen;
+    menuOpen || toolsExpanded || aiOpen || adminOpen;
   const headerOffset = anyMenuOpen ? 0 : scrollOffset;
 
   // Publish how far the header is currently slid up so sticky sub-navigation
@@ -243,7 +244,7 @@ export function AppHeader() {
           competing for the same row: at 1280px -- the default E2E
           viewport and a common laptop width -- the row was already as
           wide as the plan's own "watch out" warned, and the header's
-          shell clips rather than scrolls (SwipeShell's
+          shell clips rather than scrolls (AppShell's
           overflow-x-clip), so an overflowing Logout button is
           unclickable, not just unreachable without a scroll. */}
       <span className="hidden sm:inline xl:hidden 2xl:inline">
@@ -277,6 +278,16 @@ export function AppHeader() {
           <div className="flex items-center max-xl:min-w-0 max-xl:flex-1 max-xl:pr-2">
             <BackButton />
             <ForwardButton />
+            <button
+              type="button"
+              onClick={toggleMenu}
+              aria-label={t('openMenu')}
+              aria-expanded={menuOpen}
+              data-testid="nav-menu-button"
+              className="mr-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 xl:hidden dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+            >
+              <Bars3Icon aria-hidden className="h-6 w-6" />
+            </button>
             {collapsedTitle ? (
               <CollapsedHeaderTitleView content={collapsedTitle} />
             ) : (
@@ -291,22 +302,22 @@ export function AppHeader() {
               </button>
             )}
             <div className="xl:hidden">
-              {/* Mobile navigation drawer (slides in from the left).
+              {/* Navigation drawer (slides in from the left) below `xl`.
                   Delegates land on a Security-only Settings view that manages
                   their OWN credentials. */}
-              <MobileNavDrawer
-                isOpen={mobileMenuOpen}
-                onClose={() => setMobileMenuOpen(false)}
+              <NavDrawer
+                isOpen={menuOpen}
+                onClose={() => setMenuOpen(false)}
                 pathname={pathname}
                 onNavigate={(href) => {
                   // Close the drawer up front so navigating to the current
                   // route (no pathname change, so the route-change effect
                   // below never fires) still dismisses it.
-                  setMobileMenuOpen(false);
+                  setMenuOpen(false);
                   router.push(href);
                 }}
                 onLogout={() => {
-                  setMobileMenuOpen(false);
+                  setMenuOpen(false);
                   void handleLogout();
                 }}
                 navLinks={headerNavLinks.map((l) => ({
@@ -552,7 +563,7 @@ export function AppHeader() {
             {renderForStyle(uiStyle, HEADER_SEARCH_VARIANTS, {})}
             <ActionHistoryPanel />
             <NotificationBell />
-            {/* Help, Settings and Log out live under More on a phone. */}
+            {/* In a very narrow window Help, Settings and Log out live in the menu drawer. */}
             <div className="max-sm:hidden">
               <HelpMenu entries={helpEntries} />
             </div>

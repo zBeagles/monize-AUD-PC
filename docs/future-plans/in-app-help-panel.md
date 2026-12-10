@@ -12,7 +12,7 @@ new browser tab. One PR, frontend only.
   (`layout.pageHeader.helpAriaLabel`, `layout.pageHeader.helpTooltip`). About 30
   pages pass `helpUrl={docsUrl(key)}`.
 - The assistant's `AiChatBubble` (`frontend/src/components/ai/AiChatBubble.tsx`,
-  mounted by `SwipeShell`) already implements a right-side sheet with closed,
+  mounted by `AppShell`) already implements a right-side sheet with closed,
   sheet and full views, Escape stepping down a level, collapse on navigation,
   and a phone layout. The panel copies that behaviour instead of inventing a
   second one.
@@ -46,7 +46,7 @@ new browser tab. One PR, frontend only.
 ### The panel
 
 - `frontend/src/components/help/HelpPanel.tsx`, mounted once beside
-  `AiChatBubble` in `SwipeShell`. State lives in a small Zustand store
+  `AiChatBubble` in `AppShell`. State lives in a small Zustand store
   (`frontend/src/store/helpStore.ts`): `open`, the current `{ page, section }`,
   a back/forward history, and `pinned`. Nothing is persisted to localStorage in
   this plan. If "remember pinned" is wanted later, it goes through

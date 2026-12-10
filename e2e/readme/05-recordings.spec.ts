@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { rmSync } from 'node:fs';
 import { waitForReady } from './session';
-import { MOBILE_CONTEXT, MOBILE_VIEWPORT, RAW_DIR, VIDEO_VIEWPORT, showcaseMonth } from './settings';
+import { RAW_DIR, VIDEO_VIEWPORT, showcaseMonth } from './settings';
 import {
   finishRecording,
   glideClick,
@@ -9,11 +9,10 @@ import {
   pause,
   scrollToTarget,
   startRecording,
-  swipe,
   typeInto,
 } from './video';
 
-// Three screen recordings, each of a flow that is already on screen when the
+// Two screen recordings, each of a flow that is already on screen when the
 // video starts. `readme/make-gifs.mjs` turns them into the GIFs.
 
 test.beforeAll(() => {
@@ -117,53 +116,6 @@ test('rules: build a rule and test it on existing transactions', async ({ browse
   await expect(page.getByRole('heading', { name: 'Rules', exact: true })).toBeVisible();
   await expect(page.getByText('Restaurant meals over $50')).toHaveCount(0);
   await pause(page, 800);
-
-  await finishRecording(recording);
-});
-
-test('mobile: the drawer, a page of the register, swipes between views', async ({ browser }) => {
-  const recording = await startRecording(browser, 'mobile', {
-    ...MOBILE_CONTEXT,
-    // The video is the viewport in CSS pixels: a larger size, even at a device
-    // scale factor of 2, leaves the page in one corner of a grey frame.
-    size: MOBILE_VIEWPORT,
-    touch: true,
-  });
-  const { page } = recording;
-  const { width, height } = MOBILE_VIEWPORT;
-
-  await page.goto('/dashboard');
-  await waitForReady(page);
-  await expect(page.getByText('Car Insurance').first()).toBeVisible();
-  markReady(recording);
-  await pause(page, 1200);
-
-  await page.getByRole('navigation', { name: 'Tab bar' }).getByRole('button', { name: 'More', exact: true }).tap();
-  await expect(page.getByRole('button', { name: 'Investments', exact: true })).toBeVisible();
-  await pause(page, 1000);
-  await page.getByRole('navigation', { name: 'Main menu' }).getByRole('button', { name: 'Transactions', exact: true }).tap();
-  await expect(page.getByText('Coffee run').first()).toBeVisible();
-  await waitForReady(page);
-  await pause(page, 700);
-
-  // The register pages itself: a swipe inside it turns the page.
-  await scrollToTarget(page, page.getByText('2026-09-28').first(), 60, 10);
-  await pause(page, 700);
-  await swipe(page, { x: width - 40, y: height * 0.55 }, { x: 40, y: height * 0.55 });
-  await expect(page.getByText(/Showing 51 - 100 of/).first()).toBeVisible();
-  await pause(page, 1100);
-
-  // Outside the register a swipe moves to the next view.
-  await waitForReady(page);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await pause(page, 500);
-  // A swipe that does not carry far enough snaps back; try once more if it did.
-  await expect(async () => {
-    await swipe(page, { x: width - 40, y: 140 }, { x: 40, y: 140 });
-    await expect(page.getByRole('heading', { name: 'Bills & Deposits' })).toBeVisible({ timeout: 3000 });
-  }).toPass({ timeout: 20_000 });
-  await waitForReady(page);
-  await pause(page, 1300);
 
   await finishRecording(recording);
 });
