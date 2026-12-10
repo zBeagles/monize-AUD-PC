@@ -17,9 +17,20 @@ export interface FirePersonInputs {
   birthDate: string;
   /** Overrides the preservation age the birth date gives; null uses the table. */
   preservationAgeOverride: number | null;
-  /** Investments outside super, excluding the equity in the home. */
+  /**
+   * Investments outside super held outside Monize (not the equity in the
+   * home), added to the current value of `nonSuperAccountIds`.
+   */
   nonSuperBalance: number;
+  /** Super held outside Monize, added to the current value of `superAccountIds`. */
   superBalance: number;
+  /**
+   * The person's Monize accounts whose current value counts as investments
+   * outside super. Absent in scenarios saved before accounts could be picked.
+   */
+  nonSuperAccountIds?: string[];
+  /** The person's Monize accounts (usually super funds) whose value counts as super. */
+  superAccountIds?: string[];
   /** Gross salary before salary sacrifice, excluding employer super. */
   salary: number;
   /** Pre-tax income that continues after FIRE: a pension, net rent. */
@@ -29,6 +40,22 @@ export interface FirePersonInputs {
   salarySacrificeRate: number;
   /** After-tax (non-concessional) contributions, as a fraction of salary. */
   nonConcessionalRate: number;
+}
+
+export interface FireMedicareSurchargeInputs {
+  /** False when the household has private hospital cover: no surcharge. */
+  applies: boolean;
+  /**
+   * Rates by income (the single thresholds for one person, the family ones
+   * for a couple, who are tested on their combined income). The highest
+   * threshold below the income sets the rate on the whole income.
+   */
+  tiers: FireTaxBracket[];
+}
+
+export interface FireDivision293Inputs {
+  threshold: number;
+  rate: number;
 }
 
 export interface FireMortgageInputs {
@@ -83,6 +110,16 @@ export interface FireInputs {
   adjustments: FireAdjustment[];
   taxBrackets: FireTaxBracket[];
   medicareLevyRate: number;
+  /**
+   * The Medicare levy surcharge for a household without private hospital
+   * cover. Absent in scenarios saved before it existed: not applied.
+   */
+  medicareLevySurcharge?: FireMedicareSurchargeInputs;
+  /**
+   * Division 293: extra tax on concessional contributions once income plus
+   * those contributions passes the threshold. Absent: not applied.
+   */
+  division293?: FireDivision293Inputs;
   concessionalCap: number;
   contributionsTaxRate: number;
   superEarningsTaxRate: number;
@@ -106,8 +143,12 @@ export interface FireYearRow {
   mortgageRepayment: number;
   salary: number;
   otherIncome: number;
-  /** Tax on salary and other income alone. */
+  /** Tax on salary and other income alone, with the Medicare levy and any surcharge. */
   incomeTax: number;
+  /** The part of `incomeTax` that is the Medicare levy surcharge. */
+  medicareLevySurcharge: number;
+  /** Division 293 tax on concessional contributions, paid from income. */
+  division293Tax: number;
   /** The extra tax the outside-super investment return adds on top of that income. */
   investmentTax: number;
   /** Outside-super investment earnings before tax. */
@@ -170,4 +211,18 @@ export interface FireSummary {
 export interface FireProjection {
   summary: FireSummary;
   years: FireYearRow[];
+}
+
+/** What each person's picked Monize accounts are worth now, in the reporting currency. */
+export interface FireLinkedBalance {
+  nonSuper: number;
+  super: number;
+}
+
+/** A projection as the API answers it: with the account values it started from. */
+export interface FireProjectionResult extends FireProjection {
+  /** One per person, in input order. */
+  linkedBalances: FireLinkedBalance[];
+  /** The currency the linked balances (and the whole projection) are in. */
+  currency: string;
 }

@@ -302,6 +302,59 @@ describe("projectFire", () => {
     expect(first.investmentTax).toBeLessThan(first.investmentGrowth);
   });
 
+  it("adds the Medicare levy surcharge and Division 293 tax to a high earner's year", () => {
+    const base = defaultFireInputs();
+    const highEarner = single(
+      { salary: 300000, employerSuperRate: 0.12, salarySacrificeRate: 0 },
+      {
+        annualExpenses: 80000,
+        medicareLevySurcharge: {
+          ...base.medicareLevySurcharge!,
+          applies: true,
+        },
+      },
+    );
+    const [withBoth] = projectFire(highEarner, 2026).years;
+    // Taxable income 300,000 passes the top tier: 1.5% on all of it.
+    expect(withBoth.medicareLevySurcharge).toBeCloseTo(4500, 2);
+    // Concessional 32,500 (capped); 300,000 + 32,500 passes 250,000 by more.
+    expect(withBoth.division293Tax).toBeCloseTo(32500 * 0.15, 2);
+
+    const covered = single(
+      { salary: 300000, employerSuperRate: 0.12, salarySacrificeRate: 0 },
+      { annualExpenses: 80000 },
+    );
+    const [withCover] = projectFire(
+      { ...covered, division293: undefined },
+      2026,
+    ).years;
+    expect(withCover.medicareLevySurcharge).toBe(0);
+    expect(withCover.division293Tax).toBe(0);
+    expect(withBoth.incomeTax - withCover.incomeTax).toBeCloseTo(4500, 2);
+    // Both come out of the year's savings.
+    expect(withBoth.nonSuperEnd).toBeLessThan(withCover.nonSuperEnd);
+  });
+
+  it("tests a couple's surcharge on their combined income", () => {
+    const base = defaultFireInputs();
+    const tiers = [
+      { threshold: 0, rate: 0 },
+      { threshold: 210000, rate: 0.01 },
+    ];
+    const couple: FireInputs = {
+      ...base,
+      people: [
+        { ...base.people[0], birthDate: "1980-01-01", salary: 120000 },
+        { ...base.people[0], birthDate: "1981-01-01", salary: 120000 },
+      ],
+      annualExpenses: 80000,
+      medicareLevySurcharge: { applies: true, tiers },
+    };
+    const [year] = projectFire(couple, 2026).years;
+    // Each earns under the family threshold; together they pass it.
+    expect(year.medicareLevySurcharge).toBeCloseTo(2400, 2);
+  });
+
   it("dates the year super must last until from the oldest person", () => {
     const { summary } = projectFire(spreadsheetExample(), 2024);
     expect(summary.superMustLastYear).toBe(1978 + 80);

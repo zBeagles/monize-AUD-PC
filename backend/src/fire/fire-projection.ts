@@ -10,9 +10,11 @@ import {
   annualRepayment,
   birthYear,
   contributionsTax,
+  division293Tax,
   incomeTax,
   investmentTaxRate,
   marginalRate,
+  medicareSurchargeRate,
   oldestIndex,
   preservationAgeOf,
   realisedShare,
@@ -199,6 +201,8 @@ export function projectFire(
       salary: roundMoney(flows.salary),
       otherIncome: roundMoney(flows.otherIncome),
       incomeTax: roundMoney(flows.incomeTax),
+      medicareLevySurcharge: roundMoney(flows.medicareLevySurcharge),
+      division293Tax: roundMoney(flows.division293Tax),
       investmentTax: roundMoney(flows.investmentTax),
       investmentGrowth: roundMoney(flows.investmentGrowth),
       superGrowth: roundMoney(flows.superGrowth),
@@ -262,6 +266,8 @@ interface YearFlows {
   salary: number;
   otherIncome: number;
   incomeTax: number;
+  medicareLevySurcharge: number;
+  division293Tax: number;
   investmentTax: number;
   investmentGrowth: number;
   superGrowth: number;
@@ -280,8 +286,12 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   const count = inputs.people.length;
   const salaries: number[] = [];
   const taxable: number[] = [];
+  const sacrifices: number[] = [];
+  const concessional: number[] = [];
   const superIn: number[] = [];
   let incomeTaxTotal = 0;
+  let surchargeTotal = 0;
+  let division293Total = 0;
   let afterTax = 0;
   let nonConcessionalTotal = 0;
   let otherIncomeTotal = 0;
@@ -302,21 +312,42 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     );
     const nonConcessional = salary * person.nonConcessionalRate;
     const other = args.otherIncomeFor(i, year);
-    const base = salary - sacrifice + other;
-    const tax = incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate);
 
     salaries.push(salary);
-    taxable.push(base);
+    taxable.push(salary - sacrifice + other);
+    sacrifices.push(sacrifice);
+    concessional.push(employer + sacrifice);
     superIn.push(
       employer +
         sacrifice -
         contributionsTax(employer + sacrifice, inputs) +
         nonConcessional,
     );
-    incomeTaxTotal += tax;
-    afterTax += base - tax;
     nonConcessionalTotal += nonConcessional;
     otherIncomeTotal += other;
+  }
+
+  // The surcharge tests taxable income plus salary sacrifice (reportable
+  // super contributions); a couple is tested on their combined income.
+  const surchargeIncomes = taxable.map((t, i) => t + sacrifices[i]);
+  const householdSurchargeIncome = sum(surchargeIncomes);
+  const surchargeRates = surchargeIncomes.map((own) =>
+    medicareSurchargeRate(
+      count > 1 ? householdSurchargeIncome : own,
+      inputs.medicareLevySurcharge,
+    ),
+  );
+
+  for (let i = 0; i < count; i++) {
+    const base = taxable[i];
+    const surcharge = base > 0 ? base * surchargeRates[i] : 0;
+    const div293 = division293Tax(base, concessional[i], inputs.division293);
+    const tax =
+      incomeTax(base, inputs.taxBrackets, inputs.medicareLevyRate) + surcharge;
+    incomeTaxTotal += tax;
+    surchargeTotal += surcharge;
+    division293Total += div293;
+    afterTax += base - tax - div293;
   }
 
   const cash = afterTax - nonConcessionalTotal - args.expenses - args.mortgage;
@@ -352,11 +383,12 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     const earnings = Math.max(0, start + nonSuperFlow[i] / 2) * args.growth;
     const withdrawn = Math.max(0, -nonSuperFlow[i]);
     const realisedGain = withdrawn * inputs.withdrawalGainShare;
-    const m = marginalRate(
-      taxable[i] + earnings * realisedShare(mix) + realisedGain * 0.5,
-      inputs.taxBrackets,
-      inputs.medicareLevyRate,
-    );
+    const m =
+      marginalRate(
+        taxable[i] + earnings * realisedShare(mix) + realisedGain * 0.5,
+        inputs.taxBrackets,
+        inputs.medicareLevyRate,
+      ) + surchargeRates[i];
     const tax =
       earnings * investmentTaxRate(m, mix, inputs.frankingCreditRate) +
       realisedGain * 0.5 * m;
@@ -394,6 +426,8 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     salary: sum(salaries),
     otherIncome: otherIncomeTotal,
     incomeTax: incomeTaxTotal,
+    medicareLevySurcharge: surchargeTotal,
+    division293Tax: division293Total,
     investmentTax: investmentTaxTotal,
     investmentGrowth: investmentGrowthTotal,
     superGrowth: superGrowthTotal,
