@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import navigation from '@/i18n/messages/en/navigation.json';
 import { FireIcon, ReceiptPercentIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
-import { NAV_LINKS, TOOLS_LINKS, AI_LINKS, NAV_ICONS } from './nav-links';
+import { NAV_LINKS, TOOLS_LINKS, AI_LINKS, NAV_ICONS, HOME_LINK } from './nav-links';
 
 describe('nav-links', () => {
   it('gives every nav route an icon', () => {
