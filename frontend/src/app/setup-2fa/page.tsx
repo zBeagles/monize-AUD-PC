@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { TwoFactorSetup } from '@/components/auth/TwoFactorSetup';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { usePreferencesStore } from '@/store/preferencesStore';
-import { DEFAULT_LANDING_PATH } from '@/lib/landing-path';
 
 export default function Setup2FAPage() {
   const t = useTranslations('auth.register.twoFactor');
@@ -16,7 +15,7 @@ export default function Setup2FAPage() {
   // If 2FA is already enabled, redirect to dashboard
   useEffect(() => {
     if (preferences?.twoFactorEnabled) {
-      router.push(DEFAULT_LANDING_PATH);
+      router.push('/dashboard');
     }
   }, [preferences, router]);
 
@@ -34,7 +33,7 @@ export default function Setup2FAPage() {
           // still owes a setup, and a stale `false` sends the user straight
           // back here to enrol again.
           updatePreferences({ twoFactorEnabled: true });
-          router.push(DEFAULT_LANDING_PATH);
+          router.push('/dashboard');
         }}
       />
     </AuthShell>
