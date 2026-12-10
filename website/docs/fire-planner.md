@@ -29,7 +29,7 @@ Other income that continues after FIRE, such as a defined-benefit pension or net
 - **Money runs out**: the first year after FIRE that spending could not be paid from any balance, or the last projected year if the money lasts.
 - **Would more super help?** **Yes** means your outside investments cover the years until preservation age but super alone would not last, so contributing more to super would bring FIRE forward.
 
-**Projected balances** charts your outside-super investments and super each year, with the FIRE and preservation years marked. **Show workings** opens the year-by-year table: salary, other income, tax, spending, both balances, what was needed to bridge to super, the super needed, and any shortfall.
+**Projected balances** charts your outside-super investments and super each year, with the FIRE year, the preservation year and the year super must last to marked. **Show workings** opens the year-by-year table: salary, other income, income tax (on salary and other income alone), investment growth outside super, investment tax (the extra tax that growth adds on top of your income), super growth after the tax on super earnings, spending, each of your changes over time in its own column in the years it applies, both balances, what was needed to bridge to super, the super needed, and any shortfall.
 
 ## Your Assumptions
 
@@ -55,4 +55,6 @@ The planner starts with the 2026-27 Australian resident tax rates, the 2% Medica
 
 ## Saving Scenarios
 
-Name the assumptions and **Save** them to come back later, or **Save as new** to keep a variation, such as a lean and a comfortable budget side by side. Choose a saved scenario from **Scenario** to load it; the projection is always worked out afresh from the current year. **Delete** removes a scenario.
+Name the assumptions and **Save** them to come back later, or **Save as new** to keep a variation, such as a lean and a comfortable budget side by side. Choose a saved scenario from **Scenario** to load it; the planner opens on the scenario you saved last, and the projection is always worked out afresh from the current year. **Delete** removes a scenario.
+
+With two or more saved scenarios, **Compare scenarios** shows them side by side: each one's FIRE year, age at FIRE, years to FIRE, outside-super balance at preservation and when the money runs out, with each scenario's total balance on one chart.

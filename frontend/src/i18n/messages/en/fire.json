@@ -57,7 +57,8 @@
     "nonSuper": "Outside super",
     "super": "Super",
     "fireMarker": "FIRE",
-    "preservationMarker": "Preservation"
+    "preservationMarker": "Preservation",
+    "superLastMarker": "Super must last to"
   },
   "table": {
     "title": "Year by year",
@@ -71,8 +72,12 @@
       "phase": "Phase",
       "salary": "Salary",
       "otherIncome": "Other income",
-      "tax": "Tax",
+      "incomeTax": "Income tax",
+      "investmentGrowth": "Investment growth",
+      "investmentTax": "Investment tax",
+      "superGrowth": "Super growth",
       "spending": "Spending and mortgage",
+      "changes": "Changes over time",
       "nonSuper": "Outside super",
       "super": "Super",
       "bridgeRequired": "Needed to bridge",
@@ -83,6 +88,27 @@
       "WORKING": "Working",
       "BRIDGING": "Bridging to super",
       "SUPER_ACCESSIBLE": "Super accessible"
+    },
+    "changeFallback": "Change {number}"
+  },
+  "compare": {
+    "title": "Compare scenarios",
+    "help": "Your saved scenarios side by side, each projected from its own assumptions.",
+    "show": "Compare",
+    "hide": "Hide comparison",
+    "loading": "Projecting each scenario...",
+    "failed": "This scenario could not be projected. Open it to check its assumptions.",
+    "notReached": "Not reached",
+    "alreadyPreserved": "Already past preservation age",
+    "lasts": "Lasts",
+    "ariaLabel": "Chart of each saved scenario's total balance by year",
+    "columns": {
+      "scenario": "Scenario",
+      "fireYear": "FIRE year",
+      "ageAtFire": "Age at FIRE",
+      "yearsToFire": "Years to FIRE",
+      "nonSuperAtPreservation": "Outside super at preservation",
+      "fundsRunOut": "Funds run out"
     }
   },
   "people": {
