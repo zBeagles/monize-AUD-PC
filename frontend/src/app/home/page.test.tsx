@@ -80,6 +80,24 @@ describe('HomePage', () => {
     expect(order).toEqual(['forecast', 'bills', 'notifications']);
   });
 
+  it('gives the forecast the full row and the bills and notifications half a row each beneath it', async () => {
+    await act(async () => {
+      render(<HomePage />);
+    });
+    const section = (testId: string) => screen.getByTestId(testId).closest('section') as HTMLElement;
+    expect(section('forecast')).toHaveClass('lg:col-span-2');
+    expect(section('bills')).not.toHaveClass('lg:col-span-2');
+    expect(section('notifications')).not.toHaveClass('lg:col-span-2');
+  });
+
+  it('gives the notifications the whole row when the bills are not shown', async () => {
+    authState.current = { _hasHydrated: true, actingAsUserId: 'owner-1', delegateSections: {} };
+    await act(async () => {
+      render(<HomePage />);
+    });
+    expect((screen.getByTestId('notifications').closest('section') as HTMLElement)).toHaveClass('lg:col-span-2');
+  });
+
   it('gives the sections the open accounts and the schedules, and the bills its own week setting', async () => {
     await act(async () => {
       render(<HomePage />);

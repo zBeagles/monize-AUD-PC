@@ -14,7 +14,7 @@ import { HOVER_ROW_ON_CARD } from '@/components/ui/Card';
 import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from '@/components/ui/interactive-row';
 import { CellLabel, TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
+import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
 import { useTableDensity, type DensityLevel } from '@/hooks/useTableDensity';
 import { ruleInvalidReasonKeys, ruleSummaryValues } from '@/lib/rule-summary';
 import { cn } from '@/lib/utils';
@@ -50,7 +50,7 @@ interface RuleRowProps {
   cellPadding: string;
   /** Phone at Normal density: one card per rule instead of the table's cells. */
   wrapped: boolean;
-  getRowHandlers: (rule: TransactionRule) => LongPressRowHandlers;
+  getRowHandlers: (rule: TransactionRule) => RowPressHandlers;
   onToggle: (rule: TransactionRule, enabled: boolean) => void;
   onOpen: (rule: TransactionRule) => void;
 }
@@ -108,8 +108,6 @@ const RuleRow = memo(function RuleRow({
     <div
       className="mt-1 inline-flex items-center gap-1"
       onClick={keepInsideControl}
-      onMouseDown={keepInsideControl}
-      onTouchStart={keepInsideControl}
     >
       <Badge variant="red" size="sm">
         {t('invalid.badge')}
@@ -120,7 +118,7 @@ const RuleRow = memo(function RuleRow({
 
   // Phone at Normal density: one card per rule. The card has no column header
   // above it, so the switch carries its own visible name; the actions are the
-  // long-press sheet's, as on the other phone lists.
+  // right-click sheet's, as on the other narrow-window lists.
   if (wrapped) {
     return (
       <tr {...rowProps}>
@@ -134,8 +132,6 @@ const RuleRow = memo(function RuleRow({
               <div
                 className="inline-flex items-center gap-2"
                 onClick={keepInsideControl}
-                onMouseDown={keepInsideControl}
-                onTouchStart={keepInsideControl}
                 onContextMenu={keepInsideControl}
               >
                 {toggle}
@@ -166,8 +162,6 @@ const RuleRow = memo(function RuleRow({
         <div
           className="inline-flex"
           onClick={keepInsideControl}
-          onMouseDown={keepInsideControl}
-          onTouchStart={keepInsideControl}
           onContextMenu={keepInsideControl}
         >
           {toggle}
@@ -217,8 +211,8 @@ export function RulesList({
     [router],
   );
 
-  const { getRowHandlers } = useLongPress<TransactionRule>({
-    onLongPress: setSheetRule,
+  const { getRowHandlers } = useRowPress<TransactionRule>({
+    onOpenActions: setSheetRule,
     onClick: openRule,
   });
 

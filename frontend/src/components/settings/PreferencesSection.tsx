@@ -27,7 +27,6 @@ import { ColorTheme } from '@/lib/color-themes';
 import { UiStyleSelector } from '@/components/settings/UiStyleSelector';
 import { UiStyle } from '@/lib/ui-styles';
 import { DefaultViewsGroup } from '@/components/settings/DefaultViewsGroup';
-import { MobileTabsGroup } from '@/components/settings/MobileTabsGroup';
 import { TOUR_ANCHORS, tourAnchor } from '@/lib/tours/anchors';
 import { CARD_CLASS } from '@/components/ui/Card';
 
@@ -596,12 +595,6 @@ export function PreferencesSection({ preferences, onPreferencesUpdated }: Prefer
           className={GROUP_DIVIDER_CLASS}
           initial={preferences.viewDefaults}
           initialHiddenColumns={preferences.hiddenTableColumns}
-          commit={commitPreference}
-        />
-
-        <MobileTabsGroup
-          className={GROUP_DIVIDER_CLASS}
-          initial={preferences.viewDefaults}
           commit={commitPreference}
         />
 

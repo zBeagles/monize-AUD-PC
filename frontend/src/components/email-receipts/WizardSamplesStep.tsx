@@ -12,7 +12,7 @@ import { HOVER_ROW_ON_CARD } from '@/components/ui/Card';
 import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from '@/components/ui/interactive-row';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useDateFormat } from '@/hooks/useDateFormat';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { emailReceiptsApi } from '@/lib/email-receipts-api';
 import { createLogger } from '@/lib/logger';
 import type { EmailReceiptListItem } from '@/types/email-receipts';
@@ -50,7 +50,7 @@ export function WizardSamplesStep({ domain, picks, selected, kind, onKindChange,
   const [list, setList] = useState<ListState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [opened, setOpened] = useState<EmailReceiptListItem | null>(null);
-  const { getRowHandlers } = useLongPress<EmailReceiptListItem>({ onLongPress: () => {}, onClick: setOpened });
+  const { getRowHandlers } = useRowPress<EmailReceiptListItem>({ onOpenActions: () => {}, onClick: setOpened });
 
   useEffect(() => {
     let cancelled = false;
@@ -138,8 +138,6 @@ export function WizardSamplesStep({ domain, picks, selected, kind, onKindChange,
                         onToggle(receipt.id);
                       }}
                       onClick={(e) => e.stopPropagation()}
-                      onMouseDown={(e) => e.stopPropagation()}
-                      onTouchStart={(e) => e.stopPropagation()}
                       onKeyDown={(e) => e.stopPropagation()}
                       aria-label={t('select', { subject: receipt.subject })}
                       className={CHECKBOX_CLASS}

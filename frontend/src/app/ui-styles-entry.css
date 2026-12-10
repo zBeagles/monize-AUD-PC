@@ -521,16 +521,3 @@ html.dark:is([data-ui-style='folio'], [data-ui-style='pebble']) :is(.ui-entry, .
   color: var(--color-gray-100);
 }
 
-/* --- New Transaction / New Report chooser (MobileAddChooser) --- */
-/* The chooser passes no padding, so its heading sat on the panel edge; give it
-   the rows' own inset. Standard is untouched. */
-html:is([data-ui-style='folio'], [data-ui-style='pebble']) .ui-dialog.ui-chooser > [data-modal-heading] {
-  padding: 1.25rem 1rem 0;
-}
-html[data-ui-style='folio'] .ui-dialog.ui-chooser > [data-modal-heading] {
-  margin-inline: 1rem;
-  padding-inline: 0;
-}
-html:is([data-ui-style='folio'], [data-ui-style='pebble']) .ui-dialog.ui-chooser > [data-modal-heading] ~ div {
-  padding-bottom: 0.5rem;
-}

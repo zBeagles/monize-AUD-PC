@@ -35,14 +35,13 @@ describe('quick add tour', () => {
     expect(Object.values(HELP_TOURS)).not.toContain(tour.id);
   });
 
-  it('opens Quick Add, has the reader try a line, saves, then shows the + setting', () => {
+  it('opens Quick Add, has the reader try a line, then saves', () => {
     expect(tour.steps.map((s) => s.id)).toEqual([
       'welcome',
       'open',
       'type',
       'chips',
       'save',
-      'plusButton',
       'done',
     ]);
   });
@@ -61,8 +60,7 @@ describe('quick add tour', () => {
     }
   });
 
-  it('makes the + open Quick Add while it runs, so the open step works on a phone', () => {
-    expect(tour.plusOpensQuickAdd).toBe(true);
+  it('opens Quick Add from the header button', () => {
     expect(step('open')?.anchorId).toBe(TOUR_ANCHORS.quickAddButton);
     expect(step('open')?.advance).toEqual({ type: 'appear', anchorId: TOUR_ANCHORS.quickAddInput });
   });
@@ -93,8 +91,7 @@ describe('quick add tour', () => {
   it('needs an account for the steps that record a transaction, as the introduction does', () => {
     const gated = tour.steps.filter((s) => s.requires === 'transactionEntry').map((s) => s.id);
     expect(gated).toEqual(['open', ...DIALOG_STEPS]);
-    // A reader with no account still learns about the + setting.
-    for (const id of ['welcome', 'plusButton', 'done']) expect(step(id)?.requires).toBeUndefined();
+    for (const id of ['welcome', 'done']) expect(step(id)?.requires).toBeUndefined();
   });
 
   it('leaves the Transactions page only once the dialog has closed', () => {
@@ -108,12 +105,6 @@ describe('quick add tour', () => {
       expect(step(id)?.skipOnBack).toBe(true);
       expect(isStepReachable(step(id)!, '/transactions')).toBe(true);
     }
-  });
-
-  it('shows what the + opens in Preferences, where it can be changed', () => {
-    expect(step('plusButton')?.route).toBe('/settings');
-    expect(step('plusButton')?.anchorId).toBe(TOUR_ANCHORS.settingsMobileAddOpens);
-    expect(step('plusButton')?.allowInteraction).toBe(true);
   });
 
   it('needs no skipOnMobile: every step has an anchor drawn on a phone', () => {

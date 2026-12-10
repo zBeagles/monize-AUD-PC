@@ -7,7 +7,7 @@ import { Tag } from '@/types/tag';
 import { getIconComponent } from '@/components/ui/IconPicker';
 import { useTableDensity, type DensityLevel } from '@/hooks/useTableDensity';
 import { useDensityPreference } from '@/store/densityStore';
-import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
+import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
@@ -56,7 +56,7 @@ interface TagRowProps {
   onDeleteClick: (tag: Tag) => void;
   onTagClick?: (tag: Tag) => void;
   index: number;
-  getRowHandlers: (tag: Tag) => LongPressRowHandlers;
+  getRowHandlers: (tag: Tag) => RowPressHandlers;
 }
 
 const TagRow = memo(function TagRow({
@@ -195,8 +195,8 @@ export function TagList({
     onDelete(tag);
   }, [onDelete]);
 
-  const { getRowHandlers } = useLongPress<Tag>({
-    onLongPress: (tag) => setActionSheet({ open: true, tag }),
+  const { getRowHandlers } = useRowPress<Tag>({
+    onOpenActions: (tag) => setActionSheet({ open: true, tag }),
     onClick: onEdit,
   });
 

@@ -20,7 +20,7 @@ import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { getErrorMessage } from '@/lib/errors';
 import type { Budget } from '@/types/budget';
 import type { Account } from '@/types/account';
-import { useMobileAddAction } from '@/store/mobileAddActionStore';
+import { usePageAddAction } from '@/store/pageAddActionStore';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
 import { readPageSnapshot, writePageSnapshot } from '@/lib/page-snapshot';
 
@@ -48,7 +48,7 @@ function BudgetsContent() {
   const router = useRouter();
   // The wizard is not the list, so it keeps no place of its own.
   useRetainScrollPosition(!isLoading && !showWizard);
-  useMobileAddAction(t('pages.list.newBudget'), () => setShowWizard(true));
+  usePageAddAction(t('pages.list.newBudget'), () => setShowWizard(true));
 
   // "Latest load started wins": a reload after a write supersedes one still in
   // flight, whose late answer must not overwrite the newer one.

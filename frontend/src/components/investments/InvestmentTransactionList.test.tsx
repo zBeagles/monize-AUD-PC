@@ -1194,32 +1194,23 @@ describe('InvestmentTransactionList', () => {
     });
   });
 
-  describe('row click and long-press interactions', () => {
-    it('does not call onEdit when row click follows a long-press trigger', async () => {
-      const onEdit = vi.fn();
+  describe('row click and right-click interactions', () => {
+    it('opens the action sheet on a right-click and the delete dialog from it', () => {
       const tx = makeTx();
       render(
         <InvestmentTransactionList
           transactions={[tx] as any[]}
           isLoading={false}
-          onEdit={onEdit}
           onDelete={vi.fn()}
         />
       );
       const row = screen.getByText('AAPL').closest('tr')!;
-
-      // Simulate a long press that fires: mousedown -> (timer) -> click
-      fireEvent.mouseDown(row);
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-      });
-      fireEvent.click(row);
-
-      // onEdit should not be called because longPressTriggered was true
-      expect(onEdit).not.toHaveBeenCalled();
+      fireEvent.contextMenu(row);
+      fireEvent.click(within(screen.getByRole('dialog')).getByText('Delete'));
+      expect(screen.getByText('Delete Transaction')).toBeInTheDocument();
     });
 
-    it('does not open delete dialog on long-press when onDelete is not provided', async () => {
+    it('does not open delete dialog on a right-click when onDelete is not provided', async () => {
       const tx = makeTx();
       render(
         <InvestmentTransactionList
@@ -1229,150 +1220,12 @@ describe('InvestmentTransactionList', () => {
         />
       );
       const row = screen.getByText('AAPL').closest('tr')!;
-      fireEvent.mouseDown(row);
+      fireEvent.contextMenu(row);
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 800));
       });
       // Delete dialog should not appear since onDelete is absent
       expect(screen.queryByText('Delete Transaction')).not.toBeInTheDocument();
-    });
-
-    it('clears long-press timer on mouseup', async () => {
-      const onEdit = vi.fn();
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onEdit={onEdit}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-      fireEvent.mouseDown(row);
-      fireEvent.mouseUp(row);
-      // After mouseUp, timer is cleared; clicking should still trigger edit
-      fireEvent.click(row);
-      expect(onEdit).toHaveBeenCalledWith(expect.objectContaining({ id: 't1' }));
-    });
-
-    it('clears long-press timer on mouseleave', () => {
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-      fireEvent.mouseDown(row);
-      fireEvent.mouseLeave(row);
-      // Should not throw and timer should be cleared
-    });
-
-    it('opens the action sheet on long press and the delete dialog from it', async () => {
-      const onDelete = vi.fn();
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={onDelete}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 100, clientY: 100 }],
-      });
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-      });
-
-      // The long-press opens the shared action sheet; its Delete opens the dialog.
-      fireEvent.click(within(screen.getByRole('dialog')).getByText('Delete'));
-      expect(screen.getByText('Delete Transaction')).toBeInTheDocument();
-    });
-
-    it('cancels long-press when touch moves beyond threshold', async () => {
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 100, clientY: 100 }],
-      });
-      fireEvent.touchMove(row, {
-        touches: [{ clientX: 120, clientY: 100 }], // moved 20px > threshold of 10
-      });
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-      });
-
-      // Delete dialog should NOT appear since move cancelled the timer
-      expect(screen.queryByText('Delete Transaction')).not.toBeInTheDocument();
-    });
-
-    it('does not cancel long-press when touch move is within threshold', async () => {
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 100, clientY: 100 }],
-      });
-      fireEvent.touchMove(row, {
-        touches: [{ clientX: 105, clientY: 102 }], // moved 5px < threshold
-      });
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 800));
-      });
-
-      // The action sheet opened (long-press was not cancelled); its Delete opens the dialog.
-      fireEvent.click(within(screen.getByRole('dialog')).getByText('Delete'));
-      expect(screen.getByText('Delete Transaction')).toBeInTheDocument();
-    });
-
-    it('clears long-press on touchend', () => {
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
-      fireEvent.touchEnd(row);
-      // Should not throw
-    });
-
-    it('clears long-press on touchcancel', () => {
-      const tx = makeTx();
-      render(
-        <InvestmentTransactionList
-          transactions={[tx] as any[]}
-          isLoading={false}
-          onDelete={vi.fn()}
-        />
-      );
-      const row = screen.getByText('AAPL').closest('tr')!;
-      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
-      fireEvent.touchCancel(row);
     });
 
     it('handleRowClick does nothing when onEdit is not provided', () => {

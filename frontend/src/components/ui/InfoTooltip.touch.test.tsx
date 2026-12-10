@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@/test/render';
 import { InfoTooltip, placePopover } from './InfoTooltip';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { useHelpStore } from '@/store/helpStore';
 
 const getManifest = vi.fn();
@@ -177,9 +177,9 @@ describe('InfoTooltip on a touch device', () => {
   it('does not open the clickable row it sits in, nor arm its long press', () => {
     vi.useFakeTimers();
     const onClick = vi.fn();
-    const onLongPress = vi.fn();
+    const onOpenActions = vi.fn();
     function Row() {
-      const { getRowHandlers } = useLongPress<string>({ onClick, onLongPress });
+      const { getRowHandlers } = useRowPress<string>({ onClick, onOpenActions });
       return (
         <table>
           <tbody>
@@ -202,7 +202,7 @@ describe('InfoTooltip on a touch device', () => {
       fireEvent.touchEnd(trigger);
 
       expect(onClick).not.toHaveBeenCalled();
-      expect(onLongPress).not.toHaveBeenCalled();
+      expect(onOpenActions).not.toHaveBeenCalled();
       expect(trigger).toHaveAttribute('aria-expanded', 'true');
     } finally {
       vi.useRealTimers();

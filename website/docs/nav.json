@@ -22,7 +22,8 @@
       { "slug": "taxes", "summary": "Payroll deduction rules with yearly maximums that stop a deduction once the year's limit is reached." },
       { "slug": "email-receipts", "summary": "Turn order confirmations from your mailbox into itemized transactions." },
       { "slug": "shared-expenses", "summary": "Split group purchases, track balances and record repayments." },
-      { "slug": "warranties", "summary": "Track warranties with their receipts, manuals, photos and claims." }
+      { "slug": "warranties", "summary": "Track warranties with their receipts, manuals, photos and claims." },
+      { "slug": "fire-planner", "summary": "Predict when you could reach financial independence and retire early, using Australian super rules and your own assumptions." }
     ]
   },
   {

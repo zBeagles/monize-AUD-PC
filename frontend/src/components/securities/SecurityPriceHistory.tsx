@@ -18,7 +18,7 @@ import { investmentsApi, type BackfillRange } from '@/lib/investments';
 import { useDateFormat } from '@/hooks/useDateFormat';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useFinancialToday } from '@/hooks/useFinancialToday';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { RowActionSheet, type RowAction } from '@/components/ui/row-actions';
 import { getErrorMessage } from '@/lib/errors';
 import { SECURITY_PRICE_HISTORY_LIMIT } from '@/lib/constants';
@@ -98,7 +98,7 @@ export function SecurityPriceHistory({
   const [deletingPrice, setDeletingPrice] = useState<SecurityPrice | undefined>();
   const [isUpdating, setIsUpdating] = useState(false);
   const [isAddingYear, setIsAddingYear] = useState(false);
-  // Mobile has no per-row action buttons -- a long-press (or right-click on a
+  // Mobile has no per-row action buttons -- a right-click (or right-click on a
   // desktop pointer) opens the shared action sheet instead.
   const [contextPrice, setContextPrice] = useState<SecurityPrice | undefined>();
 
@@ -180,8 +180,8 @@ export function SecurityPriceHistory({
     setEditingPrice(price);
   }, []);
 
-  const { getRowHandlers } = useLongPress<SecurityPrice>({
-    onLongPress: setContextPrice,
+  const { getRowHandlers } = useRowPress<SecurityPrice>({
+    onOpenActions: setContextPrice,
   });
 
   const contextActions = useMemo<RowAction[]>(() => {
@@ -484,7 +484,7 @@ export function SecurityPriceHistory({
                                     <Th align="right" className="px-3 py-2 hidden sm:table-cell">{t('priceHistory.columns.low')}</Th>
                                     <Th align="right" className="px-3 py-2 hidden md:table-cell">{t('priceHistory.columns.volume')}</Th>
                                     <Th className="px-3 py-2">{t('priceHistory.columns.source')}</Th>
-                                    {/* Actions - hidden on mobile, where long-press opens the sheet */}
+                                    {/* Actions - hidden in a narrow window, where right-click opens the sheet */}
                                     <Th align="right" className="px-3 py-2 hidden sm:table-cell">{t('priceHistory.columns.actions')}</Th>
                                   </tr>
                                 </thead>
@@ -557,7 +557,7 @@ export function SecurityPriceHistory({
         </div>
       )}
 
-      {/* Long-press action sheet -- the mobile stand-in for the actions column */}
+      {/* Right-click action sheet -- the mobile stand-in for the actions column */}
       <RowActionSheet
         isOpen={!!contextPrice}
         title={contextPrice ? formatDate(contextPrice.priceDate) : ''}

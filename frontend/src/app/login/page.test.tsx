@@ -109,7 +109,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Sign in to Monize AUD')).toBeInTheDocument();
+      expect(screen.getByText('Sign in to Monize Aus')).toBeInTheDocument();
     });
   });
 
@@ -236,7 +236,7 @@ describe('LoginPage', () => {
     expect(screen.queryByText(/create a new account/i)).not.toBeInTheDocument();
   });
 
-  it('submits login form with valid credentials and redirects to dashboard', async () => {
+  it('submits login form with valid credentials and redirects to the Home page', async () => {
     const mockUser = { id: 'u1', email: 'test@example.com', firstName: 'Test', lastName: 'User', role: 'user', hasPassword: true, mustChangePassword: false };
     (authApi.login as ReturnType<typeof vi.fn>).mockResolvedValue({ user: mockUser });
 
@@ -261,7 +261,7 @@ describe('LoginPage', () => {
 
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalledWith(mockUser, 'httpOnly');
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).toHaveBeenCalledWith('/home');
     });
   });
 
@@ -499,9 +499,9 @@ describe('LoginPage', () => {
     });
 
     await waitFor(() => {
-      // With a valid returnTo, router.push('/dashboard') should NOT be called
+      // With a valid returnTo, router.push('/home') should NOT be called
       // (window.location.href is used instead for the redirect)
-      expect(mockPush).not.toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).not.toHaveBeenCalledWith('/home');
     });
   });
 
@@ -626,7 +626,7 @@ describe('LoginPage', () => {
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith('/settings#two-factor');
       });
-      expect(mockPush).not.toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).not.toHaveBeenCalledWith('/home');
       expect(window.location.href).toBe(hrefBefore);
       expect(mockLogin).toHaveBeenCalled();
       expect(toast).toHaveBeenCalledWith(
@@ -667,7 +667,7 @@ describe('LoginPage', () => {
       await signInThrough2FA();
 
       await waitFor(() => {
-        expect(mockPush).toHaveBeenCalledWith('/dashboard');
+        expect(mockPush).toHaveBeenCalledWith('/home');
       });
       expect(mockPush).not.toHaveBeenCalledWith('/settings#two-factor');
       expect(toast).not.toHaveBeenCalled();
@@ -689,8 +689,8 @@ describe('LoginPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
     });
     await waitFor(() => {
-      // Should redirect to /dashboard, not evil.com
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      // Should redirect to /home, not evil.com
+      expect(mockPush).toHaveBeenCalledWith('/home');
     });
   });
 
@@ -709,7 +709,7 @@ describe('LoginPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
     });
     await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).toHaveBeenCalledWith('/home');
     });
   });
 
@@ -728,8 +728,8 @@ describe('LoginPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
     });
     await waitFor(() => {
-      // Valid returnTo means window.location.href is used, not router.push('/dashboard')
-      expect(mockPush).not.toHaveBeenCalledWith('/dashboard');
+      // Valid returnTo means window.location.href is used, not router.push('/home')
+      expect(mockPush).not.toHaveBeenCalledWith('/home');
     });
   });
 
@@ -758,7 +758,7 @@ describe('LoginPage', () => {
         fireEvent.click(screen.getByRole('button', { name: /sign in/i }));
       });
       await waitFor(() => {
-        expect(mockPush).toHaveBeenCalledWith('/dashboard');
+        expect(mockPush).toHaveBeenCalledWith('/home');
       });
     });
 
@@ -815,10 +815,10 @@ describe('LoginPage', () => {
       authState.user = { ...restoredUser, ...overrides };
     }
 
-    it('leaves for the dashboard without showing the form', async () => {
+    it('leaves for the Home page without showing the form', async () => {
       restoreSession();
       render(<LoginPage />);
-      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/dashboard'));
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/home'));
       expect(screen.queryByLabelText(/email/i)).not.toBeInTheDocument();
     });
 
@@ -827,7 +827,7 @@ describe('LoginPage', () => {
       mockReturnTo = '/bills';
       render(<LoginPage />);
       await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/change-password'));
-      expect(mockReplace).not.toHaveBeenCalledWith('/dashboard');
+      expect(mockReplace).not.toHaveBeenCalledWith('/home');
     });
 
     it('leaves for a safe returnTo with a full-page navigation', async () => {
@@ -844,11 +844,11 @@ describe('LoginPage', () => {
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
-    it('ignores an unsafe returnTo and leaves for the dashboard', async () => {
+    it('ignores an unsafe returnTo and leaves for the Home page', async () => {
       restoreSession();
       mockReturnTo = '//evil.example';
       render(<LoginPage />);
-      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/dashboard'));
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/home'));
     });
 
     it('holds the form back and does not redirect while the profile is loading', async () => {

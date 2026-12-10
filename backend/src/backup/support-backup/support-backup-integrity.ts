@@ -708,6 +708,8 @@ const UNIQUE_MASKED_TEXT: Record<string, UniqueTextKey[]> = {
       maxLen: 50,
     },
   ],
+  // UNIQUE (user_id, LOWER(name)) on fire_scenarios.
+  fire_scenarios: [{ column: "name", caseInsensitive: true, maxLen: 100 }],
 };
 
 /**

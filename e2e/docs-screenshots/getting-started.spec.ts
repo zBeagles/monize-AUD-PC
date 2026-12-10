@@ -28,7 +28,7 @@ test("login-page", async ({ browser }) => {
   const login = await signedOut.newPage();
   await login.goto("/login");
   await expect(
-    login.getByRole("heading", { name: "Sign in to Monize AUD" }),
+    login.getByRole("heading", { name: "Sign in to Monize Aus" }),
   ).toBeVisible({
     timeout: 60_000,
   });

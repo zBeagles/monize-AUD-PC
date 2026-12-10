@@ -16,7 +16,7 @@ import {
   scheduleEffectiveAmount,
 } from '@/lib/scheduled-effective-amount';
 import { estimateSubjectOf, useAmountEstimateText } from './useAmountEstimateText';
-import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
+import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
@@ -457,7 +457,7 @@ interface ScheduledTransactionRowProps {
   formatDate: (date: string) => string;
   formatAmount: (amount: number | null | undefined, currencyCode?: string) => JSX.Element;
   getDueDateStatus: (nextDueDate: string | undefined | null) => DueDateStatus | null;
-  getRowHandlers: (transaction: ScheduledTransaction) => LongPressRowHandlers;
+  getRowHandlers: (transaction: ScheduledTransaction) => RowPressHandlers;
   onPost?: (transaction: ScheduledTransaction) => void;
   onOpenConfirm: (action: 'post' | 'skip' | 'delete', transaction: ScheduledTransaction) => void;
   onEdit?: (transaction: ScheduledTransaction) => void;
@@ -480,8 +480,7 @@ interface ScheduledTransactionRowProps {
    * Category and Auto `hidden md:table-cell` -- so the card is how they get
    * back on screen; Name / Payee and Amount are the two a phone already shows.
    *
-   * ONE column is left out: **Actions**, because the long-press (and
-   * right-click) sheet these same row handlers open already carries all five of
+   * ONE column is left out: **Actions**, because the right-click   * sheet these same row handlers open already carries all five of
    * its verbs. Nothing else is dropped -- everything hanging under a cell rides
    * along: the payee sub-line, the struck-through original date of a moved
    * occurrence, the occurrences-remaining count, the "N modified" chip, the
@@ -558,7 +557,7 @@ const ScheduledTransactionRow = memo(function ScheduledTransactionRow({
   // auto-post marker are the same components the tier renders, so the two cannot
   // disagree about what an occurrence costs, when it falls due or what an absent
   // category looks like. Nothing in the card is interactive (the row's handlers
-  // own the click and the long press, and the tier's only control, the Actions
+  // own the click and the right-click, and the tier's only control, the Actions
   // cell, is the column the card drops), so nothing here needs `stopPropagation`.
   if (wrapped) {
     return (
@@ -696,7 +695,7 @@ const ScheduledTransactionRow = memo(function ScheduledTransactionRow({
   }
 
   // Built below the card branch, not above it: the row actions are consumed by
-  // the tier `RowActions` cell alone -- the card sends them to the long-press
+  // the tier `RowActions` cell alone -- the card sends them to the right-click
   // sheet the list mounts -- so building them for a wrapped row would be five
   // objects and five catalog lookups per row, per render, on the one surface
   // that never uses them (the same reason `SecurityList` builds them here).
@@ -841,11 +840,11 @@ export function ScheduledTransactionList({
     transaction: null,
   });
 
-  // Long-press opens a per-row action sheet on mobile (and via right-click).
+  // Right-click opens a per-row action sheet.
   const [contextTransaction, setContextTransaction] = useState<ScheduledTransaction | null>(null);
 
-  const { getRowHandlers } = useLongPress<ScheduledTransaction>({
-    onLongPress: setContextTransaction,
+  const { getRowHandlers } = useRowPress<ScheduledTransaction>({
+    onOpenActions: setContextTransaction,
     onClick: (transaction) => onEdit?.(transaction),
   });
 
@@ -951,7 +950,7 @@ export function ScheduledTransactionList({
         </tbody>
       </table>
 
-      {/* Long-press action sheet */}
+      {/* Right-click action sheet */}
       <RowActionSheet
         isOpen={!!contextTransaction}
         title={contextTransaction?.name ?? ''}

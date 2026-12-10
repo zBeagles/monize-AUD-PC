@@ -1,0 +1,170 @@
+/**
+ * The FIRE projection's shapes, mirroring backend/src/fire/fire-types.ts
+ * (docs/specs/fire-projection.md). Figures are in today's dollars; rates are
+ * fractions (0.08 = 8%).
+ */
+
+export const FIRE_ADJUSTMENT_KINDS = ['EXPENSE', 'SALARY', 'OTHER_INCOME'] as const;
+export type FireAdjustmentKind = (typeof FIRE_ADJUSTMENT_KINDS)[number];
+
+/** The server's limits (backend/src/fire/dto/fire-inputs.dto.ts). */
+export const MAX_FIRE_PEOPLE = 2;
+export const MAX_FIRE_ADJUSTMENTS = 100;
+export const MAX_FIRE_TAX_BRACKETS = 12;
+export const MAX_FIRE_LINKED_ACCOUNTS = 50;
+
+export interface FirePersonInputs {
+  name: string;
+  birthDate: string;
+  preservationAgeOverride: number | null;
+  /** Outside-super investments held outside Monize, added to the picked accounts. */
+  nonSuperBalance: number;
+  /** Super held outside Monize, added to the picked accounts. */
+  superBalance: number;
+  /** Absent in scenarios saved before accounts could be picked. */
+  nonSuperAccountIds?: string[];
+  superAccountIds?: string[];
+  salary: number;
+  otherIncome: number;
+  employerSuperRate: number;
+  salarySacrificeRate: number;
+  nonConcessionalRate: number;
+}
+
+export interface FireMortgageInputs {
+  balance: number;
+  interestRate: number;
+  yearsRemaining: number;
+  extraAnnualRepayment: number;
+}
+
+export interface FireAdjustment {
+  label: string;
+  kind: FireAdjustmentKind;
+  person: number;
+  fromYear: number;
+  toYear: number | null;
+  amount: number;
+}
+
+export interface FireTaxBracket {
+  threshold: number;
+  rate: number;
+}
+
+export interface FireMedicareSurchargeInputs {
+  applies: boolean;
+  tiers: FireTaxBracket[];
+}
+
+export interface FireDivision293Inputs {
+  threshold: number;
+  rate: number;
+}
+
+export interface FireReturnMix {
+  frankedDividends: number;
+  unfrankedIncome: number;
+  discountedGains: number;
+  undiscountedGains: number;
+  unrealisedGains: number;
+}
+
+export const FIRE_RETURN_MIX_KEYS: ReadonlyArray<keyof FireReturnMix> = [
+  'frankedDividends',
+  'unfrankedIncome',
+  'discountedGains',
+  'undiscountedGains',
+  'unrealisedGains',
+];
+
+export interface FireInputs {
+  people: FirePersonInputs[];
+  annualExpenses: number;
+  inflationRate: number;
+  growthRateAccumulation: number;
+  growthRateBridge: number;
+  growthRateRetirement: number;
+  superMustLastToAge: number;
+  mortgage: FireMortgageInputs | null;
+  adjustments: FireAdjustment[];
+  taxBrackets: FireTaxBracket[];
+  medicareLevyRate: number;
+  /** Absent in scenarios saved before it existed: not applied. */
+  medicareLevySurcharge?: FireMedicareSurchargeInputs;
+  /** Absent in scenarios saved before it existed: not applied. */
+  division293?: FireDivision293Inputs;
+  concessionalCap: number;
+  contributionsTaxRate: number;
+  superEarningsTaxRate: number;
+  frankingCreditRate: number;
+  withdrawalGainShare: number;
+  returnMix: FireReturnMix;
+  firstPersonInvestmentShare: number;
+}
+
+export type FirePhase = 'WORKING' | 'BRIDGING' | 'SUPER_ACCESSIBLE';
+
+export interface FireYearRow {
+  year: number;
+  ages: number[];
+  phase: FirePhase;
+  expenses: number;
+  mortgageRepayment: number;
+  salary: number;
+  otherIncome: number;
+  incomeTax: number;
+  medicareLevySurcharge: number;
+  division293Tax: number;
+  investmentTax: number;
+  investmentGrowth: number;
+  superGrowth: number;
+  /** Each dated change's amount this year, by input order; null where it does not apply. */
+  adjustmentAmounts: (number | null)[];
+  superContributions: number;
+  superWithdrawals: number;
+  nonSuperStart: number;
+  nonSuperEnd: number;
+  superStart: number;
+  superEnd: number;
+  bridgeRequired: number;
+  superRequired: number;
+  superAtPreservation: number;
+  bridgeOk: boolean;
+  superOk: boolean;
+  combinedOk: boolean;
+  shortfall: number;
+}
+
+export interface FireSummary {
+  startYear: number;
+  horizonEndYear: number;
+  fireYear: number | null;
+  yearsToFire: number | null;
+  ageAtFire: number | null;
+  preservationAge: number;
+  preservationYear: number;
+  superMustLastYear: number;
+  nonSuperAtPreservation: number | null;
+  fundsRunOutYear: number | null;
+  fundsRunOutAge: number | null;
+  additionalSuperHelps: boolean | null;
+  realRates: { accumulation: number; bridge: number; retirement: number };
+}
+
+export interface FireProjection {
+  summary: FireSummary;
+  years: FireYearRow[];
+  /** What each person's picked accounts are worth now, in input order. */
+  linkedBalances: { nonSuper: number; super: number }[];
+  /** The reporting currency the whole projection is in. */
+  currency: string;
+}
+
+export interface FireScenario {
+  id: string;
+  name: string;
+  inputs: FireInputs;
+  createdAt: string;
+  updatedAt: string;
+}

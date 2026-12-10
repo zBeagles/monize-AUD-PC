@@ -32,7 +32,7 @@ Open **Tools > Rules**. The list shows your rules in the order they run, one row
 
 ![The Rules page: six rules in the order they run, each with its switch and a summary of when it runs, its conditions and its actions](images/rules-list.png)
 
-The menu at the end of each row (on a phone, press and hold the row) holds the other actions:
+The menu at the end of each row (or a right-click on the row) holds the other actions:
 
 | Action | What it does |
 |--------|--------------|

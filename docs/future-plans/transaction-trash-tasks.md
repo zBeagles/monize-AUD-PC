@@ -99,7 +99,7 @@ Open a Discussion linking `transaction-trash.md` and issue #777, summarising dec
 
 **Files:** `frontend/src/lib/transaction-trash.ts` + `.test.ts`, `frontend/src/types/transaction-trash.ts`, the Trash page under the app router at route /trash with its test (new), `frontend/src/components/trash/TrashList.tsx` + `.test.tsx` + `.mobileWrapped.test.tsx`, `frontend/src/components/trash/TrashRetentionControl.tsx` + `.test.tsx` (all new), `frontend/src/i18n/messages.ts`, `frontend/src/i18n/messages/en/trash.json` (new), `frontend/src/lib/nav-links.ts`, `docs/frontend/ui-conventions.md` (one line if a new pattern is introduced; otherwise none).
 
-- `Th`/`Td`, `useDensityPreference('trash')`, `Pagination`, `useLongPress` rows, `ConfirmDialog` for purge and empty, `useNumberFormat()`, dates through `useDateFormat`.
+- `Th`/`Td`, `useDensityPreference('trash')`, `Pagination`, `useRowPress` rows, `ConfirmDialog` for purge and empty, `useNumberFormat()`, dates through `useDateFormat`.
 
 ### F2 -- Entry drawer and restore
 

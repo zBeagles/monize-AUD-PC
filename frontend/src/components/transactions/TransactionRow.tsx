@@ -32,7 +32,7 @@ import { useLocalizedAmount } from '@/hooks/useLocalizedAmount';
 import { LinkifiedText } from '@/components/ui/LinkifiedText';
 import { WarrantyBadge, rowHasWarranties } from '@/components/transactions/WarrantyBadge';
 import { AttachmentBadge } from '@/components/transactions/AttachmentBadge';
-import { CalendarIcon, CheckCircleIcon, ChevronDownIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, CheckBadgeIcon, CheckCircleIcon, ChevronDownIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
 import { ProvisionalAmountBadge } from '@/components/transactions/ProvisionalAmountBadge';
 import { isProvisionalAmount } from '@/lib/provisional-amount';
 import { Badge } from '@/components/ui/Badge';
@@ -77,8 +77,6 @@ function describeInvestmentSplit(split: TransactionSplit, uncategorizedLabel: st
 
 /** Keep the portalled share action from opening the row's editor or action sheet. */
 const STOP_ROW_PRESS = {
-  onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
-  onTouchStart: (e: React.TouchEvent) => e.stopPropagation(),
   onContextMenu: (e: React.MouseEvent) => e.stopPropagation(),
 };
 
@@ -203,7 +201,7 @@ export interface TransactionRowProps {
   /**
    * Drop the year from the Date column, at every width. On phones this hands
    * the freed width to the payee; on wider screens it is simply the user's
-   * chosen date view. The long-press action sheet still shows the full date,
+   * chosen date view. The right-click action sheet still shows the full date,
    * so the year stays reachable.
    */
   compactDates?: boolean;
@@ -212,10 +210,6 @@ export interface TransactionRowProps {
   formatAmount: (amount: number, currencyCode?: string) => JSX.Element;
   formatBalance: (balance: number, currencyCode?: string) => JSX.Element;
   onRowClick: (transaction: Transaction) => void;
-  onLongPressStart: (transaction: Transaction, e: React.MouseEvent) => void;
-  onLongPressStartTouch: (transaction: Transaction, e: React.TouchEvent) => void;
-  onLongPressEnd: () => void;
-  onTouchMove: (e: React.TouchEvent) => void;
   onContextMenu: (transaction: Transaction, e: React.MouseEvent) => void;
   onPayeeClick?: (payeeId: string) => void;
   onTransferClick?: (linkedAccountId: string, linkedTransactionId: string) => void;
@@ -231,9 +225,15 @@ export interface TransactionRowProps {
   /**
    * Confirm a provisional amount as it stands. The button shows only on a
    * provisional row, and only when the list passes this (a row the reader
-   * may confirm); the phone card offers it from the action sheet instead.
+   * may confirm); the narrow-window card offers it from the action sheet instead.
    */
   onConfirmAmount?: (transaction: Transaction) => void;
+  /**
+   * Mark the row reconciled in one click. The list passes it only for a row
+   * that may be reconciled (not yet reconciled, not void, account open, the
+   * reader may edit it); the phone card offers it from the action sheet.
+   */
+  onReconcile?: (transaction: Transaction) => void;
   onDeleteClick: (transaction: Transaction) => void;
   isSelected?: boolean;
   selectionMode?: boolean;
@@ -259,7 +259,7 @@ export interface TransactionRowProps {
    * reference while the preference is unchanged so this memoised row is not
    * re-rendered by a fresh callback). A hidden column's cell is absent from
    * the DOM at every width -- never hidden by a class -- in the tier row and
-   * the phone card alike; the width tiers go on deciding whether what is left
+   * the narrow-window card alike; the width tiers go on deciding whether what is left
    * fits. Omitted means nothing hidden.
    */
   hidden?: ReadonlySet<string>;
@@ -298,10 +298,6 @@ export const TransactionRow = memo(function TransactionRow({
   formatAmount,
   formatBalance,
   onRowClick,
-  onLongPressStart,
-  onLongPressStartTouch,
-  onLongPressEnd,
-  onTouchMove,
   onContextMenu,
   onPayeeClick,
   onTransferClick,
@@ -314,6 +310,7 @@ export const TransactionRow = memo(function TransactionRow({
   onScheduleRecurring,
   onShareExpense,
   onConfirmAmount,
+  onReconcile,
   onDeleteClick,
   isSelected,
   selectionMode,
@@ -381,7 +378,7 @@ export const TransactionRow = memo(function TransactionRow({
   // table's cells (see the `wrapped` prop). It is a LAYOUT mode, not a
   // different set of facts -- every value below is the same value the tier
   // branch renders, from the same helper. Edit/Copy/Delete are deliberately
-  // absent: on a phone those live in the long-press action sheet the same
+  // absent: in a narrow window those live in the right-click action sheet the same
   // handlers below open. Description, Ref # and the three FX columns are left
   // out to keep the card to two lines -- three when the row carries tags,
   // which take a line of their own under the category. Attachments keep
@@ -392,13 +389,6 @@ export const TransactionRow = memo(function TransactionRow({
         ref={rowRef}
         onClick={() => onRowClick(transaction)}
         onContextMenu={(e) => onContextMenu(transaction, e)}
-        onMouseDown={(e) => onLongPressStart(transaction, e)}
-        onMouseUp={onLongPressEnd}
-        onMouseLeave={onLongPressEnd}
-        onTouchStart={(e) => onLongPressStartTouch(transaction, e)}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onLongPressEnd}
-        onTouchCancel={onLongPressEnd}
         data-band={index % 2}
         className={`ui-register-row group ${HOVER_ROW_ON_PAGE} select-none touch-manipulation bg-white dark:bg-gray-900 ${isVoid ? 'opacity-50' : ''} ${isFuture && !isVoid ? 'opacity-60' : ''} ${onEdit ? 'cursor-pointer' : ''} ${isSelected ? 'bg-blue-50 dark:bg-blue-900/20' : ''} ${isHighlighted ? HIGHLIGHT_FLASH : ''}`}
       >
@@ -665,13 +655,6 @@ export const TransactionRow = memo(function TransactionRow({
       ref={rowRef}
       onClick={() => onRowClick(transaction)}
       onContextMenu={(e) => onContextMenu(transaction, e)}
-      onMouseDown={(e) => onLongPressStart(transaction, e)}
-      onMouseUp={onLongPressEnd}
-      onMouseLeave={onLongPressEnd}
-      onTouchStart={(e) => onLongPressStartTouch(transaction, e)}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onLongPressEnd}
-      onTouchCancel={onLongPressEnd}
       data-band={index % 2}
       className={`ui-register-row group ${HOVER_ROW_ON_PAGE} select-none touch-manipulation ${density !== 'normal' && index % 2 === 1 ? 'bg-gray-50 dark:bg-table-stripe-dark' : 'bg-white dark:bg-gray-900'} ${isVoid ? 'opacity-50' : ''} ${isFuture && !isVoid ? 'opacity-60' : ''} ${onEdit ? 'cursor-pointer' : ''} ${isSelected ? 'bg-blue-50 dark:bg-blue-900/20' : ''} ${isHighlighted ? HIGHLIGHT_FLASH : ''}`}
     >
@@ -690,7 +673,7 @@ export const TransactionRow = memo(function TransactionRow({
         <span className={`flex items-center gap-1.5 ${isVoid ? 'line-through' : ''}`}>
           {compactDates && formatCompactDate ? (
             // The full date stays reachable without leaving the row: on
-            // hover here, and in the long-press action sheet.
+            // hover here, and in the right-click action sheet.
             <span title={formatDate(transaction.transactionDate)}>
               {formatCompactDate(transaction.transactionDate)}
             </span>
@@ -1120,6 +1103,18 @@ export const TransactionRow = memo(function TransactionRow({
             {density === 'dense' ? (
               <CheckCircleIcon className="w-3.5 h-3.5 inline" aria-hidden="true" />
             ) : t('provisional.confirmAction')}
+          </button>
+        )}
+        {onReconcile && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onReconcile(transaction); }}
+            className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+            title={t('list.row.reconcileTitle')}
+            aria-label={density === 'dense' ? t('list.row.reconcileButton') : undefined}
+          >
+            {density === 'dense' ? (
+              <CheckBadgeIcon className="w-3.5 h-3.5 inline" aria-hidden="true" />
+            ) : t('list.row.reconcileButton')}
           </button>
         )}
         {!transaction.linkedInvestmentTransactionId && (onDuplicate || onScheduleRecurring || onShareExpense) && (
