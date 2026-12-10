@@ -97,7 +97,7 @@ describe('FirePlanner', () => {
     expect(await screen.findByRole('option', { name: 'Lean FIRE' })).toBeInTheDocument();
   });
 
-  it('opens on the first saved scenario and can delete it', async () => {
+  it('opens on the saved scenario and can delete it', async () => {
     const saved = { ...fireInputsFixture(), annualExpenses: 90000 };
     listScenarios.mockResolvedValue([{ id: 's-9', name: 'Fat FIRE', inputs: saved, createdAt: '', updatedAt: '' }]);
     deleteScenario.mockResolvedValue(undefined);
@@ -112,6 +112,20 @@ describe('FirePlanner', () => {
     });
     expect(deleteScenario).toHaveBeenCalledWith('s-9');
     await waitFor(() => expect(screen.getByLabelText('Scenario name')).toHaveValue(''));
+  });
+
+  it('reopens on the scenario saved last, not the first by name', async () => {
+    const older = { ...fireInputsFixture(), annualExpenses: 50000 };
+    const newer = { ...fireInputsFixture(), annualExpenses: 77000 };
+    listScenarios.mockResolvedValue([
+      { id: 's-a', name: 'Aardvark', inputs: older, createdAt: '', updatedAt: '2026-12-01T00:00:00Z' },
+      { id: 's-z', name: 'Zebra', inputs: newer, createdAt: '', updatedAt: '2026-12-09T00:00:00Z' },
+    ]);
+    await act(async () => {
+      render(<FirePlanner />);
+    });
+    await waitFor(() => expect(project).toHaveBeenCalledWith(newer), { timeout: 2000 });
+    expect(screen.getByLabelText('Scenario name')).toHaveValue('Zebra');
   });
 
   it('says so when the planner cannot load', async () => {

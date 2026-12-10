@@ -16,6 +16,7 @@ import { FireAssumptionsSection } from './FireAssumptionsSection';
 import { FirePeopleSection } from './FirePeopleSection';
 import { FireProjectionChart } from './FireProjectionChart';
 import { FireScenarioBar } from './FireScenarioBar';
+import { FireScenarioComparison } from './FireScenarioComparison';
 import { FireSummaryCard } from './FireSummaryCard';
 import { FireTaxSection } from './FireTaxSection';
 import { FireYearTable } from './FireYearTable';
@@ -25,9 +26,22 @@ const logger = createLogger('FirePlanner');
 /** How long typing pauses before the projection is recomputed. */
 const PROJECTION_DEBOUNCE_MS = 400;
 
+/**
+ * The scenario the person saved last, so the page reopens on the values they
+ * entered rather than on whichever scenario sorts first by name.
+ */
+function mostRecentlySaved(scenarios: FireScenario[]): FireScenario | null {
+  return scenarios.reduce<FireScenario | null>(
+    (best, s) => (best === null || Date.parse(s.updatedAt) > Date.parse(best.updatedAt) ? s : best),
+    null,
+  );
+}
+
 interface ProjectionState {
   /** The inputs the projection was computed from, serialised. */
   key: string;
+  /** The inputs themselves, so the table labels the changes this projection used. */
+  inputs: FireInputs;
   projection: FireProjection | null;
   failed: boolean;
 }
@@ -55,9 +69,9 @@ export function FirePlanner() {
         if (cancelled) return;
         setDefaults(defaultInputs);
         setScenarios(saved);
-        const first = saved[0];
-        setSelectedId(first ? first.id : null);
-        setDraft(first ? first.inputs : defaultInputs);
+        const last = mostRecentlySaved(saved);
+        setSelectedId(last ? last.id : null);
+        setDraft(last ? last.inputs : defaultInputs);
       })
       .catch((error) => {
         if (cancelled) return;
@@ -77,16 +91,17 @@ export function FirePlanner() {
     if (!draft || !canProject) return;
     let cancelled = false;
     const key = draftKey;
+    const inputs = draft;
     const timer = setTimeout(() => {
       fireApi
         .project(draft)
         .then((projection) => {
-          if (!cancelled) setResult({ key, projection, failed: false });
+          if (!cancelled) setResult({ key, inputs, projection, failed: false });
         })
         .catch((error) => {
           if (cancelled) return;
           logger.error(error);
-          setResult({ key, projection: null, failed: true });
+          setResult({ key, inputs, projection: null, failed: true });
         });
     }, PROJECTION_DEBOUNCE_MS);
     return () => {
@@ -140,6 +155,7 @@ export function FirePlanner() {
               onSaved={onSaved}
               onDeleted={onDeleted}
             />
+            <FireScenarioComparison scenarios={scenarios} />
             {!canProject ? (
               <p className="text-sm text-amber-700 dark:text-amber-300" role="status">
                 {t('cannotProject')}
@@ -162,7 +178,7 @@ export function FirePlanner() {
             <FireAssumptionsSection inputs={draft} onChange={setDraft} />
             <FireAdjustmentsSection inputs={draft} onChange={setDraft} startYear={startYear} />
             <FireTaxSection inputs={draft} onChange={setDraft} />
-            {projection && <FireYearTable projection={projection} />}
+            {projection && result && <FireYearTable projection={projection} adjustments={result.inputs.adjustments} />}
           </>
         )}
       </main>
