@@ -7,7 +7,7 @@ import { Category } from '@/types/category';
 import { Modal } from '@/components/ui/Modal';
 import { usePayeeDisplay } from '@/hooks/usePayeeDisplay';
 import { isProvisionalAmount } from '@/lib/provisional-amount';
-import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { CheckBadgeIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
 interface TransactionActionSheetProps {
   isOpen: boolean;
@@ -20,6 +20,8 @@ interface TransactionActionSheetProps {
   onShareExpense?: (transaction: Transaction) => void;
   /** Confirm a provisional amount; offered only on a provisional row. */
   onConfirmAmount?: (transaction: Transaction) => void;
+  /** Mark the row reconciled (the right-click menu); the list passes it only for a row that may be. */
+  onReconcile?: (transaction: Transaction) => void;
   onDeleteClick: (transaction: Transaction) => void;
   onDateFilterClick?: (date: string) => void;
   onAccountFilterClick?: (accountId: string) => void;
@@ -40,6 +42,7 @@ export function TransactionActionSheet({
   onScheduleRecurring,
   onShareExpense,
   onConfirmAmount,
+  onReconcile,
   onDeleteClick,
   onDateFilterClick,
   onAccountFilterClick,
@@ -215,6 +218,15 @@ export function TransactionActionSheet({
           >
             <CheckCircleIcon className="w-4 h-4 text-gray-400" aria-hidden="true" />
             {t('provisional.confirmAction')}
+          </button>
+        )}
+        {onReconcile && transaction && (
+          <button
+            onClick={() => { onClose(); onReconcile(transaction); }}
+            className="w-full px-4 py-3 text-left text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-3"
+          >
+            <CheckBadgeIcon className="w-4 h-4 text-gray-400" aria-hidden="true" />
+            {t('list.row.reconcileButton')}
           </button>
         )}
         {onEdit && (

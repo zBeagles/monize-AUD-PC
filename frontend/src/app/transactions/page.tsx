@@ -35,7 +35,6 @@ const BalanceHistoryChart = dynamic(() => import('@/components/transactions/Bala
 // register keeps the bundle it had.
 const TransactionsCalendarView = dynamic(() => import('@/components/calendar/TransactionsCalendarView').then(m => m.TransactionsCalendarView), { ssr: false });
 const CategoryPayeeBarChart = dynamic(() => import('@/components/transactions/CategoryPayeeBarChart').then(m => m.CategoryPayeeBarChart), { ssr: false, loading: ChartLoadingPlaceholder });
-const AccountBalancesBarChart = dynamic(() => import('@/components/transactions/AccountBalancesBarChart').then(m => m.AccountBalancesBarChart), { ssr: false, loading: ChartLoadingPlaceholder });
 import { transferCsvLabel, transferPayeeCsvLabel } from '@/lib/transfer-label';
 import { transactionsApi } from '@/lib/transactions';
 import { accountsApi } from '@/lib/accounts';
@@ -113,7 +112,6 @@ import { transactionModalProps } from '@/components/transactions/transaction-mod
 import { UnsavedChangesDialog } from '@/components/ui/UnsavedChangesDialog';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { reconcileHrefFor } from '@/components/transactions/reconcile-link';
 import { toastTransactionsDeleted } from '@/components/transactions/deleted-toast';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { CARD_CLASS } from '@/components/ui/Card';
@@ -1712,15 +1710,14 @@ function TransactionsContent() {
           const chartKind =
             filters.reportSide || filters.filterCategoryIds.length > 0 || filters.filterPayeeIds.length > 0 || filters.filterTagIds.length > 0 || filters.filterSearch.length > 0
               ? 'monthlyTotals'
-              : accountBalances.length > 1
-                ? 'accountBalances'
-                // Multiple accounts in scope but every one has a zero balance
-                // (e.g. only closed accounts that were emptied before closing): the
-                // bar chart hides zero balances and a summed line reads as a
-                // meaningless flat line, so show a banner instead.
-                : accountCount > 1 && accountBalances.length === 0
-                  ? 'zeroBalances'
-                  : 'balanceHistory';
+              // Multiple accounts in scope but every one has a zero balance
+              // (e.g. only closed accounts that were emptied before closing): a
+              // summed line reads as a meaningless flat line, so show a banner
+              // instead. Otherwise the line is the accounts' combined balance;
+              // the per-account bar chart lives on the Accounts page.
+              : accountCount > 1 && accountBalances.length === 0
+                ? 'zeroBalances'
+                : 'balanceHistory';
           // Keyed by kind so swapping chart types remounts the card and plays
           // the fade-in, instead of one chart popping into the other.
           const chart = (
@@ -1737,14 +1734,6 @@ function TransactionsContent() {
                     filters.setFilterEndDate(endDate);
                     filters.setFilterTimePeriod('custom');
                   }}
-                />
-              ) : chartKind === 'accountBalances' ? (
-                <AccountBalancesBarChart
-                  data={accountBalances}
-                  isLoading={isLoading}
-                  currencyCode={chartCurrency}
-                  onAccountClick={filters.handleAccountFilterClick}
-                  onCollapse={collapseChart}
                 />
               ) : chartKind === 'zeroBalances' ? (
                 isLoading ? (
@@ -2178,7 +2167,6 @@ function TransactionsContent() {
               onPayeeFilterClick={filters.handlePayeeFilterClick}
               onExport={handleExport}
               isExporting={isExporting}
-              onReconcile={() => router.push(reconcileHrefFor(singleFilteredAccount))}
               viewToggle={<ViewModeToggle value={view} onChange={handleViewChange} />}
               isSingleAccountView={filters.filterAccountIds.length === 1}
               selectionMode={bulkSelectMode}

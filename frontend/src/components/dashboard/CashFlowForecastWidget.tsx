@@ -1,24 +1,49 @@
-'use client';
+"use client";
 
-import { useTranslations } from 'next-intl';
-import { Account } from '@/types/account';
-import { ScheduledTransaction } from '@/types/scheduled-transaction';
-import { FORECAST_PERIOD_LABELS, FutureTransaction } from '@/lib/forecast';
-import { loadFutureTransactions } from '@/lib/future-transactions';
-import { useReportData } from '@/hooks/useReportData';
-import { useWidgetConfig } from '@/hooks/useWidgetConfig';
-import { MultiSelect } from '@/components/ui/MultiSelect';
-import { CashFlowForecastPlot } from '@/components/bills/CashFlowForecastPlot';
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
+import { Account, AccountType } from "@/types/account";
+import { ScheduledTransaction } from "@/types/scheduled-transaction";
+import { FORECAST_PERIOD_LABELS, FutureTransaction } from "@/lib/forecast";
+import { loadFutureTransactions } from "@/lib/future-transactions";
+import { useReportData } from "@/hooks/useReportData";
+import { useWidgetConfig } from "@/hooks/useWidgetConfig";
+import { MultiSelect } from "@/components/ui/MultiSelect";
+import { CashFlowForecastPlot } from "@/components/bills/CashFlowForecastPlot";
 import {
   FORECAST_PERIODS,
   asForecastPeriod,
   useCashFlowForecast,
-} from '@/components/bills/useCashFlowForecast';
-import { WidgetCard, WidgetConfigRow, WidgetMessage } from './WidgetCard';
-import { WidgetSegmentedControl } from './WidgetSegmentedControl';
-import { CASH_FLOW_FORECAST_DEFAULT, CashFlowForecastConfig } from './widget-config';
+} from "@/components/bills/useCashFlowForecast";
+import { WidgetCard, WidgetConfigRow, WidgetMessage } from "./WidgetCard";
+import { WidgetSegmentedControl } from "./WidgetSegmentedControl";
+import {
+  CASH_FLOW_FORECAST_DEFAULT,
+  CashFlowForecastConfig,
+} from "./widget-config";
 
-const WIDGET_ID = 'cash-flow-forecast';
+const WIDGET_ID = "cash-flow-forecast";
+
+/**
+ * The account types the settings offer, in the order they are listed. Assets
+ * are left out: no scheduled cash flow moves them.
+ */
+const FORECAST_ACCOUNT_TYPES: readonly AccountType[] = [
+  "CHEQUING",
+  "SAVINGS",
+  "CASH",
+  "CREDIT_CARD",
+  "LINE_OF_CREDIT",
+  "LOAN",
+  "MORTGAGE",
+  "INVESTMENT",
+  "CRYPTO",
+  "OTHER",
+];
+
+function isForecastAccountType(value: unknown): value is AccountType {
+  return FORECAST_ACCOUNT_TYPES.includes(value as AccountType);
+}
 
 /** Stand-in while the rows load; stable so it does not rebuild the forecast. */
 const NO_FUTURE_TRANSACTIONS: FutureTransaction[] = [];
@@ -47,28 +72,39 @@ export function CashFlowForecastWidget({
   scheduledError = false,
   accountsError = false,
 }: CashFlowForecastWidgetProps) {
-  const t = useTranslations('dashboard');
-  const tb = useTranslations('bills');
+  const t = useTranslations("dashboard");
+  const tb = useTranslations("bills");
+  const tc = useTranslations("common");
   const { config, updateConfig } = useWidgetConfig<CashFlowForecastConfig>(
     WIDGET_ID,
     CASH_FLOW_FORECAST_DEFAULT,
   );
   // Stored settings are whatever the preference row holds; read each through
   // its shape so a stale value cannot reach the forecast.
-  const period = asForecastPeriod(config.period) ?? CASH_FLOW_FORECAST_DEFAULT.period;
+  const period =
+    asForecastPeriod(config.period) ?? CASH_FLOW_FORECAST_DEFAULT.period;
   const accountIds = Array.isArray(config.accountIds) ? config.accountIds : [];
+  const storedTypes = config.accountTypes;
+  const accountTypes = useMemo(
+    () =>
+      Array.isArray(storedTypes)
+        ? storedTypes.filter(isForecastAccountType)
+        : [],
+    [storedTypes],
+  );
 
   // The current balance excludes posted rows dated after today, so a forecast
   // without them is wrong rather than partial. They are loaded once the
   // dashboard's own data has, and again whenever it reloads, so the balances
   // and the rows layered onto them come from the same moment.
-  const untitled = tb('forecast.untitledTransaction');
+  const untitled = tb("forecast.untitledTransaction");
   const {
     data: futureTransactions,
     isLoading: futureLoading,
     error: futureError,
   } = useReportData(
-    () => (isLoading ? Promise.resolve(null) : loadFutureTransactions(untitled)),
+    () =>
+      isLoading ? Promise.resolve(null) : loadFutureTransactions(untitled),
     [isLoading, untitled],
   );
 
@@ -78,39 +114,58 @@ export function CashFlowForecastWidget({
     futureTransactions: futureTransactions ?? NO_FUTURE_TRANSACTIONS,
     period,
     accountIds,
+    accountTypes,
   });
 
   const configControls = (
-    <WidgetConfigRow label={t('widgets.accounts')}>
-      <MultiSelect
-        ariaLabel={tb('forecast.accountsAriaLabel')}
-        placeholder={tb('forecast.allAccounts')}
-        options={forecast.accountOptions}
-        value={forecast.orderedAccountIds}
-        onChange={(ids) => updateConfig({ accountIds: ids })}
-      />
-    </WidgetConfigRow>
+    <>
+      <WidgetConfigRow label={t("cashFlowForecast.accountTypes")}>
+        <MultiSelect
+          ariaLabel={t("cashFlowForecast.accountTypes")}
+          placeholder={t("cashFlowForecast.allAccountTypes")}
+          options={FORECAST_ACCOUNT_TYPES.map((type) => ({
+            value: type,
+            label: tc(`accountTypes.${type}`),
+          }))}
+          value={accountTypes}
+          onChange={(types) => updateConfig({ accountTypes: types })}
+        />
+      </WidgetConfigRow>
+      <WidgetConfigRow label={t("widgets.accounts")}>
+        <MultiSelect
+          ariaLabel={tb("forecast.accountsAriaLabel")}
+          placeholder={tb("forecast.allAccounts")}
+          options={forecast.accountOptions}
+          value={forecast.orderedAccountIds}
+          onChange={(ids) => updateConfig({ accountIds: ids })}
+        />
+      </WidgetConfigRow>
+    </>
   );
 
   // No rows and no error is a load not yet started (the render between the
   // dashboard settling and the fetch beginning), not a failure.
-  const loading = isLoading || futureLoading || (futureTransactions === null && !futureError);
+  const loading =
+    isLoading || futureLoading || (futureTransactions === null && !futureError);
 
   return (
     <WidgetCard
-      title={t('cashFlowForecast.title')}
+      title={t("cashFlowForecast.title")}
       titleHref="/bills"
       widgetId={WIDGET_ID}
       headerRight={
         <WidgetSegmentedControl
-          ariaLabel={t('cashFlowForecast.period')}
+          ariaLabel={t("cashFlowForecast.period")}
           value={period}
           onChange={(value) => updateConfig({ period: value })}
-          options={FORECAST_PERIODS.map((p) => ({ value: p, label: FORECAST_PERIOD_LABELS[p] }))}
+          options={FORECAST_PERIODS.map((p) => ({
+            value: p,
+            label: FORECAST_PERIOD_LABELS[p],
+          }))}
         />
       }
       configControls={configControls}
-      configTitle={t('cashFlowForecast.title')}
+      configTitle={t("cashFlowForecast.title")}
     >
       {loading ? (
         <div
@@ -118,13 +173,17 @@ export function CashFlowForecastWidget({
           className="flex-1 min-h-[288px] animate-pulse skeleton-shimmer rounded-md bg-gray-100 dark:bg-gray-700/50"
         />
       ) : accountsError ? (
-        <WidgetMessage>{t('accountsLoadFailed')}</WidgetMessage>
+        <WidgetMessage>{t("accountsLoadFailed")}</WidgetMessage>
       ) : scheduledError ? (
-        <WidgetMessage>{t('upcomingBills.loadFailed')}</WidgetMessage>
+        <WidgetMessage>{t("upcomingBills.loadFailed")}</WidgetMessage>
       ) : futureError ? (
         // Never a forecast without the future-dated rows: it would project
         // from a balance missing them and look complete.
-        <WidgetMessage>{t('cashFlowForecast.loadFailed')}</WidgetMessage>
+        <WidgetMessage>{t("cashFlowForecast.loadFailed")}</WidgetMessage>
+      ) : forecast.noMatchingAccounts ? (
+        <WidgetMessage>
+          {t("cashFlowForecast.noMatchingAccounts")}
+        </WidgetMessage>
       ) : (
         <CashFlowForecastPlot
           forecast={forecast}

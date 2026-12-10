@@ -55,12 +55,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Monize AUD - Personal Finance Manager',
+  title: 'Monize Aus - Personal Finance Manager',
   description: 'Track your finances with ease',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Monize AUD',
+    title: 'Monize Aus',
   },
   icons: {
     icon: [

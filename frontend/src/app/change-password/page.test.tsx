@@ -200,21 +200,21 @@ describe('ChangePasswordPage', () => {
     expect(screen.getByText('Change Password')).toBeInTheDocument();
   });
 
-  it('renders the Monize AUD logo', async () => {
+  it('renders the Monize Aus logo', async () => {
     await act(async () => {
       render(<ChangePasswordPage />);
     });
-    expect(screen.getByAltText('Monize AUD')).toBeInTheDocument();
+    expect(screen.getByAltText('Monize Aus')).toBeInTheDocument();
   });
 
-  it('redirects to dashboard if user does not need to change password', () => {
+  it('redirects to the Home page if user does not need to change password', () => {
     mockUser = {
       ...mockUser,
       mustChangePassword: false,
     };
 
     const { container } = render(<ChangePasswordPage />);
-    expect(mockPush).toHaveBeenCalledWith('/dashboard');
+    expect(mockPush).toHaveBeenCalledWith('/home');
     expect(container.innerHTML).toBe('');
   });
 
@@ -225,7 +225,7 @@ describe('ChangePasswordPage', () => {
     expect(mockPush).not.toHaveBeenCalled();
   });
 
-  it('submits form and redirects to dashboard on success', async () => {
+  it('submits form and redirects to the Home page on success', async () => {
     render(<ChangePasswordPage />);
 
     await act(async () => {
@@ -249,7 +249,7 @@ describe('ChangePasswordPage', () => {
       expect(mockGetProfile).toHaveBeenCalled();
       expect(mockSetUser).toHaveBeenCalled();
       expect(toast.success).toHaveBeenCalledWith('Password changed successfully');
-      expect(mockPush).toHaveBeenCalledWith('/dashboard');
+      expect(mockPush).toHaveBeenCalledWith('/home');
     });
   });
 

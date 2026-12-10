@@ -240,11 +240,9 @@ The density button above the list (labelled with the current density) adjusts ho
 
 Transactions are paginated at 50 per page. Use the controls above and below the list to go to the first, previous, next, or last page, or type a page number.
 
-### Exporting and Reconciling
+### Exporting
 
 **Export** saves the transactions that match your filters as a CSV file.
-
-**Reconcile**, beside it, opens the [Reconcile](accounts.md#account-reconciliation) screen. When the list is narrowed to one account that can be reconciled, the screen opens on that account; otherwise you choose the account there.
 
 ---
 
@@ -279,7 +277,7 @@ The filter panel provides powerful options for finding specific transactions. **
 | **Tags** | Filter by one or more [tags](tags.md). A transaction, or a line of a split, that carries several of the chosen tags counts once in the totals |
 | **Status** | Filter by one or more reconciliation statuses (Unreconciled, Cleared, Reconciled, Void) |
 | **Tag key** and **Condition** | Filter by a [key:value tag](tags.md#filtering-transactions-by-tag-key): has a value, has no value, value contains, or value does not contain |
-| **Time Period** | Quick presets that set the date range for you: All Dates, Today, Yesterday, This Week, Last Week, Last 30 Days, Month to Date, Last Month, Last 365 Days, Year to Date, Last Year, or Custom |
+| **Time Period** | Quick presets that set the date range for you: All Dates, Today, Yesterday, This Week, Last Week, Last 30 Days, Month to Date, Last Month, Last 365 Days, Year to Date, Last Year, Financial Year to Date, Last Financial Year (both follow the financial year start month in Settings), or Custom |
 | **Start Date** and **End Date** | Set the date range yourself |
 | **Amount From** and **Amount To** | Set a minimum and/or maximum amount |
 | **Currency** | Transactions entered in a particular foreign currency |
@@ -350,10 +348,6 @@ Your filter selections are saved in your browser's local storage, so they persis
 
 Above the list, a chart summarizes the transactions currently in view. Which chart you get depends on your filters, and **Hide chart** folds it to a thin strip (you can start with it folded under **Settings -> Preferences -> Default Views**).
 
-### Account Balances
-
-With more than one account in view and no payee, category, tag, or search filter, a bar chart shows the current balance of each account, with the average and total. The **Auto**, **Linear**, and **Log** buttons set the scale, and clicking a bar filters the list to that account. The chart can be downloaded as a PNG.
-
 ### Monthly Totals
 
 When you filter by payee, category, tag, or search, a bar chart of the income and expense totals of the matching transactions. It rolls up to an **adaptive Month / Quarter / Year granularity** (auto-selected by the span in view, with a manual toggle) and **gap-fills empty periods**, so bars are spaced by real elapsed time rather than one equal-width bar per active period. Click a bar to narrow the list to that period. Averages are computed over elapsed periods.
@@ -362,7 +356,7 @@ When you filter by payee, category, tag, or search, a bar chart of the income an
 
 ### Balance History
 
-With a single account in view, a running-balance chart for it. When no start-date filter is set, it spans the account's **entire history**; the axis switches between month and year labels as the span grows, and an all-zero (e.g. closed) account shows a banner instead. For **liability accounts** (credit cards, loans, mortgages, lines of credit) a negative balance is normal, so the chart uses a neutral **Min Balance** label instead of flagging the low point as a warning.
+With no payee, category, tag, or search filter, a running-balance chart: for the one account in view, or the combined balance of every account in view. The bar chart of each account's balance is on the [Accounts](accounts.md#account-balances-chart) page. When no start-date filter is set, it spans the account's **entire history**; the axis switches between month and year labels as the span grows, and an all-zero (e.g. closed) account, or several accounts that are all at zero, shows a banner instead. For **liability accounts** (credit cards, loans, mortgages, lines of credit) a negative balance is normal, so the chart uses a neutral **Min Balance** label instead of flagging the low point as a warning.
 
 When you filter by a [tag key](tags.md#filtering-transactions-by-tag-key), a **Spending by** chart breaks the spending down by the key's values.
 
@@ -531,7 +525,7 @@ Each transaction has a reconciliation status:
 
 The status flow is typically: **Unreconciled** -> **Cleared** -> **Reconciled**
 
-Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
+Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. To reconcile a transaction in one click, use **Reconcile** in the row's actions or in the menu that opens when you right-click the transaction (in the Pebble style, it is in the panel beside the list). It is offered on unreconciled and cleared transactions you can edit. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
 
 ---
 

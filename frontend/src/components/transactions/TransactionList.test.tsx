@@ -2678,41 +2678,83 @@ describe('TransactionList', () => {
   });
 
   // =========================================================================
-  // Reconcile button
+  // Row Reconcile action
   // =========================================================================
 
-  describe('reconcile button', () => {
-    it('does not render Reconcile button when onReconcile is not provided', async () => {
+  describe('row reconcile action', () => {
+    const RECONCILE_TITLE = 'Mark this transaction as reconciled';
+
+    it.each([TransactionStatus.UNRECONCILED, TransactionStatus.CLEARED])(
+      'marks a %s row reconciled in one click, skipping the rest of the cycle',
+      async (status) => {
+        const { transactionsApi } = await import('@/lib/transactions');
+        const tx = createTransaction({ status });
+        vi.mocked(transactionsApi.updateStatus).mockResolvedValueOnce({
+          ...tx,
+          status: TransactionStatus.RECONCILED,
+        });
+
+        render(
+          <TransactionList transactions={[tx]} onEdit={mockOnEdit} onRefresh={mockOnRefresh} />
+        );
+
+        fireEvent.click(screen.getByTitle(RECONCILE_TITLE));
+
+        await waitFor(() => {
+          expect(transactionsApi.updateStatus).toHaveBeenCalledWith(
+            tx.id,
+            TransactionStatus.RECONCILED
+          );
+        });
+        expect(toast.success).toHaveBeenCalledWith('Status changed to Reconciled');
+      },
+    );
+
+    it('is not offered on a reconciled row', () => {
       render(
         <TransactionList
-          transactions={[createTransaction()]}
+          transactions={[createTransaction({ status: TransactionStatus.RECONCILED })]}
           onEdit={mockOnEdit}
           onRefresh={mockOnRefresh}
         />
       );
-
-      await waitFor(() => {
-        expect(screen.queryByTitle('Reconcile an account against its statement')).not.toBeInTheDocument();
-      });
+      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
     });
 
-    it('calls onReconcile when the Reconcile button is clicked', async () => {
-      const mockOnReconcile = vi.fn();
+    it('is not offered on a void row, which only the form changes', () => {
       render(
         <TransactionList
-          transactions={[createTransaction()]}
+          transactions={[createTransaction({ status: TransactionStatus.VOID, isVoid: true })]}
           onEdit={mockOnEdit}
           onRefresh={mockOnRefresh}
-          onReconcile={mockOnReconcile}
         />
       );
+      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
+    });
 
-      await waitFor(() => {
-        expect(screen.getByTitle('Reconcile an account against its statement')).toBeInTheDocument();
-      });
+    it('is not offered in a closed account, whose statuses are frozen', () => {
+      const tx = createTransaction({ status: TransactionStatus.UNRECONCILED });
+      render(
+        <TransactionList
+          transactions={[{ ...tx, account: { ...tx.account, isClosed: true } } as typeof tx]}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+        />
+      );
+      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
+    });
 
-      fireEvent.click(screen.getByTitle('Reconcile an account against its statement'));
-      expect(mockOnReconcile).toHaveBeenCalledTimes(1);
+    it('is not offered where a joint grant withholds editing', () => {
+      const tx = createTransaction({ status: TransactionStatus.UNRECONCILED });
+      render(
+        <TransactionList
+          transactions={[tx]}
+          jointPermissionsByAccount={new Map([[tx.accountId, { canEdit: false, canDelete: false }]]) as any}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+        />
+      );
+      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
     });
   });
 

@@ -142,10 +142,6 @@
     "attachmentsCount": "{count, plural, one {# attachment} other {# attachments}}",
     "warrantiesCount": "{count, plural, one {# warranty} other {# warranties}}",
     "today": "Today",
-    "reconcile": {
-      "button": "Reconcile",
-      "title": "Reconcile an account against its statement"
-    },
     "export": {
       "button": "Export",
       "exporting": "Exporting...",
@@ -189,6 +185,8 @@
       "viewPayeeTitle": "View {name} details",
       "investmentLabel": "Investment",
       "linkedInvestmentTitle": "View in Investments",
+      "reconcileButton": "Reconcile",
+      "reconcileTitle": "Mark this transaction as reconciled",
       "filterByDate": "Filter by date \"{date}\"",
       "filterByAccount": "Filter by \"{name}\"",
       "filterByPayee": "Filter by \"{name}\"",
@@ -347,6 +345,8 @@
       "last365Days": "Last 365 Days",
       "yearToDate": "Year to Date",
       "lastYear": "Last Year",
+      "financialYearToDate": "Financial Year to Date",
+      "lastFinancialYear": "Last Financial Year",
       "custom": "Custom"
     }
   },

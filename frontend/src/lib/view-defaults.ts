@@ -54,6 +54,7 @@ export const VIEW_DEFAULT_FIELDS = {
       'institutions',
       'tags',
       'warranties',
+      'fire',
       'sharedExpenses',
       'taxes',
       'rules',

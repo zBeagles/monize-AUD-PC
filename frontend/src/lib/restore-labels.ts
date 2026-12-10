@@ -56,6 +56,7 @@ export const RESTORE_LABELS: Record<string, string | { translationKey: string }>
   aiProviderConfigs: 'AI Provider Configurations',
   payeeLookupSettings: 'Payee lookup settings',
   payeeLookupUsage: 'Payee lookup usage',
+  fireScenarios: 'FIRE Scenarios',
   monteCarloScenarios: 'Monte Carlo Scenarios',
   monteCarloCashFlows: 'Monte Carlo Cash Flows',
   institutions: 'Institutions',
@@ -81,4 +82,6 @@ export const RESTORE_LABELS: Record<string, string | { translationKey: string }>
   sharedIntegrations: { translationKey: 'restoreResult.counts.sharedIntegrations' },
   sharedPostings: { translationKey: 'restoreResult.counts.sharedPostings' },
   sharedLedgerLinks: { translationKey: 'restoreResult.counts.sharedLedgerLinks' },
+  superannuationFunds: { translationKey: 'restoreResult.counts.superannuationFunds' },
+  superannuationSettings: { translationKey: 'restoreResult.counts.superannuationSettings' },
 };

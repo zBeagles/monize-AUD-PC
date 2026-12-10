@@ -32,7 +32,7 @@ import { useLocalizedAmount } from '@/hooks/useLocalizedAmount';
 import { LinkifiedText } from '@/components/ui/LinkifiedText';
 import { WarrantyBadge, rowHasWarranties } from '@/components/transactions/WarrantyBadge';
 import { AttachmentBadge } from '@/components/transactions/AttachmentBadge';
-import { CalendarIcon, CheckCircleIcon, ChevronDownIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
+import { CalendarIcon, CheckBadgeIcon, CheckCircleIcon, ChevronDownIcon, DocumentDuplicateIcon } from '@heroicons/react/24/outline';
 import { ProvisionalAmountBadge } from '@/components/transactions/ProvisionalAmountBadge';
 import { isProvisionalAmount } from '@/lib/provisional-amount';
 import { Badge } from '@/components/ui/Badge';
@@ -228,6 +228,12 @@ export interface TransactionRowProps {
    * may confirm); the narrow-window card offers it from the action sheet instead.
    */
   onConfirmAmount?: (transaction: Transaction) => void;
+  /**
+   * Mark the row reconciled in one click. The list passes it only for a row
+   * that may be reconciled (not yet reconciled, not void, account open, the
+   * reader may edit it); the phone card offers it from the action sheet.
+   */
+  onReconcile?: (transaction: Transaction) => void;
   onDeleteClick: (transaction: Transaction) => void;
   isSelected?: boolean;
   selectionMode?: boolean;
@@ -304,6 +310,7 @@ export const TransactionRow = memo(function TransactionRow({
   onScheduleRecurring,
   onShareExpense,
   onConfirmAmount,
+  onReconcile,
   onDeleteClick,
   isSelected,
   selectionMode,
@@ -1096,6 +1103,18 @@ export const TransactionRow = memo(function TransactionRow({
             {density === 'dense' ? (
               <CheckCircleIcon className="w-3.5 h-3.5 inline" aria-hidden="true" />
             ) : t('provisional.confirmAction')}
+          </button>
+        )}
+        {onReconcile && (
+          <button
+            onClick={(e) => { e.stopPropagation(); onReconcile(transaction); }}
+            className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+            title={t('list.row.reconcileTitle')}
+            aria-label={density === 'dense' ? t('list.row.reconcileButton') : undefined}
+          >
+            {density === 'dense' ? (
+              <CheckBadgeIcon className="w-3.5 h-3.5 inline" aria-hidden="true" />
+            ) : t('list.row.reconcileButton')}
           </button>
         )}
         {!transaction.linkedInvestmentTransactionId && (onDuplicate || onScheduleRecurring || onShareExpense) && (

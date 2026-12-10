@@ -1,0 +1,171 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import toast from 'react-hot-toast';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { PageLayout } from '@/components/layout/PageLayout';
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
+import { useFinancialToday } from '@/hooks/useFinancialToday';
+import { fireApi, returnMixIsComplete } from '@/lib/fire';
+import { getErrorMessage } from '@/lib/errors';
+import { createLogger } from '@/lib/logger';
+import type { FireInputs, FireProjection, FireScenario } from '@/types/fire';
+import { FireAdjustmentsSection } from './FireAdjustmentsSection';
+import { FireAssumptionsSection } from './FireAssumptionsSection';
+import { FirePeopleSection } from './FirePeopleSection';
+import { FireProjectionChart } from './FireProjectionChart';
+import { FireScenarioBar } from './FireScenarioBar';
+import { FireSummaryCard } from './FireSummaryCard';
+import { FireTaxSection } from './FireTaxSection';
+import { FireYearTable } from './FireYearTable';
+
+const logger = createLogger('FirePlanner');
+
+/** How long typing pauses before the projection is recomputed. */
+const PROJECTION_DEBOUNCE_MS = 400;
+
+interface ProjectionState {
+  /** The inputs the projection was computed from, serialised. */
+  key: string;
+  projection: FireProjection | null;
+  failed: boolean;
+}
+
+/**
+ * The FIRE planner: the owner's assumptions, the projection the server
+ * computes from them, and saved scenarios. The projection belongs to the
+ * inputs that produced it, so a slow answer to an older draft is dropped.
+ */
+export function FirePlanner() {
+  const t = useTranslations('fire');
+  const today = useFinancialToday();
+  const startYear = Number(today.slice(0, 4));
+  const [defaults, setDefaults] = useState<FireInputs | null>(null);
+  const [scenarios, setScenarios] = useState<FireScenario[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<FireInputs | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [result, setResult] = useState<ProjectionState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([fireApi.getDefaults(), fireApi.listScenarios()])
+      .then(([defaultInputs, saved]) => {
+        if (cancelled) return;
+        setDefaults(defaultInputs);
+        setScenarios(saved);
+        const first = saved[0];
+        setSelectedId(first ? first.id : null);
+        setDraft(first ? first.inputs : defaultInputs);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        logger.error(error);
+        setLoadFailed(true);
+        toast.error(getErrorMessage(error, t('toasts.loadFailed')));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [t]);
+
+  const draftKey = useMemo(() => (draft ? JSON.stringify(draft) : ''), [draft]);
+  const canProject = draft !== null && returnMixIsComplete(draft);
+
+  useEffect(() => {
+    if (!draft || !canProject) return;
+    let cancelled = false;
+    const key = draftKey;
+    const timer = setTimeout(() => {
+      fireApi
+        .project(draft)
+        .then((projection) => {
+          if (!cancelled) setResult({ key, projection, failed: false });
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          logger.error(error);
+          setResult({ key, projection: null, failed: true });
+        });
+    }, PROJECTION_DEBOUNCE_MS);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [draft, draftKey, canProject]);
+
+  const selectScenario = (id: string | null) => {
+    setSelectedId(id);
+    const scenario = scenarios.find((s) => s.id === id);
+    if (scenario) setDraft(scenario.inputs);
+    else if (defaults) setDraft(defaults);
+  };
+
+  const onSaved = (saved: FireScenario) => {
+    setScenarios((list) =>
+      [...list.filter((s) => s.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    setSelectedId(saved.id);
+  };
+
+  const onDeleted = (id: string) => {
+    setScenarios((list) => list.filter((s) => s.id !== id));
+    setSelectedId(null);
+    if (defaults) setDraft(defaults);
+  };
+
+  // A projection shown is always the current draft's or, while the next one is
+  // computed, the last one; a failure is said, never drawn as an empty chart.
+  const projection = result?.projection ?? null;
+  const stale = result !== null && result.key !== draftKey;
+
+  return (
+    <PageLayout>
+      <main className="px-4 sm:px-6 lg:px-12 pt-6 pb-8 space-y-6">
+        <PageHeader title={t('title')} subtitle={t('subtitle')} help="fire" />
+        {loadFailed ? (
+          <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+            {t('loadFailed')}
+          </p>
+        ) : !draft || !defaults ? (
+          <LoadingSpinner text={t('loading')} />
+        ) : (
+          <>
+            <FireScenarioBar
+              scenarios={scenarios}
+              selectedId={selectedId}
+              inputs={draft}
+              onSelect={selectScenario}
+              onSaved={onSaved}
+              onDeleted={onDeleted}
+            />
+            {!canProject ? (
+              <p className="text-sm text-amber-700 dark:text-amber-300" role="status">
+                {t('cannotProject')}
+              </p>
+            ) : result?.failed && !stale ? (
+              <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+                {t('projectionFailed')}
+              </p>
+            ) : projection ? (
+              <div className={stale ? 'opacity-60 transition-opacity motion-reduce:transition-none' : ''}>
+                <div className="space-y-6">
+                  <FireSummaryCard summary={projection.summary} />
+                  <FireProjectionChart projection={projection} />
+                </div>
+              </div>
+            ) : (
+              <LoadingSpinner text={t('projecting')} />
+            )}
+            <FirePeopleSection inputs={draft} onChange={setDraft} newPerson={defaults.people[0]} />
+            <FireAssumptionsSection inputs={draft} onChange={setDraft} />
+            <FireAdjustmentsSection inputs={draft} onChange={setDraft} startYear={startYear} />
+            <FireTaxSection inputs={draft} onChange={setDraft} />
+            {projection && <FireYearTable projection={projection} />}
+          </>
+        )}
+      </main>
+    </PageLayout>
+  );
+}

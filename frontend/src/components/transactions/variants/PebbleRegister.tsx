@@ -81,6 +81,10 @@ export interface PebbleRegisterProps {
   canDelete: (transaction: Transaction) => boolean;
   /** The reader may confirm this row's amount (they own it). Absent: never. */
   canConfirmAmount?: (transaction: Transaction) => boolean;
+  /** Mark a row reconciled in one click; offered only where `canReconcile` allows. */
+  onReconcile?: (transaction: Transaction) => void;
+  /** The row may be reconciled (not yet reconciled or void, account open, editable). Absent: never. */
+  canReconcile?: (transaction: Transaction) => boolean;
   categoryColorMap?: Map<string, string | null>;
   categoryLabelMap?: Map<string, string>;
   /** Inherited-aware icon per category id; see buildCategoryIconMap. */
@@ -392,6 +396,7 @@ function Inspector({ tx, p }: { tx: Transaction; p: PebbleRegisterProps }) {
   const showDelete = p.canDelete(tx);
   const showConfirm =
     isProvisionalAmount(tx) && !!p.onConfirmAmount && (p.canConfirmAmount?.(tx) ?? false);
+  const showReconcile = !!p.onReconcile && (p.canReconcile?.(tx) ?? false);
   return (
     // Sticky against the window, so it follows the list. It only sticks once
     // the page title has scrolled away, which is when the floating page bar
@@ -454,7 +459,7 @@ function Inspector({ tx, p }: { tx: Transaction; p: PebbleRegisterProps }) {
       />
       <InspectorAttachments tx={tx} />
       <InspectorWarranties tx={tx} />
-      {(showEdit || showCopy || showSchedule || showDelete || showConfirm) && (
+      {(showEdit || showCopy || showSchedule || showDelete || showConfirm || showReconcile) && (
         <div className="flex flex-wrap gap-2">
           {showConfirm && (
             <button
@@ -464,6 +469,16 @@ function Inspector({ tx, p }: { tx: Transaction; p: PebbleRegisterProps }) {
               onClick={() => p.onConfirmAmount?.(tx)}
             >
               {t('provisional.confirmAction')}
+            </button>
+          )}
+          {showReconcile && (
+            <button
+              type="button"
+              className={PILL}
+              title={t('list.row.reconcileTitle')}
+              onClick={() => p.onReconcile?.(tx)}
+            >
+              {t('list.row.reconcileButton')}
             </button>
           )}
           {showEdit && (

@@ -80,6 +80,7 @@ Preferences are grouped into seven blocks. **They save as you change them** -- t
 | **Number Format** | Decimal and thousands separators: English (US), English (UK), German, French, or **Use browser locale** to follow the browser |
 | **Timezone** | Preferred timezone, used for backups and for dating downloaded files. **Use browser timezone** follows the device. |
 | **Week starts on** | First day of the week for calendars and weekly views |
+| **Financial year starts in** | Month your financial (tax) year starts, July by default. The **Tax Summary** report covers one financial year, named by the year it ends in: with July, FY2026 runs from 1 July 2025 to 30 June 2026. Choose January for a calendar tax year |
 | **Show Create Date in transaction forms** | Displays the date and time a transaction was originally created. This is separate from the transaction date and helps you tell when an entry was actually added to Monize. |
 | **Time Format** | 24-hour (14:30) or 12-hour (2:30 PM) |
 
@@ -291,7 +292,7 @@ The preference matrix chooses which channel carries each kind of notification, a
 | **Email (alert)** | An immediate email, one per event |
 | **Push** | Browser push to your registered devices |
 | **UnifiedPush** | Push to your own UnifiedPush distributor |
-| **Windows** | A Windows notification on this PC while Monize is running, the window minimised to the tray included. Clicking it opens the notification's page. It needs no device and no internet, works with **Allow internet access** off, and is not affected by the cooldown. On by default for every category; switch a category off to keep it in the bell only. |
+| **Windows** | A Windows notification on this PC while Monize is running, the window minimised to the tray included. Clicking it opens the notification's page. It needs no device and no internet, works with **Allow internet access** off, and is not affected by the cooldown. On by default for every category; switch a category off to keep it in the bell only. While an administrator has turned Windows notifications off in [Admin > Notification Settings](#delivery-channels), the column cannot deliver and says so. |
 
 A cell whose channel does not apply to that category renders as *not applicable* rather than as a dead toggle. A channel that cannot deliver says why: *"Turn on email notifications above to send these by email"*, or *"No device is registered for push, so this channel cannot deliver."*
 
@@ -1156,6 +1157,7 @@ Each channel shows whether it is **On**, **Off** or **Unavailable**.
 | **Browser push** | Notifications delivered to a phone or desktop even when Monize is closed. Needs no Firebase, Google Play or Apple Developer account. Turn it on or off for the whole instance with **Enable browser push for this instance**. |
 | **Email** | Bill reminders, budget digests and system alerts. Unavailable until the SMTP environment variables are set. |
 | **ntfy and UnifiedPush** | The same encrypted push, delivered to a self-hosted UnifiedPush distributor instead of a browser vendor's service. It shares the instance's push key pair and switch, so it is unavailable while browser push is off. |
+| **Windows notifications** | Notifications shown by Windows on this PC while Monize is running, the window minimised to the tray included. They need no internet connection and no push key pair, and do not depend on browser push. Turn them on or off for the whole instance with **Enable Windows notifications for this instance**; while they are off, nobody gets a Windows notification. Each person chooses which kinds they get in the **Windows** column of their own [notification settings](#how-to-notify-me). |
 
 #### Web Push Identity
 

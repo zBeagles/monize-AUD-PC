@@ -181,6 +181,9 @@ export const INTENTIONALLY_EXCLUDED_TABLES: ReadonlySet<string> = new Set([
   // The key pair itself: an installation secret, not user content. It shares
   // the backup/restore lifecycle of ENCRYPTION_KEY rather than of a ledger.
   "push_instance_config",
+  // The deployment's Windows notifications switch: a setting of the instance,
+  // not of an account, so a per-user restore must not replay it.
+  "desktop_notification_config",
   "push_chart_artifacts",
   // The deployment's OIDC signing identity: the same installation-secret
   // category as the VAPID pair above. Restoring a production backup onto a test
@@ -616,6 +619,16 @@ export function buildExportTableQueries(
       sql: "SELECT * FROM loan_fees WHERE user_id = $1 ORDER BY created_at, id",
     },
     {
+      // After the accounts it references (docs/specs/superannuation.md).
+      key: "superannuation_funds",
+      sql: "SELECT * FROM superannuation_funds WHERE user_id = $1 ORDER BY created_at, id",
+    },
+    {
+      // After the categories and currencies it references.
+      key: "superannuation_settings",
+      sql: "SELECT * FROM superannuation_settings WHERE user_id = $1",
+    },
+    {
       key: "loan_scenarios",
       sql: "SELECT * FROM loan_scenarios WHERE user_id = $1",
     },
@@ -732,6 +745,11 @@ export function buildExportTableQueries(
       sql: `SELECT mccf.* FROM monte_carlo_cash_flows mccf
             JOIN monte_carlo_scenarios mcs ON mccf.scenario_id = mcs.id
             WHERE mcs.user_id = $1`,
+    },
+    {
+      // References only its owner (docs/specs/fire-projection.md).
+      key: "fire_scenarios",
+      sql: "SELECT * FROM fire_scenarios WHERE user_id = $1 ORDER BY created_at, id",
     },
     {
       key: "gem_strategies",
