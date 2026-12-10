@@ -200,11 +200,11 @@ describe('ChangePasswordPage', () => {
     expect(screen.getByText('Change Password')).toBeInTheDocument();
   });
 
-  it('renders the Monize AUD logo', async () => {
+  it('renders the Monize Aus logo', async () => {
     await act(async () => {
       render(<ChangePasswordPage />);
     });
-    expect(screen.getByAltText('Monize AUD')).toBeInTheDocument();
+    expect(screen.getByAltText('Monize Aus')).toBeInTheDocument();
   });
 
   it('redirects to dashboard if user does not need to change password', () => {
