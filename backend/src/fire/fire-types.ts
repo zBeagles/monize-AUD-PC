@@ -106,8 +106,19 @@ export interface FireYearRow {
   mortgageRepayment: number;
   salary: number;
   otherIncome: number;
+  /** Tax on salary and other income alone. */
   incomeTax: number;
+  /** The extra tax the outside-super investment return adds on top of that income. */
   investmentTax: number;
+  /** Outside-super investment earnings before tax. */
+  investmentGrowth: number;
+  /** Super earnings after the super earnings tax. */
+  superGrowth: number;
+  /**
+   * Each dated change's amount in this year, in the order of
+   * `inputs.adjustments`; null where the change does not apply.
+   */
+  adjustmentAmounts: (number | null)[];
   superContributions: number;
   superWithdrawals: number;
   nonSuperStart: number;
@@ -136,6 +147,8 @@ export interface FireSummary {
   ageAtFire: number | null;
   preservationAge: number;
   preservationYear: number;
+  /** The year the oldest person reaches `superMustLastToAge`. */
+  superMustLastYear: number;
   /** Outside-super balance at the start of the preservation year. */
   nonSuperAtPreservation: number | null;
   /** First year after FIRE that spending could not be funded; null if never. */

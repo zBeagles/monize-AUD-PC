@@ -1,5 +1,6 @@
 import { roundMoney, sumMoney } from "../common/round.util";
 import {
+  FireAdjustment,
   FireInputs,
   FirePhase,
   FireProjection,
@@ -67,6 +68,9 @@ export function projectFire(
   );
   const mortgageFor = (year: number): number => mortgage.get(year) ?? 0;
 
+  const adjustmentApplies = (a: FireAdjustment, year: number): boolean =>
+    year >= a.fromYear && (a.toYear === null || year <= a.toYear);
+
   const adjustmentFor = (
     kind: string,
     year: number,
@@ -77,8 +81,7 @@ export function projectFire(
         (a) =>
           a.kind === kind &&
           (person === null || a.person === person) &&
-          year >= a.fromYear &&
-          (a.toYear === null || year <= a.toYear),
+          adjustmentApplies(a, year),
       )
       .reduce((sum, a) => sum + a.amount, 0);
 
@@ -197,6 +200,11 @@ export function projectFire(
       otherIncome: roundMoney(flows.otherIncome),
       incomeTax: roundMoney(flows.incomeTax),
       investmentTax: roundMoney(flows.investmentTax),
+      investmentGrowth: roundMoney(flows.investmentGrowth),
+      superGrowth: roundMoney(flows.superGrowth),
+      adjustmentAmounts: inputs.adjustments.map((a) =>
+        adjustmentApplies(a, year) ? roundMoney(a.amount) : null,
+      ),
       superContributions: roundMoney(flows.superContributions),
       superWithdrawals: roundMoney(flows.superWithdrawals),
       nonSuperStart: roundMoney(nonSuperStart),
@@ -223,6 +231,7 @@ export function projectFire(
       ageAtFire: fireYear === null ? null : fireYear - oldestBirthYear,
       preservationAge,
       preservationYear,
+      superMustLastYear: superEndYear,
       nonSuperAtPreservation: preservationRow
         ? preservationRow.nonSuperStart
         : null,
@@ -254,6 +263,8 @@ interface YearFlows {
   otherIncome: number;
   incomeTax: number;
   investmentTax: number;
+  investmentGrowth: number;
+  superGrowth: number;
   superContributions: number;
   superWithdrawals: number;
   shortfall: number;
@@ -332,6 +343,8 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   }
 
   let investmentTaxTotal = 0;
+  let investmentGrowthTotal = 0;
+  let superGrowthTotal = 0;
   let deficit = 0;
   const mix = inputs.returnMix;
   for (let i = 0; i < count; i++) {
@@ -348,6 +361,7 @@ function yearFlows(args: YearFlowArgs): YearFlows {
       earnings * investmentTaxRate(m, mix, inputs.frankingCreditRate) +
       realisedGain * 0.5 * m;
     investmentTaxTotal += tax;
+    investmentGrowthTotal += earnings;
     const end = start + nonSuperFlow[i] + earnings - tax;
     if (end < 0) deficit += -end;
     balances.nonSuper[i] = roundMoney(Math.max(0, end));
@@ -370,6 +384,7 @@ function yearFlows(args: YearFlowArgs): YearFlows {
       Math.max(0, superStart + superNet / 2) *
       args.growth *
       (1 - inputs.superEarningsTaxRate);
+    superGrowthTotal += superEarnings;
     balances.super[i] = roundMoney(
       Math.max(0, superStart + superNet + superEarnings),
     );
@@ -380,6 +395,8 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     otherIncome: otherIncomeTotal,
     incomeTax: incomeTaxTotal,
     investmentTax: investmentTaxTotal,
+    investmentGrowth: investmentGrowthTotal,
+    superGrowth: superGrowthTotal,
     superContributions: sum(superIn),
     superWithdrawals: sum(superOut),
     shortfall,

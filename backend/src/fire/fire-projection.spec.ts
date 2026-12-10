@@ -247,6 +247,66 @@ describe("projectFire", () => {
     ]);
   });
 
+  it("reports each dated change's amount only in the years it applies", () => {
+    const inputs = single(
+      { salary: 0 },
+      {
+        annualExpenses: 10000,
+        adjustments: [
+          {
+            label: "Car",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2027,
+            toYear: 2028,
+            amount: 30000,
+          },
+          {
+            label: "Less",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2029,
+            toYear: null,
+            amount: -2000,
+          },
+        ],
+      },
+    );
+    const { years } = projectFire(inputs, 2026);
+    expect(years.slice(0, 5).map((r) => r.adjustmentAmounts)).toEqual([
+      [null, null],
+      [30000, null],
+      [30000, null],
+      [null, -2000],
+      [null, -2000],
+    ]);
+  });
+
+  it("reports the investment growth and super growth that move the balances", () => {
+    const inputs = spreadsheetExample();
+    const { years } = projectFire(inputs, 2024);
+    const first = years[0];
+    expect(first.investmentGrowth).toBeGreaterThan(0);
+    expect(first.superGrowth).toBeGreaterThan(0);
+    // Super closes on its opening balance plus net contributions plus growth.
+    expect(first.superEnd).toBeCloseTo(
+      first.superStart +
+        first.superContributions -
+        first.superWithdrawals +
+        first.superGrowth,
+      2,
+    );
+    // Income tax is on salary and other income alone; the return adds its own.
+    expect(first.incomeTax).toBeGreaterThan(0);
+    expect(first.investmentTax).toBeGreaterThan(0);
+    expect(first.investmentTax).toBeLessThan(first.investmentGrowth);
+  });
+
+  it("dates the year super must last until from the oldest person", () => {
+    const { summary } = projectFire(spreadsheetExample(), 2024);
+    expect(summary.superMustLastYear).toBe(1978 + 80);
+  });
+
   it("deflates a fixed nominal mortgage repayment and stops when it is paid off", () => {
     const inputs = single(
       { salary: 200000 },

@@ -95,6 +95,10 @@ export interface FireYearRow {
   otherIncome: number;
   incomeTax: number;
   investmentTax: number;
+  investmentGrowth: number;
+  superGrowth: number;
+  /** Each dated change's amount this year, by input order; null where it does not apply. */
+  adjustmentAmounts: (number | null)[];
   superContributions: number;
   superWithdrawals: number;
   nonSuperStart: number;
@@ -118,6 +122,7 @@ export interface FireSummary {
   ageAtFire: number | null;
   preservationAge: number;
   preservationYear: number;
+  superMustLastYear: number;
   nonSuperAtPreservation: number | null;
   fundsRunOutYear: number | null;
   fundsRunOutAge: number | null;

@@ -7,18 +7,23 @@ import { Button } from '@/components/ui/Button';
 import { CARD_CLASS } from '@/components/ui/Card';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
-import type { FireProjection } from '@/types/fire';
+import type { FireAdjustment, FireProjection } from '@/types/fire';
 
 interface FireYearTableProps {
   projection: FireProjection;
+  /** The dated changes the projection was computed with, for their sub-columns. */
+  adjustments: FireAdjustment[];
 }
 
 /** The workings, one row per year; folded away until asked for. */
-export function FireYearTable({ projection }: FireYearTableProps) {
+export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
   const t = useTranslations('fire.table');
   const { formatCurrency } = useNumberFormat();
   const [open, setOpen] = useState(false);
   const money = (v: number) => formatCurrency(v);
+  const hasChanges = adjustments.length > 0;
+  // With changes, the header is two rows: the changes' group over one sub-column each.
+  const span = hasChanges ? 2 : undefined;
 
   return (
     <section className={`${CARD_CLASS} p-4`}>
@@ -33,19 +38,36 @@ export function FireYearTable({ projection }: FireYearTableProps) {
           <table className={TABLE_CLASS}>
             <thead>
               <tr>
-                <Th>{t('columns.year')}</Th>
-                <Th>{t('columns.age')}</Th>
-                <Th>{t('columns.phase')}</Th>
-                <Th align="right">{t('columns.salary')}</Th>
-                <Th align="right">{t('columns.otherIncome')}</Th>
-                <Th align="right">{t('columns.tax')}</Th>
-                <Th align="right">{t('columns.spending')}</Th>
-                <Th align="right">{t('columns.nonSuper')}</Th>
-                <Th align="right">{t('columns.super')}</Th>
-                <Th align="right">{t('columns.bridgeRequired')}</Th>
-                <Th align="right">{t('columns.superRequired')}</Th>
-                <Th align="right">{t('columns.shortfall')}</Th>
+                <Th rowSpan={span}>{t('columns.year')}</Th>
+                <Th rowSpan={span}>{t('columns.age')}</Th>
+                <Th rowSpan={span}>{t('columns.phase')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.salary')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.otherIncome')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.incomeTax')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.investmentGrowth')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.investmentTax')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.superGrowth')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.spending')}</Th>
+                {hasChanges && (
+                  <Th colSpan={adjustments.length} align="center">
+                    {t('columns.changes')}
+                  </Th>
+                )}
+                <Th rowSpan={span} align="right">{t('columns.nonSuper')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.super')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.bridgeRequired')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.superRequired')}</Th>
+                <Th rowSpan={span} align="right">{t('columns.shortfall')}</Th>
               </tr>
+              {hasChanges && (
+                <tr>
+                  {adjustments.map((a, i) => (
+                    <Th key={i} align="right">
+                      {a.label.trim() || t('changeFallback', { number: i + 1 })}
+                    </Th>
+                  ))}
+                </tr>
+              )}
             </thead>
             <tbody className={TABLE_BODY_CLASS}>
               {projection.years.map((r) => (
@@ -59,8 +81,20 @@ export function FireYearTable({ projection }: FireYearTableProps) {
                   </Td>
                   <Td align="right">{money(r.salary)}</Td>
                   <Td align="right">{money(r.otherIncome)}</Td>
-                  <Td align="right">{money(r.incomeTax + r.investmentTax)}</Td>
+                  <Td align="right">{money(r.incomeTax)}</Td>
+                  <Td align="right">{money(r.investmentGrowth)}</Td>
+                  <Td align="right">{money(r.investmentTax)}</Td>
+                  <Td align="right">{money(r.superGrowth)}</Td>
                   <Td align="right">{money(r.expenses + r.mortgageRepayment)}</Td>
+                  {hasChanges &&
+                    adjustments.map((_a, i) => {
+                      const amount = r.adjustmentAmounts[i] ?? null;
+                      return (
+                        <Td key={i} align="right">
+                          {amount === null ? '' : money(amount)}
+                        </Td>
+                      );
+                    })}
                   <Td align="right">{money(r.nonSuperStart)}</Td>
                   <Td align="right">{money(r.superStart)}</Td>
                   <Td align="right">{money(r.bridgeRequired)}</Td>
