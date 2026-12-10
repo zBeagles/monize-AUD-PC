@@ -58,7 +58,7 @@ import {
   sumMoney,
 } from '@/lib/format';
 import { useCurrencyDecimalsVersion } from '@/hooks/useCurrencyDecimalsVersion';
-import { CheckCircleIcon, DocumentArrowDownIcon } from '@heroicons/react/24/outline';
+import { DocumentArrowDownIcon } from '@heroicons/react/24/outline';
 import { useUiStyle } from '@/hooks/useUiStyle';
 import {
   balanceRulePercents,
@@ -113,8 +113,6 @@ interface TransactionListProps {
   onPayeeFilterClick?: (payeeId: string) => void;
   onExport?: () => void;
   isExporting?: boolean;
-  /** Opens the Reconcile screen; the toolbar draws no Reconcile button without it. */
-  onReconcile?: () => void;
   startingBalance?: number;
   /**
    * Why there is no running balance, where there would otherwise have been
@@ -317,7 +315,6 @@ export function TransactionList({
   onPayeeFilterClick,
   onExport,
   isExporting,
-  onReconcile,
   startingBalance,
   startingBalanceWithheld,
   sort,
@@ -482,6 +479,17 @@ export function TransactionList({
       !(jointPermissionsByAccount?.get(tx.accountId) && !jointPermissionsByAccount.get(tx.accountId)!.canEdit),
     [jointPermissionsByAccount],
   );
+  // A row offers Reconcile only while it is not reconciled yet: never on a
+  // reconciled or void row (voiding is the form's alone), never in a closed
+  // account (its status is frozen, as the status cell is), and never where a
+  // joint grant withholds editing.
+  const canReconcileRow = useCallback(
+    (tx: Transaction) =>
+      (tx.status === TransactionStatus.UNRECONCILED || tx.status === TransactionStatus.CLEARED) &&
+      tx.account?.isClosed !== true &&
+      canEditRow(tx),
+    [canEditRow],
+  );
   // The confirm endpoint is the owner's alone. It carries no
   // `@AllowDelegate()`, so `AccountDelegateGuard` refuses it to an acting
   // delegate, and it is scoped to the caller's `user_id`, so a row someone
@@ -560,13 +568,10 @@ export function TransactionList({
     (s) => s.preferences?.lockReconciledTransactions ?? false,
   );
 
-  const handleCycleStatus = useCallback(async (transaction: Transaction) => {
-    const nextStatus = nextCycleStatus(transaction.status);
-    if (nextStatus === null) {
-      toast.error(t('list.status.voidError'));
-      return;
-    }
-
+  // Every status change from this register, whether a click on the status
+  // cell or a row's Reconcile action, goes through here, so both say the same
+  // thing and update the row the same way.
+  const applyStatus = useCallback(async (transaction: Transaction, nextStatus: TransactionStatus) => {
     try {
       const updatedTransaction = await transactionsApi.updateStatus(transaction.id, nextStatus);
       const statusLabels: Record<TransactionStatus, string> = {
@@ -606,6 +611,22 @@ export function TransactionList({
       toast.error(getErrorMessage(error, t('list.status.updateError')));
     }
   }, [onRefresh, onTransactionUpdate, reconciledLocked, t]);
+
+  const handleCycleStatus = useCallback(async (transaction: Transaction) => {
+    const nextStatus = nextCycleStatus(transaction.status);
+    if (nextStatus === null) {
+      toast.error(t('list.status.voidError'));
+      return;
+    }
+    await applyStatus(transaction, nextStatus);
+  }, [applyStatus, t]);
+
+  // The row's quick Reconcile: straight to Reconciled, whatever the cycle
+  // would have done next.
+  const handleReconcile = useCallback(
+    (transaction: Transaction) => applyStatus(transaction, TransactionStatus.RECONCILED),
+    [applyStatus],
+  );
 
   // Find the index where future transactions end and today/past begin.
   // Transactions are sorted DESC by date, so future ones come first.
@@ -936,17 +957,6 @@ export function TransactionList({
                   {t('list.sort.balanceHiddenHint')}
                 </span>
               )}
-              {onReconcile && (
-                <button
-                  type="button"
-                  onClick={onReconcile}
-                  className={`${LIST_TOOLBAR_BUTTON_CLASS} gap-1`}
-                  title={t('list.reconcile.title')}
-                >
-                  <CheckCircleIcon className="w-4 h-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">{t('list.reconcile.button')}</span>
-                </button>
-              )}
               {onExport && (
                 <button
                   onClick={onExport}
@@ -1007,6 +1017,8 @@ export function TransactionList({
           canEdit={canEditRow}
           canDelete={canDeleteRow}
           canConfirmAmount={canConfirmAmountRow}
+          onReconcile={handleReconcile}
+          canReconcile={canReconcileRow}
           categoryColorMap={categoryColorMap}
           categoryLabelMap={categoryLabelMap}
           categoryIconMap={categoryIconMap}
@@ -1376,6 +1388,7 @@ export function TransactionList({
                     onDuplicate={onDuplicate}
                     onScheduleRecurring={onScheduleRecurring}
                     onConfirmAmount={canConfirmAmountRow(transaction) ? onConfirmAmount : undefined}
+                    onReconcile={canReconcileRow(transaction) ? handleReconcile : undefined}
                     onDeleteClick={handleDeleteClick}
                     hideDelete={
                       !!jointPermissionsByAccount?.get(transaction.accountId) &&
@@ -1437,6 +1450,11 @@ export function TransactionList({
         onConfirmAmount={
           actionSheet.transaction && canConfirmAmountRow(actionSheet.transaction)
             ? onConfirmAmount
+            : undefined
+        }
+        onReconcile={
+          actionSheet.transaction && canReconcileRow(actionSheet.transaction)
+            ? handleReconcile
             : undefined
         }
         onDeleteClick={handleDeleteClick}

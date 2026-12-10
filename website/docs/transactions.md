@@ -241,11 +241,9 @@ The density button above the list (labelled with the current density) adjusts ho
 
 Transactions are paginated at 50 per page. Use the controls above and below the list to go to the first, previous, next, or last page, or type a page number. On a phone, swipe left or right to turn the page.
 
-### Exporting and Reconciling
+### Exporting
 
 **Export** saves the transactions that match your filters as a CSV file.
-
-**Reconcile**, beside it, opens the [Reconcile](accounts.md#account-reconciliation) screen. When the list is narrowed to one account that can be reconciled, the screen opens on that account; otherwise you choose the account there.
 
 ---
 
@@ -528,7 +526,7 @@ Each transaction has a reconciliation status:
 
 The status flow is typically: **Unreconciled** -> **Cleared** -> **Reconciled**
 
-Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
+Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. To reconcile a transaction in one click, use **Reconcile** in the row's actions or in the menu that opens when you right-click the transaction (in the Pebble style, it is in the panel beside the list). It is offered on unreconciled and cleared transactions you can edit. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
 
 ---
 
