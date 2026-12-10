@@ -2,14 +2,14 @@
   <img src="frontend/public/icons/monize-logo.svg" alt="Monize" width="128" height="128" />
 </p>
 
-# Monize
+# Monize Aus
 
 > [!NOTE]
-> **monizeAUD** is an Australian version of Monize, and it runs on a Windows
+> **monize Aus** is an Australian version of Monize, and it runs on a Windows
 > PC only: the app, its database and everything it needs are installed on
 > one computer, with no Docker and no server. See
 > [Install on a Windows PC](#install-on-a-windows-pc). Everything below the
-> install instructions describes upstream Monize, of which monizeAUD is a fork.
+> install instructions describes upstream Monize, of which Monize Aus is a fork.
 > [!CAUTION] 
 > This project is 100% written by AI. I've done practically zero manual changes. I am not a programmer by trade, but have dabbled in various languages over the years. This gives me high-level awareness on coding practices, but **I AM NOT SKILLED IN THE LANGUAGES USED IN THIS PRODUCT**. I have spent months prompting Claude Code for features, updates, fixes and tweaks. I have taken steps to ensure this is secure as it can be, given the constraints. I've performed numerous security audits (both AI-prompted and 3rd party) and have implemented best-practice security measures as much as I can (including 2FA and OIDC support). Every build must pass NPM audits and security scans before publishing. However, I can't personally guarantee the security of this code. **YOU HAVE BEEN WARNED**. 
 
@@ -28,14 +28,6 @@
 <td align="center"><b>Investments</b></td>
 </tr>
 </table>
-</div>
-
-A comprehensive personal finance management application built with NestJS and Next.js. Designed as a replacement for Microsoft Money and Intuit Quicken. 100% built using farm-fresh, free-range Claude Code.
-
-<div align="center">
-
-### [**Live Demo**](https://demo.monize.net) | [**Documentation**](https://www.monize.net/docs/) | [**Release Notes**](docs/release-notes/) | [**Screenshots**](#screenshots)
-
 </div>
 
 <p align="center">
