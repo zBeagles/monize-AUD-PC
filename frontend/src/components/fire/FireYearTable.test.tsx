@@ -47,3 +47,27 @@ describe('FireYearTable', () => {
     expect(within(rows[2]).getByText('$20000')).toBeInTheDocument();
   });
 });
+
+describe('FireYearTable year detail', () => {
+  it('shows every working for the year picked in the table', () => {
+    const projection = fireProjectionFixture();
+    const years = projection.years.map((r, i) =>
+      i === 1 ? { ...r, medicareLevySurcharge: 450, division293Tax: 4875, adjustmentAmounts: [30000] } : r,
+    );
+    render(<FireYearTable projection={{ ...projection, years }} adjustments={[car]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
+    // The first year is shown until another is picked.
+    expect(screen.getByRole('heading', { name: '2026 in detail (age 41)' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('row').find((r) => within(r).queryByText('2035'))!);
+    expect(screen.getByRole('heading', { name: '2035 in detail (age 50)' })).toBeInTheDocument();
+    const detail = screen.getByRole('table', { name: 'Detailed workings for 2035' });
+    const valueOf = (label: string) => within(within(detail).getByText(label).closest('tr')!).getAllByRole('cell')[1];
+    expect(valueOf('Medicare levy surcharge')).toHaveTextContent('$450');
+    expect(valueOf('Division 293 tax')).toHaveTextContent('$4875');
+    expect(valueOf('Income tax and Medicare levy')).toHaveTextContent('$550');
+    expect(valueOf('Car')).toHaveTextContent('$30000');
+    expect(valueOf('Growth after earnings tax')).toHaveTextContent('$1500');
+    expect(valueOf('Super alone is enough')).toHaveTextContent('Yes');
+  });
+});

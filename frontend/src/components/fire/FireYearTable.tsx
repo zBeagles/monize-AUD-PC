@@ -5,9 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { CARD_CLASS } from '@/components/ui/Card';
+import { HOVER_ROW_ON_CARD } from '@/components/ui/Card';
+import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from '@/components/ui/interactive-row';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
+import { useRowPress } from '@/hooks/useRowPress';
+import { FireYearDetail } from './FireYearDetail';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
-import type { FireAdjustment, FireProjection } from '@/types/fire';
+import type { FireAdjustment, FireProjection, FireYearRow } from '@/types/fire';
 
 interface FireYearTableProps {
   projection: FireProjection;
@@ -20,6 +24,12 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
   const t = useTranslations('fire.table');
   const { formatCurrency } = useNumberFormat();
   const [open, setOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState<number | null>(null);
+  // A year no longer projected (the start moved on) falls back to the first.
+  const selected =
+    projection.years.find((r) => r.year === selectedYear) ?? projection.years[0] ?? null;
+  const select = (r: FireYearRow) => setSelectedYear(r.year);
+  const { getRowHandlers } = useRowPress({ onClick: select, onOpenActions: select });
   const money = (v: number) => formatCurrency(v);
   const hasChanges = adjustments.length > 0;
   // With changes, the header is two rows: the changes' group over one sub-column each.
@@ -33,6 +43,7 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
           {open ? t('hide') : t('show')}
         </Button>
       </div>
+      {open && <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t('selectHelp')}</p>}
       {open && (
         <div className="mt-4 overflow-x-auto">
           <table className={TABLE_CLASS}>
@@ -71,7 +82,16 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
             </thead>
             <tbody className={TABLE_BODY_CLASS}>
               {projection.years.map((r) => (
-                <tr key={r.year}>
+                <tr
+                  key={r.year}
+                  {...getRowHandlers(r)}
+                  tabIndex={0}
+                  aria-current={selected?.year === r.year ? 'true' : undefined}
+                  onKeyDown={activateOnKey(() => select(r))}
+                  className={`cursor-pointer ${HOVER_ROW_ON_CARD} ${INTERACTIVE_ROW_FOCUS_CLASS} ${
+                    selected?.year === r.year ? 'bg-blue-50 dark:bg-blue-900/30' : ''
+                  }`}
+                >
                   <Td>{r.year}</Td>
                   <Td>{r.ages.join(t('ageSeparator'))}</Td>
                   <Td>
@@ -106,6 +126,7 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
           </table>
         </div>
       )}
+      {open && selected && <FireYearDetail row={selected} adjustments={adjustments} />}
     </section>
   );
 }

@@ -56,6 +56,8 @@ function row(year: number, phase: FireYearRow['phase']): FireYearRow {
     salary: phase === 'WORKING' ? 120000 : 0,
     otherIncome: 0,
     incomeTax: 1000,
+    medicareLevySurcharge: 0,
+    division293Tax: 0,
     investmentTax: 100,
     investmentGrowth: 2000,
     superGrowth: 1500,
@@ -95,5 +97,7 @@ export function fireProjectionFixture(overrides: Partial<FireProjection['summary
       ...overrides,
     },
     years: [row(2026, 'WORKING'), row(2035, 'BRIDGING'), row(2045, 'SUPER_ACCESSIBLE')],
+    linkedBalances: [{ nonSuper: 0, super: 0 }],
+    currency: 'AUD',
   };
 }
