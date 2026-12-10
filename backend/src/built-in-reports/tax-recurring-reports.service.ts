@@ -172,7 +172,8 @@ export class TaxRecurringReportsService {
    * the user's `financialYearStartMonth` and is named by the calendar year it
    * ends in (FY2026 with a July start is 2025-07-01 to 2026-06-30); omitted,
    * it is the financial year today falls in. A category counts as deductible
-   * when it or its parent carries `taxDeductible`.
+   * when it or an ancestor carries `taxDeductible`, and is left out of the
+   * summary altogether when it or an ancestor carries `taxExcluded`.
    */
   async getTaxSummary(
     userId: string,
@@ -248,13 +249,16 @@ export class TaxRecurringReportsService {
     );
     const categoryMap = new Map(categories.map((c) => [c.id, c]));
 
-    // Deductible is the user's call, per category: its own flag or any
-    // ancestor's. Never guessed from the category's name.
-    const isDeductible = (category: Category | null | undefined): boolean => {
+    // Deductible and excluded are the user's call, per category: its own
+    // flag or any ancestor's. Never guessed from the category's name.
+    const inheritsFlag = (
+      category: Category | null | undefined,
+      flag: "taxDeductible" | "taxExcluded",
+    ): boolean => {
       const seen = new Set<string>();
       let current = category ?? undefined;
       while (current && !seen.has(current.id)) {
-        if (current.taxDeductible) return true;
+        if (current[flag]) return true;
         seen.add(current.id);
         current = current.parentId
           ? categoryMap.get(current.parentId)
@@ -287,6 +291,14 @@ export class TaxRecurringReportsService {
     >();
 
     rawResults.forEach((row) => {
+      // A tax-excluded category is in no list and no total: not taxable
+      // income, not an expense, not a deduction. Checked before conversion, so
+      // a missing rate on a row the report leaves out withholds nothing.
+      if (
+        row.category_id &&
+        inheritsFlag(categoryMap.get(row.category_id), "taxExcluded")
+      )
+        return;
       const amount = convert(
         // An aggregate in the row's own currency, read before conversion: a coin's
         // sum keeps its stored 8 places (MONEY_SCALE, lossless; a fiat figure reads
@@ -316,7 +328,7 @@ export class TaxRecurringReportsService {
         row.category_id ?? (amount < 0 ? "null:spend" : "null:income");
       const entry = netByCategory.get(key) ?? {
         name: catName,
-        deductible: isDeductible(category),
+        deductible: inheritsFlag(category, "taxDeductible"),
         categoryType: categoryTypeOfOrUndefined(category),
         net: new FxAggregate(),
       };

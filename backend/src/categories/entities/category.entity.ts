@@ -69,6 +69,13 @@ export class Category {
   @Column({ name: "tax_deductible", type: "boolean", default: false })
   taxDeductible: boolean;
 
+  /**
+   * Left out of the Tax Summary report altogether: neither taxable income nor
+   * an expense or deduction. A subcategory of a flagged parent is too.
+   */
+  @Column({ name: "tax_excluded", type: "boolean", default: false })
+  taxExcluded: boolean;
+
   @Column({ name: "is_system", default: false })
   isSystem: boolean;
 
