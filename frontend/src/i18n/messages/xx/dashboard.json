@@ -416,7 +416,10 @@
   "cashFlowForecast": {
     "title": "[XX-Cash Flow Forecast-XX]",
     "period": "[XX-Forecast period-XX]",
-    "loadFailed": "[XX-Couldn't load the transactions already dated after today, so the forecast can't be shown. Reload the dashboard to try again.-XX]"
+    "loadFailed": "[XX-Couldn't load the transactions already dated after today, so the forecast can't be shown. Reload the dashboard to try again.-XX]",
+    "accountTypes": "[XX-Account types-XX]",
+    "allAccountTypes": "[XX-All account types-XX]",
+    "noMatchingAccounts": "[XX-None of your open accounts is of the chosen account types. Choose other types in the settings.-XX]"
   },
   "gettingStarted": {
     "title": "[XX-Getting Started-XX]",
