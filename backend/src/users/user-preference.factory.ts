@@ -32,8 +32,8 @@ export function buildDefaultPreferences(
 ): UserPreference {
   const preferences = new UserPreference();
   preferences.userId = userId;
-  preferences.defaultCurrency = "USD";
-  preferences.dateFormat = "browser";
+  preferences.defaultCurrency = "AUD";
+  preferences.dateFormat = "DD/MM/YYYY";
   preferences.numberFormat = "browser";
   preferences.theme = "system";
   preferences.timezone = "browser";
