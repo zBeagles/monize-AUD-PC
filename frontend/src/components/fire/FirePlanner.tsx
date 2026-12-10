@@ -1,13 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageLayout } from '@/components/layout/PageLayout';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useFinancialToday } from '@/hooks/useFinancialToday';
+import { accountsApi } from '@/lib/accounts';
 import { fireApi, returnMixIsComplete } from '@/lib/fire';
+import type { Account } from '@/types/account';
 import { getErrorMessage } from '@/lib/errors';
 import { createLogger } from '@/lib/logger';
 import type { FireInputs, FireProjection, FireScenario } from '@/types/fire';
@@ -22,6 +25,15 @@ import { FireTaxSection } from './FireTaxSection';
 import { FireYearTable } from './FireYearTable';
 
 const logger = createLogger('FirePlanner');
+
+/**
+ * The server's own words when it refused the inputs (a 400, such as an
+ * account it cannot value); null for a failure that says nothing about them.
+ */
+function refusalReason(error: unknown): string | null {
+  if (!isAxiosError(error) || error.response?.status !== 400) return null;
+  return getErrorMessage(error, '') || null;
+}
 
 /** How long typing pauses before the projection is recomputed. */
 const PROJECTION_DEBOUNCE_MS = 400;
@@ -44,6 +56,8 @@ interface ProjectionState {
   inputs: FireInputs;
   projection: FireProjection | null;
   failed: boolean;
+  /** The server's reason when it refused, such as an account it cannot value. */
+  message: string | null;
 }
 
 /**
@@ -61,6 +75,24 @@ export function FirePlanner() {
   const [draft, setDraft] = useState<FireInputs | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [result, setResult] = useState<ProjectionState | null>(null);
+  const [accounts, setAccounts] = useState<Account[] | null>(null);
+
+  // The account pickers are extra: a failed load leaves them disabled and
+  // says so, while the typed amounts keep working.
+  useEffect(() => {
+    let cancelled = false;
+    accountsApi
+      .getAll(true)
+      .then((list) => {
+        if (!cancelled) setAccounts(list);
+      })
+      .catch((error) => {
+        if (!cancelled) logger.error(error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -96,12 +128,12 @@ export function FirePlanner() {
       fireApi
         .project(draft)
         .then((projection) => {
-          if (!cancelled) setResult({ key, inputs, projection, failed: false });
+          if (!cancelled) setResult({ key, inputs, projection, failed: false, message: null });
         })
         .catch((error) => {
           if (cancelled) return;
           logger.error(error);
-          setResult({ key, inputs, projection: null, failed: true });
+          setResult({ key, inputs, projection: null, failed: true, message: refusalReason(error) });
         });
     }, PROJECTION_DEBOUNCE_MS);
     return () => {
@@ -162,7 +194,7 @@ export function FirePlanner() {
               </p>
             ) : result?.failed && !stale ? (
               <p className="text-sm text-red-600 dark:text-red-400" role="alert">
-                {t('projectionFailed')}
+                {result.message ?? t('projectionFailed')}
               </p>
             ) : projection ? (
               <div className={stale ? 'opacity-60 transition-opacity motion-reduce:transition-none' : ''}>
@@ -174,10 +206,16 @@ export function FirePlanner() {
             ) : (
               <LoadingSpinner text={t('projecting')} />
             )}
-            <FirePeopleSection inputs={draft} onChange={setDraft} newPerson={defaults.people[0]} />
+            <FirePeopleSection
+              inputs={draft}
+              onChange={setDraft}
+              newPerson={defaults.people[0]}
+              accounts={accounts}
+              linkedBalances={projection && !stale ? projection.linkedBalances : null}
+            />
             <FireAssumptionsSection inputs={draft} onChange={setDraft} />
             <FireAdjustmentsSection inputs={draft} onChange={setDraft} startYear={startYear} />
-            <FireTaxSection inputs={draft} onChange={setDraft} />
+            <FireTaxSection inputs={draft} onChange={setDraft} defaults={defaults} />
             {projection && result && <FireYearTable projection={projection} adjustments={result.inputs.adjustments} />}
           </>
         )}
