@@ -109,7 +109,7 @@ describe('LoginPage', () => {
     render(<LoginPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Sign in to Monize AUD')).toBeInTheDocument();
+      expect(screen.getByText('Sign in to Monize Aus')).toBeInTheDocument();
     });
   });
 

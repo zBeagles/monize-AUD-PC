@@ -108,11 +108,11 @@ describe('ResetPasswordPage', () => {
     expect(screen.getByText('Enter your new password below.')).toBeInTheDocument();
   });
 
-  it('renders the Monize AUD logo', async () => {
+  it('renders the Monize Aus logo', async () => {
     await act(async () => {
       render(<ResetPasswordPage />);
     });
-    expect(screen.getByAltText('Monize AUD')).toBeInTheDocument();
+    expect(screen.getByAltText('Monize Aus')).toBeInTheDocument();
   });
 
   it('renders the new password field when token is present', async () => {

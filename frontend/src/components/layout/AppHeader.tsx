@@ -334,13 +334,13 @@ export function AppHeader() {
             >
               <Image
                 src="/icons/monize-logo-transparent.svg"
-                alt="Monize AUD"
+                alt="Monize Aus"
                 width={32}
                 height={32}
                 className="ui-wordmark-logo rounded"
                 priority
               />
-              <span className="hidden xl:inline">Monize AUD</span>
+              <span className="hidden xl:inline">Monize Aus</span>
             </button>
             {(!isDelegateView ||
               visibleNavLinks.length > 0 ||
