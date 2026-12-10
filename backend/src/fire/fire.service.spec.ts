@@ -1,0 +1,181 @@
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from "@nestjs/common";
+import { FireService, assertCoherent } from "./fire.service";
+import { FireScenario } from "./entities/fire-scenario.entity";
+import { defaultFireInputs } from "./fire-defaults";
+import { FireInputs } from "./fire-types";
+import { createScopedDbMocks } from "../test-helpers/scoped-db-testing";
+
+jest.mock("../common/db/scoped-db", () =>
+  jest.requireActual("../test-helpers/scoped-db-testing").scopedDbMockModule(),
+);
+
+describe("FireService", () => {
+  let service: FireService;
+  let repo: Record<string, jest.Mock>;
+  let queryBuilder: Record<string, jest.Mock>;
+  const userId = "user-1";
+  const inputs = defaultFireInputs();
+  const scenario = {
+    id: "scenario-1",
+    userId,
+    name: "Plan A",
+    inputs,
+  } as FireScenario;
+
+  beforeEach(() => {
+    queryBuilder = {
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getOne: jest.fn().mockResolvedValue(null),
+    };
+    repo = {
+      find: jest.fn().mockResolvedValue([scenario]),
+      findOne: jest.fn().mockResolvedValue(scenario),
+      create: jest.fn((v) => v),
+      save: jest.fn(async (v) => ({ id: "new", ...v })),
+      update: jest.fn(),
+      delete: jest.fn(),
+      createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
+    };
+    const { dataSource } = createScopedDbMocks([[FireScenario, repo]]);
+    service = new FireService(dataSource as never);
+  });
+
+  it("returns the defaults", () => {
+    expect(service.defaults()).toEqual(defaultFireInputs());
+  });
+
+  it("projects from the current calendar year", () => {
+    const result = service.project(inputs, new Date(2031, 5, 1));
+    expect(result.summary.startYear).toBe(2031);
+    expect(result.years[0].year).toBe(2031);
+  });
+
+  it("lists the owner's scenarios by name", async () => {
+    await expect(service.findAll(userId)).resolves.toEqual([scenario]);
+    expect(repo.find).toHaveBeenCalledWith({
+      where: { userId },
+      order: { name: "ASC" },
+    });
+  });
+
+  it("refuses a scenario the owner does not have", async () => {
+    repo.findOne.mockResolvedValue(null);
+    await expect(service.findOne(userId, "missing")).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(repo.findOne).toHaveBeenCalledWith({
+      where: { id: "missing", userId },
+    });
+  });
+
+  it("creates a scenario owned by the caller", async () => {
+    const created = await service.create(userId, { name: "Plan B", inputs });
+    expect(created).toEqual({ id: "new", userId, name: "Plan B", inputs });
+  });
+
+  it("refuses a duplicate name before writing", async () => {
+    queryBuilder.getOne.mockResolvedValue(scenario);
+    await expect(
+      service.create(userId, { name: "plan a", inputs }),
+    ).rejects.toThrow(ConflictException);
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it("refuses incoherent inputs before writing", async () => {
+    const bad = {
+      ...inputs,
+      returnMix: { ...inputs.returnMix, unrealisedGains: 0.9 },
+    };
+    await expect(
+      service.create(userId, { name: "Bad", inputs: bad }),
+    ).rejects.toThrow(BadRequestException);
+    expect(repo.save).not.toHaveBeenCalled();
+  });
+
+  it("updates only the fields sent, ignoring its own name", async () => {
+    const result = await service.update(userId, "scenario-1", {
+      name: "Plan A2",
+    });
+    expect(queryBuilder.andWhere).toHaveBeenCalledWith(
+      "scenario.id <> :exceptId",
+      { exceptId: "scenario-1" },
+    );
+    expect(repo.update).toHaveBeenCalledWith(
+      { id: "scenario-1", userId },
+      { name: "Plan A2" },
+    );
+    expect(result.name).toBe("Plan A2");
+  });
+
+  it("does not write an update that changes nothing", async () => {
+    await service.update(userId, "scenario-1", {});
+    expect(repo.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses to update another owner's scenario before writing", async () => {
+    repo.findOne.mockResolvedValue(null);
+    await expect(service.update(userId, "other", { inputs })).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(repo.update).not.toHaveBeenCalled();
+  });
+
+  it("deletes an owned scenario and refuses a missing one", async () => {
+    await service.remove(userId, "scenario-1");
+    expect(repo.delete).toHaveBeenCalledWith({ id: "scenario-1", userId });
+    repo.findOne.mockResolvedValue(null);
+    repo.delete.mockClear();
+    await expect(service.remove(userId, "x")).rejects.toThrow(
+      NotFoundException,
+    );
+    expect(repo.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("assertCoherent", () => {
+  const base = defaultFireInputs();
+  const withAdjustment = (
+    adjustment: Partial<FireInputs["adjustments"][number]>,
+  ): FireInputs => ({
+    ...base,
+    adjustments: [
+      {
+        label: "x",
+        kind: "SALARY",
+        person: 0,
+        fromYear: 2030,
+        toYear: null,
+        amount: 1,
+        ...adjustment,
+      },
+    ],
+  });
+
+  it("accepts the defaults", () => {
+    expect(() => assertCoherent(base)).not.toThrow();
+  });
+
+  it("refuses an income change for a person not in the scenario", () => {
+    expect(() => assertCoherent(withAdjustment({ person: 1 }))).toThrow(
+      BadRequestException,
+    );
+    // An expense belongs to the household, whatever person it names.
+    expect(() =>
+      assertCoherent(withAdjustment({ person: 1, kind: "EXPENSE" })),
+    ).not.toThrow();
+  });
+
+  it("refuses a change that ends before it starts", () => {
+    expect(() => assertCoherent(withAdjustment({ toYear: 2029 }))).toThrow(
+      BadRequestException,
+    );
+    expect(() =>
+      assertCoherent(withAdjustment({ toYear: 2030 })),
+    ).not.toThrow();
+  });
+});

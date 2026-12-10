@@ -1,0 +1,145 @@
+import {
+  FireInputs,
+  FirePersonInputs,
+  FireReturnMix,
+  FireTaxBracket,
+} from "./fire-types";
+
+/**
+ * Tax and age helpers for the FIRE projection (docs/specs/fire-projection.md).
+ * Pure functions over the owner's own brackets and rates; nothing here is a
+ * legislated constant except the preservation-age table, which is fixed by
+ * law for the birth dates it covers and can be overridden per person.
+ */
+
+/** Real rate per the Fisher equation: (1 + nominal) / (1 + inflation) - 1. */
+export function realRate(nominal: number, inflation: number): number {
+  return (1 + nominal) / (1 + inflation) - 1;
+}
+
+/** The brackets in ascending threshold order, without mutating the input. */
+function sortedBrackets(brackets: FireTaxBracket[]): FireTaxBracket[] {
+  return [...brackets].sort((a, b) => a.threshold - b.threshold);
+}
+
+/**
+ * Tax on `taxable`: each bracket's rate on the slice above its threshold up to
+ * the next one, plus the Medicare levy on the whole income once any tax is
+ * payable (the levy's low-income phase-in is not modelled).
+ */
+export function incomeTax(
+  taxable: number,
+  brackets: FireTaxBracket[],
+  medicareLevyRate: number,
+): number {
+  if (taxable <= 0) return 0;
+  const ordered = sortedBrackets(brackets);
+  let tax = 0;
+  for (const [index, bracket] of ordered.entries()) {
+    const next = ordered[index + 1];
+    const top = next ? Math.min(taxable, next.threshold) : taxable;
+    if (top > bracket.threshold) {
+      tax += (top - bracket.threshold) * bracket.rate;
+    }
+  }
+  return tax > 0 ? tax + taxable * medicareLevyRate : 0;
+}
+
+/** The rate on the next dollar of `taxable`, including the Medicare levy. */
+export function marginalRate(
+  taxable: number,
+  brackets: FireTaxBracket[],
+  medicareLevyRate: number,
+): number {
+  let rate = 0;
+  for (const bracket of sortedBrackets(brackets)) {
+    if (taxable > bracket.threshold) rate = bracket.rate;
+  }
+  return rate > 0 ? rate + medicareLevyRate : 0;
+}
+
+/**
+ * The tax rate on one dollar of portfolio return at marginal rate `m`:
+ * franked dividends carry a credit at the company rate (a negative result is a
+ * refund), discount-eligible gains are taxed on half, and unrealised gains are
+ * not taxed until sold.
+ */
+export function investmentTaxRate(
+  m: number,
+  mix: FireReturnMix,
+  frankingCreditRate: number,
+): number {
+  return (
+    mix.frankedDividends * (m - frankingCreditRate) +
+    mix.unfrankedIncome * m +
+    mix.discountedGains * m * 0.5 +
+    mix.undiscountedGains * m
+  );
+}
+
+/** The share of a year's return that is taxable in that year. */
+export function realisedShare(mix: FireReturnMix): number {
+  return 1 - mix.unrealisedGains;
+}
+
+/**
+ * Concessional contributions tax: `rate` on the contributions within the cap.
+ * The projection never contributes above the cap, so excess contributions tax
+ * does not arise.
+ */
+export function contributionsTax(
+  concessional: number,
+  inputs: Pick<FireInputs, "contributionsTaxRate">,
+): number {
+  return concessional * inputs.contributionsTaxRate;
+}
+
+export function birthYear(person: FirePersonInputs): number {
+  return Number(person.birthDate.slice(0, 4));
+}
+
+/**
+ * Preservation age by date of birth (SIS Regulations 1994, reg 6.01):
+ * 55 before 1 July 1960, rising one year per year of birth to 60 for anyone
+ * born after 30 June 1964.
+ */
+export function preservationAgeFor(birthDate: string): number {
+  const steps: Array<[string, number]> = [
+    ["1960-07-01", 55],
+    ["1961-07-01", 56],
+    ["1962-07-01", 57],
+    ["1963-07-01", 58],
+    ["1964-07-01", 59],
+  ];
+  for (const [before, age] of steps) {
+    if (birthDate < before) return age;
+  }
+  return 60;
+}
+
+export function preservationAgeOf(person: FirePersonInputs): number {
+  return person.preservationAgeOverride ?? preservationAgeFor(person.birthDate);
+}
+
+/** Index of the oldest person: the household reaches super through them. */
+export function oldestIndex(people: FirePersonInputs[]): number {
+  let oldest = 0;
+  for (const [index, person] of people.entries()) {
+    if (person.birthDate < people[oldest].birthDate) oldest = index;
+  }
+  return oldest;
+}
+
+/**
+ * Annual repayment on an amortising loan: the PMT of `balance` over `years`
+ * at `rate`, end of period.
+ */
+export function annualRepayment(
+  balance: number,
+  rate: number,
+  years: number,
+): number {
+  if (balance <= 0 || years <= 0) return 0;
+  if (rate === 0) return balance / years;
+  return (balance * rate) / (1 - Math.pow(1 + rate, -years));
+}
