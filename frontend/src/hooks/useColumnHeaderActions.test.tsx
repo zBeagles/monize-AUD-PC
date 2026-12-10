@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, render, renderHook, screen, fireEvent } from '@/test/render';
+import { render, renderHook, screen, fireEvent } from '@/test/render';
 import { useColumnHeaderActions } from './useColumnHeaderActions';
 import { SortableHeader } from '@/components/ui/SortableHeader';
 
@@ -80,22 +80,6 @@ describe('useColumnHeaderActions', () => {
 
     expect(onHide).toHaveBeenCalledExactlyOnceWith('refNumber');
     expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('opens the sheet on a press held past the long-press delay, without sorting', () => {
-    vi.useFakeTimers();
-    const { header, onHeaderClick } = setup();
-
-    fireEvent.mouseDown(header('Status'), { button: 0 });
-    act(() => {
-      vi.advanceTimersByTime(800);
-    });
-    fireEvent.mouseUp(header('Status'));
-    // The click that trails the release is the long-press's, not a sort.
-    fireEvent.click(header('Status'));
-
-    expect(screen.getByRole('dialog')).toHaveTextContent('Status');
-    expect(onHeaderClick).not.toHaveBeenCalled();
   });
 
   it('passes a plain click on a hideable header through as a sort, once', () => {

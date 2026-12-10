@@ -4,19 +4,18 @@ import { useCallback, useRef, useState } from 'react';
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { RoundAddButton } from '@/components/ui/RoundAddButton';
 import { HOVER_ROW_ON_CARD } from '@/components/ui/Card';
-import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
+import { usePageAddActionStore } from '@/store/pageAddActionStore';
 
 const MENU_ITEM_CLASS = `${HOVER_ROW_ON_CARD} w-full px-4 py-2 text-left text-sm text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 dark:text-gray-300`;
 
 /**
- * The "+" a desktop's pinned page bar carries: the very action the page
- * registered for the mobile tab bar's add button (`useMobileAddAction`), so
- * the two can never offer different things. A page whose "new" button is a
- * menu (`useMobileAddChoices`) gets the same choices as a small menu under
+ * The "+" the pinned page bar carries: the action the page registered with
+ * `usePageAddAction`, the same one its header button runs. A page whose "new" button is a
+ * menu (`usePageAddChoices`) gets the same choices as a small menu under
  * the button. A page that registered nothing draws no button.
  */
 export function FloatingAddButton() {
-  const action = useMobileAddActionStore((s) => s.action);
+  const action = usePageAddActionStore((s) => s.action);
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);

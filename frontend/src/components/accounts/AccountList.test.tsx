@@ -2840,7 +2840,7 @@ describe('AccountList', () => {
     });
   });
 
-  describe('long-press context menu', () => {
+  describe('right-click context menu', () => {
     let mockPush: ReturnType<typeof vi.fn>;
 
     beforeEach(() => {
@@ -2860,10 +2860,10 @@ describe('AccountList', () => {
         <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
       );
 
-      // Simulate long press: mouseDown triggers timer, we advance past 750ms
+      // Open the row's action sheet with a right-click
       const row = screen.getByText(account.name).closest('tr')!;
-      fireEvent.mouseDown(row);
-      // Advance timers by 800ms to trigger long press
+      fireEvent.contextMenu(row);
+      
       act(() => {
         vi.advanceTimersByTime(800);
       });
@@ -2877,7 +2877,7 @@ describe('AccountList', () => {
       vi.useRealTimers();
     });
 
-    it('opens context menu after long press and shows account name', () => {
+    it('opens context menu on a right-click and shows account name', () => {
       const account = createAccount({ name: 'Test Account' });
       openContextMenu(account);
 
@@ -3049,7 +3049,7 @@ describe('AccountList', () => {
       );
 
       const cashRow = screen.getByText('Inv Cash Acct').closest('tr')!;
-      fireEvent.mouseDown(cashRow);
+      fireEvent.contextMenu(cashRow);
       act(() => { vi.advanceTimersByTime(800); });
 
       const invCashTexts = screen.getAllByText('Inv. Cash');
@@ -3095,120 +3095,6 @@ describe('AccountList', () => {
       }
     });
 
-    it('long press does not fire after touch move exceeds threshold', () => {
-      const account = createAccount({ name: 'Move Account' });
-
-      render(
-        <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
-      );
-
-      const row = screen.getByText('Move Account').closest('tr')!;
-
-      // Start touch at position (100, 100)
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 100, clientY: 100 }],
-      });
-
-      // Move more than 10px — should cancel long press
-      fireEvent.touchMove(row, {
-        touches: [{ clientX: 120, clientY: 100 }],
-      });
-
-      act(() => { vi.advanceTimersByTime(800); });
-
-      // Context menu should NOT appear because touch moved too far
-      expect(screen.queryByText('View Transactions')).not.toBeInTheDocument();
-    });
-
-    it('long press fires via touch start without movement', () => {
-      const account = createAccount({ name: 'Touch Account' });
-
-      render(
-        <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
-      );
-
-      const row = screen.getByText('Touch Account').closest('tr')!;
-
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 50, clientY: 50 }],
-      });
-
-      act(() => { vi.advanceTimersByTime(800); });
-
-      // Context menu should appear
-      expect(screen.getByText('View Transactions')).toBeInTheDocument();
-    });
-
-    it('long press end clears the timer before context menu fires', () => {
-      const account = createAccount({ name: 'Cancel Press Account' });
-
-      render(
-        <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
-      );
-
-      const row = screen.getByText('Cancel Press Account').closest('tr')!;
-      fireEvent.mouseDown(row);
-      // Release before 750ms
-      fireEvent.mouseUp(row);
-      act(() => { vi.advanceTimersByTime(800); });
-
-      // No context menu should appear
-      expect(screen.queryByText('View Transactions')).not.toBeInTheDocument();
-    });
-
-    it('row click is suppressed when long press was triggered', () => {
-      const account = createAccount({ id: 'acc-x', name: 'Long Press Acct' });
-      openContextMenu(account);
-
-      // The account name appears in both the table row and the open context menu dialog.
-      // Get the row itself via the account row (tr) in the tbody.
-      const nameSpan = screen.getAllByText('Long Press Acct')[0]; // first occurrence is in the table row
-      const row = nameSpan.closest('tr')!;
-      fireEvent.click(row);
-
-      // Navigation should NOT happen since the long press already triggered
-      expect(mockPush).not.toHaveBeenCalled();
-    });
-
-    it('long press without touch event (no touches array) sets touchStartPos to null', () => {
-      const account = createAccount({ name: 'Mouse Press Account' });
-
-      render(
-        <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
-      );
-
-      const row = screen.getByText('Mouse Press Account').closest('tr')!;
-      // mouseDown fires handleLongPressStart without a touch event
-      fireEvent.mouseDown(row);
-      act(() => { vi.advanceTimersByTime(800); });
-
-      // Context menu should still appear (touchStartPos stays null, no movement cancellation)
-      expect(screen.getByText('View Transactions')).toBeInTheDocument();
-    });
-
-    it('touch move within threshold does not cancel long press', () => {
-      const account = createAccount({ name: 'Small Move Account' });
-
-      render(
-        <AccountList accounts={[account]} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} />
-      );
-
-      const row = screen.getByText('Small Move Account').closest('tr')!;
-
-      fireEvent.touchStart(row, {
-        touches: [{ clientX: 100, clientY: 100 }],
-      });
-
-      // Move only 5px — within 10px threshold
-      fireEvent.touchMove(row, {
-        touches: [{ clientX: 105, clientY: 100 }],
-      });
-
-      act(() => { vi.advanceTimersByTime(800); });
-
-      // Context menu should still appear
-      expect(screen.getByText('View Transactions')).toBeInTheDocument();
-    });
   });
 
   describe('additional account type coverage', () => {

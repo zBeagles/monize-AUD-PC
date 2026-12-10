@@ -41,7 +41,7 @@ Monize supports 11 account types:
 ## Creating an Account
 
 1. Navigate to **Accounts** from the top navigation bar
-2. Click **+ New Account** (on a phone or tablet, tap the **+** button in the bar at the bottom of the screen)
+2. Click **+ New Account**
 3. Fill in the **New Account** form:
 
 ![The New Account form](images/create-account-form.png)

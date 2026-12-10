@@ -35,7 +35,7 @@ A `?` button beside the avatar opens a menu:
 - Report an issue, Discussions (the links `HelpSection` already has, from
   `frontend/src/lib/github.ts`)
 
-On phones the same entries go in `MobileNavDrawer`, not behind a hover. The
+On phones the same entries go in `NavDrawer`, not behind a hover. The
 menu reuses the app's existing dropdown pattern. Search for the account menu's
 component before writing one.
 

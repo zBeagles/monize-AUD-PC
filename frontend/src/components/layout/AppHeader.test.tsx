@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@/test/render';
 import { AppHeader } from './AppHeader';
-import { useMobileChromeStore } from '@/store/mobileChromeStore';
+import { useHeaderChromeStore } from '@/store/headerChromeStore';
 import { useCommandPaletteStore } from '@/store/commandPaletteStore';
 import toast from 'react-hot-toast';
 import { endSignOut, isSigningOut } from '@/lib/logout-state';
@@ -12,7 +12,7 @@ vi.mock('next/image', () => ({
 }));
 
 function openDrawer() {
-  act(() => useMobileChromeStore.getState().setDrawerOpen(true));
+  act(() => useHeaderChromeStore.getState().setDrawerOpen(true));
 }
 
 // Track router.push calls
@@ -92,7 +92,7 @@ vi.mock('@/components/notifications/NotificationBell', () => ({
 
 describe('AppHeader', () => {
   beforeEach(() => {
-    useMobileChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
+    useHeaderChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
     vi.clearAllMocks();
     window.sessionStorage.clear();
     mockPathname = '/dashboard';

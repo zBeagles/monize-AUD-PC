@@ -8,8 +8,6 @@ import { DelegationBanner } from './DelegationBanner';
 import { BackendDownBanner } from './BackendDownBanner';
 import { DemoModeBanner } from './DemoModeBanner';
 import { HttpWarningBanner } from './HttpWarningBanner';
-import { SwipeIndicator } from './SwipeIndicator';
-import { MobileTabBar } from './MobileTabBar';
 import { PushEnableBanner } from './PushEnableBanner';
 import { ShareStashSweeper } from '@/components/share/ShareStashSweeper';
 import { UpdateAvailableBanner } from './UpdateAvailableBanner';
@@ -20,7 +18,6 @@ import { HelpSearchShortcut } from '@/components/help/HelpSearchShortcut';
 import { CommandPaletteShortcut } from '@/components/command-palette/CommandPaletteShortcut';
 import { KeyboardShortcutsHost } from '@/components/help/KeyboardShortcutsHost';
 import { useHelpStore } from '@/store/helpStore';
-import { useSwipeNavigation } from '@/hooks/useSwipeNavigation';
 import { useScrollToTopOnNavigation } from '@/hooks/useScrollToTopOnNavigation';
 import { usePushResumeOnSignIn } from '@/hooks/usePushResumeOnSignIn';
 import { useShellNotificationBridge } from '@/hooks/useShellNotificationBridge';
@@ -28,15 +25,14 @@ import { cn } from '@/lib/utils';
 
 const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/setup-2fa', '/change-password'];
 
-interface SwipeShellProps {
+interface AppShellProps {
   children: ReactNode;
   httpsHeadersActive?: boolean;
 }
 
-export function SwipeShell({ children, httpsHeadersActive = false }: SwipeShellProps) {
+export function AppShell({ children, httpsHeadersActive = false }: AppShellProps) {
   const pathname = usePathname();
-  const { contentRef, currentIndex, totalPages, isSwipePage } = useSwipeNavigation();
-  // Land at the top of the page on forward tab/swipe navigation so the
+  // Land at the top of the page on forward navigation so the
   // title and action buttons are always in view. Back/Forward keep their
   // restored scroll position.
   useScrollToTopOnNavigation();
@@ -92,12 +88,7 @@ export function SwipeShell({ children, httpsHeadersActive = false }: SwipeShellP
       {/* Renders nothing: the stash lifetime sweep, all that is left of the
           share inbox banner that used to sit here. */}
       <ShareStashSweeper />
-      <SwipeIndicator currentIndex={currentIndex} totalPages={totalPages} isSwipePage={isSwipePage} />
-      {/* Keeps a page's last row clear of the fixed tab bar. */}
-      <div ref={contentRef} className="pb-(--tab-bar-space)">
-        {children}
-      </div>
-      <MobileTabBar />
+      {children}
       <AiChatBubble />
       <HelpPanelLoader />
       <HelpSearchShortcut />

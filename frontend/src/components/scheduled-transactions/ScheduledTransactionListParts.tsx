@@ -23,7 +23,7 @@ import type { RowAction } from '@/components/ui/row-actions/rowAction';
  * pill baselines, and those baselines are keyed PER FILE -- so everything that
  * spells one of them (the row `<tr>`, the category / auto-post / due-status /
  * "modified" chips) stays in that file, and only these fingerprint-free pieces
- * live here. That is also why this file exists at all: the phone card branch
+ * live here. That is also why this file exists at all: the narrow-window card branch
  * would otherwise take the list past the repo's 800-line ceiling.
  */
 
@@ -55,7 +55,7 @@ export interface ScheduledActionHandlers {
 /**
  * Builds the standard row actions for a scheduled transaction. Shared by the
  * desktop `RowActions` cell and the mobile `RowActionSheet` -- which is also
- * what makes the phone card's dropped Actions column safe: the long-press and
+ * what makes the narrow-window card's dropped Actions column safe: the right-click and
  * right-click sheet offers exactly these.
  */
 export function buildScheduledActions(
@@ -120,7 +120,7 @@ export interface DueDateStatus {
 /**
  * Whether an occurrence is overdue, due today or due soon -- one decision, read
  * by the tier row (twice: the phone sub-line under the name and the Schedule
- * cell) and by the phone card. It answers `null` for a date far enough out that
+ * cell) and by the narrow-window card. It answers `null` for a date far enough out that
  * the list says nothing about it, which is a known state rather than an unknown
  * one.
  *

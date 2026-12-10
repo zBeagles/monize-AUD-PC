@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import { render, screen, waitFor, fireEvent, act, within } from '@/test/render';
 import { stubCollapsingTitle } from '@/test/collapsing-title';
 import InvestmentsPage from './page';
-import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
+import { usePageAddActionStore } from '@/store/pageAddActionStore';
 
 // --- next/navigation (must be before other mocks that may import it) ---
 const mockRouterPush = vi.fn();
@@ -814,7 +814,7 @@ describe('InvestmentsPage', () => {
 
     it("offers the mobile add button both kinds of transaction, as the header menu does", async () => {
       await renderPage();
-      const action = useMobileAddActionStore.getState().action;
+      const action = usePageAddActionStore.getState().action;
       expect(action?.label).toBe('New Transaction');
       const choices = action?.choices?.() ?? [];
       expect(choices.map((c) => c.label)).toEqual(['Investment Transaction', 'Cash Transaction']);

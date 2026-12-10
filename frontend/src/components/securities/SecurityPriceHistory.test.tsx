@@ -569,19 +569,16 @@ describe('SecurityPriceHistory', () => {
 
   });
 
-  describe('mobile long-press actions', () => {
-    // The actions column is CSS-hidden below the sm breakpoint, so on a phone
-    // the row's only route to edit/delete is a press-and-hold.
-    async function longPressFirstRow() {
+  describe('right-click actions', () => {
+    // The actions column is CSS-hidden below the sm breakpoint, so in a narrow
+    // window the row's only route to edit/delete is a right-click.
+    async function rightClickFirstRow() {
       const row = screen.getByText('2025-06-01').closest('tr')!;
-      fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] });
-      await act(async () => {
-        await new Promise((res) => setTimeout(res, 800));
-      });
+      fireEvent.contextMenu(row);
       return row;
     }
 
-    it('hides the actions column on mobile and keeps it from the sm breakpoint up', async () => {
+    it('hides the actions column in a narrow window and keeps it from the sm breakpoint up', async () => {
       await renderComponent();
 
       const header = screen.getByRole('columnheader', { name: 'Actions' });
@@ -593,9 +590,9 @@ describe('SecurityPriceHistory', () => {
       expect(actionCell.className).toContain('sm:table-cell');
     });
 
-    it('opens the action sheet on long-press, headed by the row date and close price', async () => {
+    it('opens the action sheet on a right-click, headed by the row date and close price', async () => {
       await renderExpanded();
-      await longPressFirstRow();
+      await rightClickFirstRow();
 
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       // Sheet heading: the pressed row's date, subtitled with its close price.
@@ -605,22 +602,9 @@ describe('SecurityPriceHistory', () => {
       expect(sheet.textContent).toContain('193.50');
     });
 
-    it('does not open the sheet when the touch moves beyond the drag threshold', async () => {
-      await renderExpanded();
-
-      const row = screen.getByText('2025-06-01').closest('tr')!;
-      fireEvent.touchStart(row, { touches: [{ clientX: 0, clientY: 0 }] });
-      fireEvent.touchMove(row, { touches: [{ clientX: 50, clientY: 50 }] });
-      await act(async () => {
-        await new Promise((res) => setTimeout(res, 800));
-      });
-
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-
     it('opens the edit form from the action sheet', async () => {
       await renderExpanded();
-      await longPressFirstRow();
+      await rightClickFirstRow();
 
       const sheetEdit = screen.getAllByRole('button', { name: 'Edit' }).at(-1)!;
       await act(async () => {
@@ -635,7 +619,7 @@ describe('SecurityPriceHistory', () => {
         undefined,
       );
       await renderExpanded();
-      await longPressFirstRow();
+      await rightClickFirstRow();
 
       const sheetDelete = screen.getAllByRole('button', { name: 'Delete' }).at(-1)!;
       await act(async () => {

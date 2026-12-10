@@ -18,7 +18,7 @@ interface NavLink {
   badge?: string;
 }
 
-interface MobileNavDrawerProps {
+interface NavDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   /** Current route, used to highlight the active entry. */
@@ -57,7 +57,7 @@ const SECTION_HEADER_CLASS =
  * close, leaving the user on the original page. The drawer instead closes via
  * the caller's route-change effect (and the explicit close in `onNavigate`).
  */
-export function MobileNavDrawer({
+export function NavDrawer({
   isOpen,
   onClose,
   pathname,
@@ -69,7 +69,7 @@ export function MobileNavDrawer({
   toolsLinks,
   showAdmin,
   helpEntries,
-}: MobileNavDrawerProps) {
+}: NavDrawerProps) {
   const t = useTranslations('navigation');
   const itemClass = (active: boolean) =>
     `flex w-full items-center text-left px-4 py-3 text-base transition-colors ${

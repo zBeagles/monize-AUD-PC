@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { SortableHeader } from '@/components/ui/SortableHeader';
 import { PHONE_HEADER_CLASS } from '@/components/ui/Table';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 import type { HideableColumn } from '@/lib/hidden-columns';
 import {
   INVESTMENT_TRANSACTION_SORT_FIELDS,
@@ -51,8 +51,8 @@ interface InvestmentRegisterHeadProps {
   groupedByDate: boolean;
   headerPadding: string;
   isVisible: (id: BrokerageColumn) => boolean;
-  /** `useColumnHeaderActions`' handlers: "Hide column" on a long-press, the sort on a click. */
-  headerHandlers: (id: string) => LongPressRowHandlers | undefined;
+  /** `useColumnHeaderActions`' handlers: "Hide column" on a right-click, the sort on a click. */
+  headerHandlers: (id: string) => RowPressHandlers | undefined;
   hasActions: boolean;
   /** Absent on a surface that does not sort (the account detail panel): plain headers, the server's order. */
   sort?: InvestmentTransactionSort;

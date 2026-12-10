@@ -116,7 +116,7 @@ describe('LinkifiedText', () => {
 
   describe('inside a clickable row', () => {
     /**
-     * The register's `<tr>` carries `useLongPress` handlers, so an anchor in the
+     * The register's `<tr>` carries `useRowPress` handlers, so an anchor in the
      * description cell is a control inside a row: it must stop the event rather
      * than let the row act on it. Without this a tap opened the ticket page AND
      * the edit modal, and a press-and-hold raised the action sheet over the
@@ -124,14 +124,10 @@ describe('LinkifiedText', () => {
      */
     function renderInRow() {
       const onClick = vi.fn();
-      const onMouseDown = vi.fn();
-      const onTouchStart = vi.fn();
       const onContextMenu = vi.fn();
       render(
         <div
           onClick={onClick}
-          onMouseDown={onMouseDown}
-          onTouchStart={onTouchStart}
           onContextMenu={onContextMenu}
         >
           <LinkifiedText text="Tickets https://tix.test/a" />
@@ -140,8 +136,6 @@ describe('LinkifiedText', () => {
       return {
         link: screen.getByRole('link'),
         onClick,
-        onMouseDown,
-        onTouchStart,
         onContextMenu,
       };
     }
@@ -150,14 +144,6 @@ describe('LinkifiedText', () => {
       const { link, onClick } = renderInRow();
       fireEvent.click(link);
       expect(onClick).not.toHaveBeenCalled();
-    });
-
-    it('does not start the row long-press when the link is pressed', () => {
-      const { link, onMouseDown, onTouchStart } = renderInRow();
-      fireEvent.mouseDown(link);
-      fireEvent.touchStart(link);
-      expect(onMouseDown).not.toHaveBeenCalled();
-      expect(onTouchStart).not.toHaveBeenCalled();
     });
 
     it('leaves a right-click on the link to the browser', () => {

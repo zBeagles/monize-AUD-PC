@@ -16,8 +16,8 @@ export interface RowActionSheetProps {
 }
 
 /**
- * Standard mobile action sheet shared by every list. Opened by a long-press /
- * right-click on a row (see `useLongPress`). Generalizes the former
+ * Standard action sheet shared by every list. Opened by a right-click on a
+ * row (see `useRowPress`). Generalizes the former
  * `TransactionActionSheet`: a `Modal` with a title block and a vertical list of
  * full-width action buttons. Destructive actions get a red row treatment.
  */

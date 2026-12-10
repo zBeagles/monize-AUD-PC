@@ -403,29 +403,6 @@ Every screenshot comes from the built-in demo data ([`e2e/readme/README.md`](e2e
 </tr>
 </table>
 
-### On a phone
-
-<p align="center">
-  <img src="docs/images/readme/mobile.gif" width="300" alt="Phone: the navigation drawer and swiping between views" />
-</p>
-
-<table>
-<tr>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-dashboard.png"><img src="docs/images/readme/mobile-dashboard.png" alt="Phone: dashboard"/></a><br/><sub>Dashboard</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-transactions.png"><img src="docs/images/readme/mobile-transactions.png" alt="Phone: transactions as cards"/></a><br/><sub>Transactions as cards</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-calendar.png"><img src="docs/images/readme/mobile-calendar.png" alt="Phone: calendar view"/></a><br/><sub>Calendar</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-menu.png"><img src="docs/images/readme/mobile-menu.png" alt="Phone: navigation drawer"/></a><br/><sub>Navigation drawer</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-investments.png"><img src="docs/images/readme/mobile-investments.png" alt="Phone: investments"/></a><br/><sub>Investments</sub></td>
-</tr>
-<tr>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-account-mortgage.png"><img src="docs/images/readme/mobile-account-mortgage.png" alt="Phone: mortgage page"/></a><br/><sub>Mortgage</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-bills.png"><img src="docs/images/readme/mobile-bills.png" alt="Phone: bills and deposits"/></a><br/><sub>Bills & Deposits</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-report.png"><img src="docs/images/readme/mobile-report.png" alt="Phone: report with a donut chart"/></a><br/><sub>Report</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-budget.png"><img src="docs/images/readme/mobile-budget.png" alt="Phone: budget"/></a><br/><sub>Budget</sub></td>
-<td width="20%" align="center"><a href="docs/images/readme/mobile-budget-wizard.png"><img src="docs/images/readme/mobile-budget-wizard.png" alt="Phone: budget wizard"/></a><br/><sub>Budget wizard</sub></td>
-</tr>
-</table>
-
 ## Technology Stack
 
 ### Backend

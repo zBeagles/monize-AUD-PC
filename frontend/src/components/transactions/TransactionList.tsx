@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { Transaction, TransactionStatus } from '@/types/transaction';
@@ -19,7 +19,7 @@ import { ColumnChooserMenu, type ColumnChooserItem } from '@/components/ui/Colum
 import { useHiddenColumns } from '@/hooks/useHiddenColumns';
 import { useColumnHeaderActions } from '@/hooks/useColumnHeaderActions';
 import type { HideableColumn } from '@/lib/hidden-columns';
-import type { LongPressRowHandlers } from '@/hooks/useLongPress';
+import type { RowPressHandlers } from '@/hooks/useRowPress';
 import { TransactionRow } from './TransactionRow';
 import { registerDateColumnPadding } from './register-date-columns';
 import {
@@ -205,7 +205,7 @@ interface TransactionListProps {
  * against the column contract. Moving them into a lookup table would leave
  * that guard with nothing to read.
  *
- * `pressHandlers` (a hideable column's long-press / right-click "Hide column"
+ * `pressHandlers` (a hideable column's right-click "Hide column"
  * sheet, from `useColumnHeaderActions`) is forwarded on both branches: the
  * plain header spreads them so the sheet opens on every surface, and the sort
  * header hands them to `SortableHeader`, which sorts from their click instead
@@ -227,7 +227,7 @@ function RegisterHeader({
   align?: 'left' | 'right' | 'center';
   className: string;
   controls?: React.ReactNode;
-  pressHandlers?: LongPressRowHandlers;
+  pressHandlers?: RowPressHandlers;
   children: React.ReactNode;
 }) {
   if (!sort || !onSortChange) {
@@ -373,77 +373,18 @@ export function TransactionList({
     transaction: null,
   });
 
-  // Action sheet state for mobile long-press
-
+  // The row's action sheet, opened by a right-click.
   const [actionSheet, setActionSheet] = useState<{ isOpen: boolean; transaction: Transaction | null }>({
     isOpen: false,
     transaction: null,
   });
 
-  // Long-press handling
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  const longPressTriggered = useRef(false);
-  const touchStartPos = useRef<{ x: number; y: number } | null>(null);
-  const LONG_PRESS_MOVE_THRESHOLD = 10;
-
-  const handleLongPressStart = useCallback((transaction: Transaction, e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-    touchStartPos.current = null;
-    longPressTriggered.current = false;
-    longPressTimer.current = setTimeout(() => {
-      longPressTriggered.current = true;
-      setActionSheet({ isOpen: true, transaction });
-    }, 750);
-  }, []);
-
-  const handleLongPressStartTouch = useCallback((transaction: Transaction, e: React.TouchEvent) => {
-    if (e?.touches?.[0]) {
-      touchStartPos.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    } else {
-      touchStartPos.current = null;
-    }
-    longPressTriggered.current = false;
-    longPressTimer.current = setTimeout(() => {
-      longPressTriggered.current = true;
-      setActionSheet({ isOpen: true, transaction });
-    }, 750);
-  }, []);
-
-  const handleLongPressEnd = useCallback(() => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-    touchStartPos.current = null;
-  }, []);
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (touchStartPos.current && longPressTimer.current && e.touches?.[0]) {
-      const deltaX = Math.abs(e.touches[0].clientX - touchStartPos.current.x);
-      const deltaY = Math.abs(e.touches[0].clientY - touchStartPos.current.y);
-      if (deltaX > LONG_PRESS_MOVE_THRESHOLD || deltaY > LONG_PRESS_MOVE_THRESHOLD) {
-        clearTimeout(longPressTimer.current);
-        longPressTimer.current = null;
-        touchStartPos.current = null;
-      }
-    }
-  }, []);
-
   const handleContextMenu = useCallback((transaction: Transaction, e: React.MouseEvent) => {
     e.preventDefault();
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-    longPressTriggered.current = true;
     setActionSheet({ isOpen: true, transaction });
   }, []);
 
   const handleRowClick = useCallback((transaction: Transaction) => {
-    if (longPressTriggered.current) {
-      longPressTriggered.current = false;
-      return;
-    }
     onEdit?.(transaction);
   }, [onEdit]);
 
@@ -462,10 +403,6 @@ export function TransactionList({
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const handlePebbleRowClick = useCallback(
     (transaction: Transaction) => {
-      if (longPressTriggered.current) {
-        longPressTriggered.current = false;
-        return;
-      }
       if (inspectorVisible) setInspectedId(transaction.id);
       else onEdit?.(transaction);
     },
@@ -993,10 +930,6 @@ export function TransactionList({
           highlightTransactionId={highlightTransactionId}
           onRowClick={handlePebbleRowClick}
           onPayeeClick={onPayeeClick}
-          onLongPressStart={handleLongPressStart}
-          onLongPressStartTouch={handleLongPressStartTouch}
-          onLongPressEnd={handleLongPressEnd}
-          onTouchMove={handleTouchMove}
           onContextMenu={handleContextMenu}
           onCycleStatus={handleCycleStatus}
           onEdit={onEdit}
@@ -1183,7 +1116,7 @@ export function TransactionList({
               {/* The five hideable columns (description, ref #, tags,
                   attachments, status) are gated on the reader's hidden set:
                   absent from the DOM, never hidden by a class. Each header
-                  also takes the long-press / right-click "Hide column" sheet. */}
+                  also takes the right-click "Hide column" sheet. */}
               {isVisible('description') && (
                 <RegisterHeader
                   field="description"
@@ -1357,10 +1290,6 @@ export function TransactionList({
                     formatAmount={formatAmount}
                     formatBalance={formatBalance}
                     onRowClick={handleRowClick}
-                    onLongPressStart={handleLongPressStart}
-                    onLongPressStartTouch={handleLongPressStartTouch}
-                    onLongPressEnd={handleLongPressEnd}
-                    onTouchMove={handleTouchMove}
                     onContextMenu={handleContextMenu}
                     onPayeeClick={onPayeeClick}
                     onTransferClick={onTransferClick}
@@ -1422,10 +1351,10 @@ export function TransactionList({
         </p>
       )}
 
-      {/* A hideable header's long-press / right-click sheet: "Hide column". */}
+      {/* A hideable header's right-click sheet: "Hide column". */}
       {columnHeaderSheet}
 
-      {/* Long-press Action Sheet */}
+      {/* Right-click action sheet */}
       <TransactionActionSheet
         isOpen={actionSheet.isOpen}
         transaction={actionSheet.transaction}

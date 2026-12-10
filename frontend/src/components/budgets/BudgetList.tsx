@@ -9,7 +9,7 @@ import { HOVER_ROW_ON_CARD } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { INTERACTIVE_ROW_FOCUS_CLASS, activateOnKey } from '@/components/ui/interactive-row';
 import { TABLE_BODY_CLASS, TABLE_CLASS, TD_CLASS, Th } from '@/components/ui/Table';
-import { useLongPress } from '@/hooks/useLongPress';
+import { useRowPress } from '@/hooks/useRowPress';
 import { renderForStyle, useUiStyle, type StyleVariants } from '@/hooks/useUiStyle';
 import { BudgetListPebble } from './variants/BudgetListPebble';
 import { useDateFormat } from '@/hooks/useDateFormat';
@@ -26,9 +26,9 @@ interface BudgetListProps {
 
 /**
  * The budgets as a table the reader scans and compares, one row per budget,
- * the whole row opening its dashboard (`useLongPress({ onClick })`, reachable
+ * the whole row opening its dashboard (`useRowPress({ onClick })`, reachable
  * from the keyboard through `activateOnKey`). A budget has no row actions of
- * its own -- edit and delete live on its detail page -- so a long press opens
+ * its own -- edit and delete live on its detail page -- so a right-click opens
  * it too rather than an empty action sheet.
  *
  * An empty list renders `EmptyState` from here, with the wizard as its action.
@@ -64,7 +64,7 @@ function BudgetListTable({ budgets, onOpen }: Pick<BudgetListProps, 'budgets' | 
   const { formatNumber } = useNumberFormat();
 
   const open = useCallback((budget: Budget) => onOpen(budget), [onOpen]);
-  const { getRowHandlers } = useLongPress<Budget>({ onLongPress: open, onClick: open });
+  const { getRowHandlers } = useRowPress<Budget>({ onOpenActions: open, onClick: open });
 
   return (
     <div className="overflow-x-auto">

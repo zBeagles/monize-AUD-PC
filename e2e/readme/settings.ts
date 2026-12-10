@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { devices, type BrowserContextOptions } from "@playwright/test";
+import type { BrowserContextOptions } from "@playwright/test";
 import {
   DEMO_USER_EMAIL,
   DEMO_USER_PASSWORD,
@@ -40,21 +40,6 @@ export const STATE_FILE =
 export const DESKTOP_VIEWPORT = { width: 1600, height: 1000 } as const;
 // 1440 wide: the app header clips its Logout button at 1280.
 export const VIDEO_VIEWPORT = { width: 1440, height: 900 } as const;
-export const MOBILE_VIEWPORT = { width: 390, height: 844 } as const;
-
-const PIXEL = devices["Pixel 7"];
-
-/** The phone every mobile picture is taken on: 390x844 at 2x, with touch. */
-export const MOBILE_CONTEXT: BrowserContextOptions = {
-  viewport: MOBILE_VIEWPORT,
-  deviceScaleFactor: 2,
-  isMobile: true,
-  hasTouch: true,
-  userAgent: PIXEL.userAgent,
-  locale: "en",
-  timezoneId: "UTC",
-  colorScheme: "dark",
-};
 
 export const DESKTOP_CONTEXT: BrowserContextOptions = {
   viewport: DESKTOP_VIEWPORT,

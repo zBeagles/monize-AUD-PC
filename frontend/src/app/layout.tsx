@@ -25,7 +25,7 @@ import {
   bootPageColor,
   isResolvedTheme,
 } from '@/lib/pwa-theme';
-import { SwipeShell } from '@/components/layout/SwipeShell';
+import { AppShell } from '@/components/layout/AppShell';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { TourHost } from '@/components/tours/TourHost';
 import { getLocaleDir } from '@/i18n/config';
@@ -182,9 +182,9 @@ export default async function RootLayout({
               <CurrencyRegistryLoader />
               <PriceAutoRefresher />
               <PreferencesLoader>
-                <SwipeShell httpsHeadersActive={httpsHeadersActive}>
+                <AppShell httpsHeadersActive={httpsHeadersActive}>
                   {children}
-                </SwipeShell>
+                </AppShell>
               </PreferencesLoader>
               <WhatsNewHost />
               <TourHost />

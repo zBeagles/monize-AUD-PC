@@ -40,11 +40,11 @@ export interface CollapsedHeaderTitle {
 }
 
 /**
- * The state the tab bar, the page title and the app header share below `xl`.
- * The header owns the drawer's contents (they need its help entries and sign
- * out), so the More tab asks for it here instead of holding a second copy.
+ * The state the page title and the app header share below `xl`: whether the
+ * navigation drawer is open, and the title a scrolled-away page hands the
+ * header.
  */
-interface MobileChromeState {
+interface HeaderChromeState {
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   toggleDrawer: () => void;
@@ -53,7 +53,7 @@ interface MobileChromeState {
   setCollapsedTitle: (title: CollapsedHeaderTitle | null) => void;
 }
 
-export const useMobileChromeStore = create<MobileChromeState>((set) => ({
+export const useHeaderChromeStore = create<HeaderChromeState>((set) => ({
   drawerOpen: false,
   setDrawerOpen: (open) => set({ drawerOpen: open }),
   toggleDrawer: () => set((state) => ({ drawerOpen: !state.drawerOpen })),

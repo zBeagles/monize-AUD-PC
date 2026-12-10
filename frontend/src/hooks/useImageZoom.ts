@@ -149,7 +149,7 @@ export function useImageZoom(width: number, height: number): ImageZoom {
   // The wheel listener is native and non-passive. React registers wheel as a
   // passive root listener, so preventDefault in a synthetic onWheel is ignored
   // and the page scrolls while zooming; binding it ourselves lets the zoom
-  // suppress the scroll (the same reason useSwipeNavigation binds touchmove).
+  // suppress the scroll.
   const wheelCleanupRef = useRef<(() => void) | null>(null);
   const containerRef = useCallback(
     (node: HTMLElement | null) => {

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { EntitySwitcherItem } from '@/components/ui/EntitySwitcher';
-import type { CollapsedHeaderSwitcher } from '@/store/mobileChromeStore';
+import type { CollapsedHeaderSwitcher } from '@/store/headerChromeStore';
 import { REPORT_CATEGORIES } from '@/components/reports/report-definitions';
 import { useReportCatalog } from '@/components/reports/useReportCatalog';
 

@@ -1265,15 +1265,15 @@ describe('ScheduledTransactionList', () => {
   });
 
   // --- Long-press context menu ---
-  it('opens context menu after long press on a row', async () => {
+  it('opens context menu on a right-click on a row', async () => {
     const { act } = await import('@/test/render');
     const transaction = createTransaction({ isActive: true, frequency: 'MONTHLY' });
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
 
-    // Simulate long press: mousedown and wait 800ms
-    fireEvent.mouseDown(row);
+    // Open the row's action sheet with a right-click
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1289,7 +1289,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1303,7 +1303,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1317,7 +1317,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Inactive Sub').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1333,7 +1333,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} onPost={onPost} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1348,7 +1348,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1363,7 +1363,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1381,7 +1381,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1397,7 +1397,7 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} onEdit={onEdit} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
@@ -1413,72 +1413,13 @@ describe('ScheduledTransactionList', () => {
     render(<ScheduledTransactionList transactions={[transaction]} onEditOccurrence={onEditOccurrence} />);
 
     const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
+    fireEvent.contextMenu(row);
     await act(async () => {
       await new Promise((res) => setTimeout(res, 800));
     });
 
     fireEvent.click(screen.getByText('Edit Occurrence'));
     expect(onEditOccurrence).toHaveBeenCalledWith(transaction);
-  });
-
-  it('does not open context menu when touch moves beyond threshold before long press fires', async () => {
-    const { act } = await import('@/test/render');
-    const transaction = createTransaction({ isActive: true, frequency: 'MONTHLY' });
-    render(<ScheduledTransactionList transactions={[transaction]} />);
-
-    const row = screen.getByText('Netflix').closest('tr')!;
-
-    // Start a touch (records touch position)
-    fireEvent.touchStart(row, {
-      touches: [{ clientX: 0, clientY: 0 }],
-    });
-
-    // Move beyond the 10px threshold to cancel the long press timer
-    fireEvent.touchMove(row, {
-      touches: [{ clientX: 50, clientY: 50 }],
-    });
-
-    await act(async () => {
-      await new Promise((res) => setTimeout(res, 800));
-    });
-
-    // Context menu should NOT appear since touch moved beyond threshold
-    expect(screen.queryByText('Post Transaction')).not.toBeInTheDocument();
-  });
-
-  it('mouseUp cancels long press before context menu opens', async () => {
-    const { act } = await import('@/test/render');
-    const transaction = createTransaction({ isActive: true, frequency: 'MONTHLY' });
-    render(<ScheduledTransactionList transactions={[transaction]} />);
-
-    const row = screen.getByText('Netflix').closest('tr')!;
-    fireEvent.mouseDown(row);
-    fireEvent.mouseUp(row); // cancel before 750ms
-
-    await act(async () => {
-      await new Promise((res) => setTimeout(res, 800));
-    });
-
-    expect(screen.queryByText('Post Transaction')).not.toBeInTheDocument();
-  });
-
-  it('row click is ignored immediately after long press was triggered', async () => {
-    const { act } = await import('@/test/render');
-    const onEdit = vi.fn();
-    const transaction = createTransaction({ isActive: true });
-    render(<ScheduledTransactionList transactions={[transaction]} onEdit={onEdit} />);
-
-    const row = screen.getAllByText('Netflix')[0].closest('tr')!;
-    fireEvent.mouseDown(row);
-    await act(async () => {
-      await new Promise((res) => setTimeout(res, 800));
-    });
-
-    // While context menu is open, clicking the row would trigger onClick which
-    // checks longPressTriggered -- it should be true so onEdit is not called
-    fireEvent.click(row);
-    expect(onEdit).not.toHaveBeenCalled();
   });
 
   // --- occurrencesRemaining: null (no badge) ---

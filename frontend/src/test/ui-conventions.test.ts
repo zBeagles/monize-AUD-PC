@@ -1738,7 +1738,7 @@ describe("nav links and their icons come from lib/nav-links", () => {
    */
   const NAV_SOURCES = [
     "/src/components/layout/AppHeader.tsx",
-    "/src/components/layout/MobileNavDrawer.tsx",
+    "/src/components/layout/NavDrawer.tsx",
   ];
 
   it("keeps both nav surfaces on the shared module", () => {
@@ -2184,7 +2184,7 @@ describe("row hover comes from the shared pair, not a hand-picked grey", () => {
     "/src/components/investments/NewTransactionButton.tsx",
     "/src/components/layout/ActionHistoryPanel.tsx",
     "/src/components/layout/AppHeader.tsx",
-    "/src/components/layout/MobileNavDrawer.tsx",
+    "/src/components/layout/NavDrawer.tsx",
     "/src/components/payees/CategoryAutoAssignDialog.tsx",
     "/src/components/payees/DeactivateUnusedPayeesDialog.tsx",
     "/src/components/payees/PayeeList.tsx",
@@ -2341,7 +2341,7 @@ describe("a dialog is titled through Modal, not by a hand-rolled heading", () =>
     "/src/app/tags/page.tsx",
     "/src/components/accounts/AccountFormModal.tsx",
     "/src/components/accounts/shared/RecurringChargesPanel.tsx",
-    "/src/components/layout/MobileNavDrawer.tsx",
+    "/src/components/layout/NavDrawer.tsx",
     "/src/components/scheduled-transactions/ScheduledTransactionForm.tsx",
     "/src/components/securities/SecurityForm.tsx",
     "/src/components/settings/ApiAccessSection.tsx",
