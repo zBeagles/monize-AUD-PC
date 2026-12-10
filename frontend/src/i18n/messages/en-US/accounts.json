@@ -10,10 +10,7 @@
   "form": {
     "favourite": "Favorite",
     "addToFavourites": "Add to favorites",
-    "removeFromFavourites": "Remove from favorites",
-    "accountTypeOptions": {
-      "chequing": "Transaction"
-    }
+    "removeFromFavourites": "Remove from favorites"
   },
   "loanDetail": {
     "paymentMatching": {
