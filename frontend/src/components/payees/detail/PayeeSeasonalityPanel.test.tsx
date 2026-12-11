@@ -59,7 +59,7 @@ describe('PayeeSeasonalityPanel', () => {
 
   it('always renders all twelve calendar months, in order', () => {
     renderPanel([month('2025-05', -50), month('2026-05', -50)]);
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
     for (const label of labels) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }

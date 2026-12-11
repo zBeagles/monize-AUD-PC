@@ -286,9 +286,9 @@ describe('WarrantyDetailPage', () => {
   it('leads with the key figures as summary cards, not inside the Details list', async () => {
     await renderPage();
     const expires = screen.getByRole('article', { name: 'Expires' });
-    expect(expires).toHaveTextContent('11/10/2026');
+    expect(expires).toHaveTextContent('10/11/2026');
     expect(expires).toHaveTextContent('20 days left');
-    expect(screen.getByRole('article', { name: 'Purchased' })).toHaveTextContent('10/01/2026');
+    expect(screen.getByRole('article', { name: 'Purchased' })).toHaveTextContent('01/10/2026');
     expect(screen.getByRole('article', { name: 'Purchase Price' })).toHaveTextContent('None');
     expect(screen.getByRole('article', { name: 'Open Claims' })).toHaveTextContent('1');
     const details = screen.getByRole('region', { name: 'Details' });

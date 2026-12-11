@@ -138,7 +138,7 @@ describe('WarrantyDetailCard', () => {
       render(<WarrantyDetailCard warranty={warranty()} onEditPurchase={onEditPurchase} />);
     });
     const block = screen.getByRole('button', {
-      name: 'Edit the purchase of 10/01/2026: Best Buy, -$1,299.99 CAD',
+      name: 'Edit the purchase of 01/10/2026: Best Buy, -$1,299.99 CAD',
     });
     expect(block).toHaveAttribute('data-testid', 'warranty-purchase');
     expect(block.className).toContain('focus-visible:ring-2');
@@ -257,7 +257,7 @@ describe('WarrantyDetailCard', () => {
       expect(block.tagName).toBe('DIV');
       expect(block.querySelector('img')).toHaveAttribute('src', '/api/v1/payees/p-1/logo');
       expect(block).toHaveTextContent('Best Buy');
-      expect(block).toHaveTextContent('10/01/2026 · Visa');
+      expect(block).toHaveTextContent('01/10/2026 · Visa');
       expect(block).toHaveTextContent('-$1,299.99 CAD');
       expect(mockGetAccounts).toHaveBeenCalledWith(true);
     });
@@ -266,7 +266,7 @@ describe('WarrantyDetailCard', () => {
       mockGetAccounts.mockRejectedValue(new Error('boom'));
       await renderCard(warranty());
       const block = screen.getByTestId('warranty-purchase');
-      expect(block).toHaveTextContent('10/01/2026');
+      expect(block).toHaveTextContent('01/10/2026');
       expect(block).not.toHaveTextContent('·');
     });
 

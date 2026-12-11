@@ -137,7 +137,7 @@ describe('the brokerage register in Folio on a desktop width (issue #2510)', () 
 
   it('names each day in a group row spanning the table, in place of the Date column', () => {
     const { container } = renderList();
-    expect(groupHeadings(container)).toEqual(['Tuesday, January 16', 'Monday, January 15']);
+    expect(groupHeadings(container)).toEqual(['Tuesday 16 January', 'Monday 15 January']);
     expect(screen.queryByRole('columnheader', { name: 'Date' })).toBeNull();
     expect(screen.queryByText('2024-01-16')).toBeNull();
     // Every header cell is spanned: nine data columns less Date, plus Actions.
@@ -190,9 +190,9 @@ describe('the brokerage register in Folio on a desktop width (issue #2510)', () 
       ...DAYS,
     ]);
     expect(groupHeadings(container)).toEqual([
-      'Saturday, January 20',
-      'Tuesday, January 16',
-      'Monday, January 15',
+      'Saturday 20 January',
+      'Tuesday 16 January',
+      'Monday 15 January',
     ]);
     expect(screen.getByText('Today')).toBeInTheDocument();
   });
@@ -213,7 +213,7 @@ describe('the brokerage register in Pebble on a desktop width (issue #2510)', ()
     expect(Array.from(blocks).map((s) => s.getAttribute('aria-label'))).toEqual([
       'Today',
       'Yesterday',
-      'Wednesday, January 10',
+      'Wednesday 10 January',
     ]);
     expect(within(blocks[0] as HTMLElement).getAllByTestId('pebble-trade-row')).toHaveLength(2);
     // The block's title is its date: no row repeats it, and no figure sits beside it.
@@ -291,7 +291,7 @@ describe('the brokerage register in Pebble on a desktop width (issue #2510)', ()
   it('draws the Today divider ahead of the first block dated today or earlier', () => {
     const { container } = renderList([makeTx({ id: 'f', transactionDate: '2024-01-20' }), ...DAYS]);
     const labels = Array.from(container.querySelectorAll('section')).map((s) => s.getAttribute('aria-label'));
-    expect(labels).toEqual(['Saturday, January 20', 'Today', 'Yesterday']);
+    expect(labels).toEqual(['Saturday 20 January', 'Today', 'Yesterday']);
     // The divider and the first block's title both read Today.
     expect(screen.getAllByText('Today')).toHaveLength(2);
   });

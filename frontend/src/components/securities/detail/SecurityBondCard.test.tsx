@@ -249,7 +249,7 @@ describe('SecurityBondCard', () => {
     expect(within(row).getByText('4.4%')).toBeInTheDocument();
     expect(within(row).getByText('Announced')).toBeInTheDocument();
     expect(within(row).getByText('$1,085.20')).toBeInTheDocument();
-    expect(within(row).getByText('Interest $45.00 on 12/31/2027')).toBeInTheDocument();
+    expect(within(row).getByText('Interest $45.00 on 31/12/2027')).toBeInTheDocument();
     expect(within(row).getByText(/Known\s+\$1,200\.00/)).toBeInTheDocument();
   });
 
@@ -384,7 +384,7 @@ describe('SecurityBondCard', () => {
     ).toHaveLength(1);
     expect(screen.getAllByText('CPI_YOY 2027-02 — published by GUS')).toHaveLength(1);
     // A step-series day is formatted by the reader's date preference.
-    expect(screen.getByText('NBP_REF 03/01/2027 — publisher not known')).toBeInTheDocument();
+    expect(screen.getByText('NBP_REF 01/03/2027 — publisher not known')).toBeInTheDocument();
     expect(screen.getAllByText('Projected').length).toBeGreaterThan(0);
   });
 
@@ -437,10 +437,10 @@ describe('SecurityBondCard', () => {
     await mount();
     expect(
       screen.getByText(
-        'NBP reference rate assumed at 4.25% for every later period, the latest published value (10/19/2026)',
+        'NBP reference rate assumed at 4.25% for every later period, the latest published value (19/10/2026)',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByText('NBP reference rate 10/19/2026 — published by NBP')).toBeInTheDocument();
+    expect(screen.getByText('NBP reference rate 19/10/2026 — published by NBP')).toBeInTheDocument();
     expect(screen.getByText('CPI, 12 months (GUS) 2027-02 — published by GUS')).toBeInTheDocument();
     expect(screen.queryByText(/PL_NBP_REFERENCE|PL_CPI_GUS_YOY/)).not.toBeInTheDocument();
   });
@@ -460,7 +460,7 @@ describe('SecurityBondCard', () => {
     await mount();
     expect(screen.getByText(/more bonds were removed than were held/)).toBeInTheDocument();
     // Composed on the client from code and params: translated action, the reader's date.
-    expect(screen.getByText('Sell on 01/05/2027 removes 12 bonds, more than were held.')).toBeInTheDocument();
+    expect(screen.getByText('Sell on 05/01/2027 removes 12 bonds, more than were held.')).toBeInTheDocument();
     expect(screen.queryByText(/English server text/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Show details of / })).not.toBeInTheDocument();
     expect(screen.getAllByText('Unknown').length).toBe(4);
@@ -470,17 +470,17 @@ describe('SecurityBondCard', () => {
     [
       'SPLIT',
       { action: 'SPLIT', date: '2027-03-04', quantity: '2' },
-      'A split (Split on 03/04/2027) is recorded on this security; a bond does not split.',
+      'A split (Split on 04/03/2027) is recorded on this security; a bond does not split.',
     ],
     [
       'FRACTIONAL_QUANTITY',
       { action: 'SELL', date: '2027-03-04', quantity: '1.5' },
-      'Sell on 03/04/2027 moves 1.5 bonds, which is not a whole number.',
+      'Sell on 04/03/2027 moves 1.5 bonds, which is not a whole number.',
     ],
     [
       'INVALID_QUANTITY',
       { action: 'BUY', date: '2027-03-04', quantity: null },
-      'The quantity of Buy on 03/04/2027 is missing, negative or too large.',
+      'The quantity of Buy on 04/03/2027 is missing, negative or too large.',
     ],
   ] as const)('renders the %s refusal only from its code and params', async (code, params, text) => {
     get.mockResolvedValue(
@@ -539,7 +539,7 @@ describe('SecurityBondCard', () => {
       let resolveSecond!: (value: SecurityBondValuation) => void;
       get.mockReturnValueOnce(new Promise((resolve) => (resolveSecond = resolve)));
       await act(async () => {
-        changeDate('03/30/2027');
+        changeDate('30/03/2027');
       });
       expect(get).toHaveBeenLastCalledWith('sec-1', '2027-03-30', undefined);
       // Day A's figures are not shown under day B's label while B is pending.
@@ -561,7 +561,7 @@ describe('SecurityBondCard', () => {
     it('falls back to the financial today when the date is cleared', async () => {
       await mount();
       await act(async () => {
-        changeDate('03/30/2027');
+        changeDate('30/03/2027');
       });
       expect(get).toHaveBeenLastCalledWith('sec-1', '2027-03-30', undefined);
       await act(async () => {
@@ -594,16 +594,16 @@ describe('SecurityBondCard', () => {
         projectedCashflows: [flow({ date: '2027-09-30', type: 'INTEREST', amount: '12.00', status: 'PROJECTED' })],
         nextPayment: [flow({ date: '2027-03-30', type: 'INTEREST', amount: '7.00' })],
       });
-      expect(cells[9]).toHaveTextContent('Interest $7.00 on 03/30/2027');
-      expect(cells[9]).not.toHaveTextContent('09/30/2027');
-      expect(cells[9]).not.toHaveTextContent('12/31/2027');
+      expect(cells[9]).toHaveTextContent('Interest $7.00 on 30/03/2027');
+      expect(cells[9]).not.toHaveTextContent('30/09/2027');
+      expect(cells[9]).not.toHaveTextContent('31/12/2027');
     });
 
     it('shows a projected next payment with the Projected badge', async () => {
       const cells = await mountLot({
         nextPayment: [flow({ date: '2027-09-30', type: 'INTEREST', amount: '12.00', status: 'PROJECTED' })],
       });
-      expect(cells[9]).toHaveTextContent('Interest $12.00 on 09/30/2027');
+      expect(cells[9]).toHaveTextContent('Interest $12.00 on 30/09/2027');
       expect(within(cells[9]).getByText('Projected')).toBeInTheDocument();
     });
 
@@ -615,7 +615,7 @@ describe('SecurityBondCard', () => {
         ],
       });
       const lines = Array.from(cells[9].children).map((c) => c.textContent);
-      expect(lines).toEqual(['Interest $5.00 on 07/05/2027', 'Principal $1,000.00 on 07/05/2027']);
+      expect(lines).toEqual(['Interest $5.00 on 05/07/2027', 'Principal $1,000.00 on 05/07/2027']);
     });
 
     it('keeps a projected coupon visible beside a known principal on the same day', async () => {
@@ -625,8 +625,8 @@ describe('SecurityBondCard', () => {
           flow({ date: '2027-07-05', type: 'PRINCIPAL', amount: '1000.00' }),
         ],
       });
-      expect(cells[9]).toHaveTextContent('Interest $5.00 on 07/05/2027');
-      expect(cells[9]).toHaveTextContent('Principal $1,000.00 on 07/05/2027');
+      expect(cells[9]).toHaveTextContent('Interest $5.00 on 05/07/2027');
+      expect(cells[9]).toHaveTextContent('Principal $1,000.00 on 05/07/2027');
       expect(within(cells[9]).getAllByText('Projected')).toHaveLength(1);
     });
 
@@ -736,8 +736,8 @@ describe('SecurityBondCard', () => {
 
     it('shows the next rate reset and capitalization dates of a lot, and hides a null one', async () => {
       await mountTerms(null, { nextRateReset: '2028-10-01', nextCapitalization: '2027-12-31' });
-      expect(screen.getByText('Next rate reset: 10/01/2028')).toBeInTheDocument();
-      expect(screen.getByText('Next capitalization: 12/31/2027')).toBeInTheDocument();
+      expect(screen.getByText('Next rate reset: 01/10/2028')).toBeInTheDocument();
+      expect(screen.getByText('Next capitalization: 31/12/2027')).toBeInTheDocument();
     });
 
     it('hides the rows when the dates are null', async () => {
@@ -909,7 +909,7 @@ describe('SecurityBondCard', () => {
         ],
       });
       expect(
-        within(section).getByText('NBP reference rate 10/19/2026: 4.25% + 0.5%'),
+        within(section).getByText('NBP reference rate 19/10/2026: 4.25% + 0.5%'),
       ).toBeInTheDocument();
     });
 
@@ -923,8 +923,8 @@ describe('SecurityBondCard', () => {
         }),
       );
       await mount();
-      expect(screen.getByText('Lot purchased 10/01/2026')).toBeInTheDocument();
-      expect(screen.getByText('Lot purchased 11/05/2026')).toBeInTheDocument();
+      expect(screen.getByText('Lot purchased 01/10/2026')).toBeInTheDocument();
+      expect(screen.getByText('Lot purchased 05/11/2026')).toBeInTheDocument();
     });
   });
 });
@@ -1035,7 +1035,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       const notes = screen.getAllByRole('note');
       expect(notes).toHaveLength(2);
       expect(notes[0]).toHaveTextContent(
-        'Inflation-indexed: from 10/01/2027 (period 2) the rate is CPI, 12 months (GUS) + 2%, recalculated every period',
+        'Inflation-indexed: from 01/10/2027 (period 2) the rate is CPI, 12 months (GUS) + 2%, recalculated every period',
       );
     });
 
@@ -1045,7 +1045,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       });
       await mount();
       expect(screen.getByRole('note')).toHaveTextContent(
-        'Floating rate: from 10/01/2027 (period 2) the rate is NBP reference rate + 0.5%, recalculated every period',
+        'Floating rate: from 01/10/2027 (period 2) the rate is NBP reference rate + 0.5%, recalculated every period',
       );
     });
 
@@ -1209,7 +1209,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       });
       await mount();
       const next = within(lotRows()[1]).getAllByRole('cell')[9];
-      expect(next).toHaveTextContent('Interest Unknown on 01/15/2027');
+      expect(next).toHaveTextContent('Interest Unknown on 15/01/2027');
       expect(within(next).getByText('Amount unknown')).toBeInTheDocument();
       expect(next).not.toHaveTextContent('$0.00');
       expect(next).not.toHaveTextContent('3.80');
@@ -1292,7 +1292,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       expect(matured[4]).toHaveTextContent('Matured');
       expect(matured[3]).not.toHaveTextContent('Unknown');
       const open = within(lotRows()[2]).getAllByRole('cell');
-      expect(open[3]).toHaveTextContent('3: 12/31/2027'.slice(0, 2));
+      expect(open[3]).toHaveTextContent('3: 31/12/2027'.slice(0, 2));
       expect(open[3]).toHaveTextContent('01/01/2027');
       expect(open[4]).toHaveTextContent('Unknown');
     });
@@ -1322,8 +1322,8 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       await mount();
       const cell = within(lotRows()[1]).getAllByRole('cell')[3];
       expect(cell).toHaveTextContent('Not valued');
-      expect(cell).toHaveTextContent('can only be bought from 10/01/2026 to 10/31/2026');
-      expect(cell).toHaveTextContent('bought on 12/05/2026');
+      expect(cell).toHaveTextContent('can only be bought from 01/10/2026 to 31/10/2026');
+      expect(cell).toHaveTextContent('bought on 05/12/2026');
     });
 
     it('shows the refusal reason of a marketable lot bought on or after its maturity', async () => {
@@ -1351,8 +1351,8 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       await mount();
       const cell = within(lotRows()[1]).getAllByRole('cell')[3];
       expect(cell).toHaveTextContent('Not valued');
-      expect(cell).toHaveTextContent('matured on 04/01/2027');
-      expect(cell).toHaveTextContent('bought on 04/02/2027');
+      expect(cell).toHaveTextContent('matured on 01/04/2027');
+      expect(cell).toHaveTextContent('bought on 02/04/2027');
     });
 
     it('says the price is the person\'s own when a held series trades, and says nothing otherwise', async () => {
@@ -1400,7 +1400,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
         }),
       );
       await mount();
-      expect(screen.getByText('CPI, 12 months (GUS) data as of 03/31/2027')).toBeInTheDocument();
+      expect(screen.getByText('CPI, 12 months (GUS) data as of 31/03/2027')).toBeInTheDocument();
       expect(screen.getByText('No NBP reference rate data is stored yet')).toBeInTheDocument();
     });
 
@@ -1409,7 +1409,7 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
       const input = screen.getByLabelText('Valued on');
       expect(input).toHaveAttribute('max', '2027-04-15');
       await act(async () => {
-        fireEvent.change(input, { target: { value: '12/31/2030' } });
+        fireEvent.change(input, { target: { value: '31/12/2030' } });
         fireEvent.blur(input);
       });
       expect(get).not.toHaveBeenCalledWith('sec-1', '2030-12-31', undefined);
@@ -1427,12 +1427,12 @@ describe('SecurityBondCard: indexation, scenarios and the interest chart (spec 1
         scenarios: scenarioRows,
       });
       await act(async () => {
-        fireEvent.change(input, { target: { value: '02/01/2027' } });
+        fireEvent.change(input, { target: { value: '01/02/2027' } });
         fireEvent.blur(input);
       });
       expect(scenarios).toHaveBeenLastCalledWith('sec-1', CPI, ['0', '0.025', '0.05', '0.08'], '2027-02-01');
       const panel = screen.getByRole('region', { name: 'Inflation scenarios' });
-      expect(within(panel).getByText(/Valued on 02\/01\/2027/)).toBeInTheDocument();
+      expect(within(panel).getByText(/Valued on 01\/02\/2027/)).toBeInTheDocument();
     });
   });
 });
@@ -1539,15 +1539,15 @@ describe('SecurityBondCard: a program-linked security (spec bond-program-securit
     const first = within(rows[1]).getAllByRole('cell');
     expect(first[0]).toHaveTextContent('TOS1029');
     expect(first[1]).toHaveTextContent('10');
-    expect(first[2]).toHaveTextContent('10/05/2026');
+    expect(first[2]).toHaveTextContent('05/10/2026');
     expect(first[3]).toHaveTextContent('$1,000.00');
-    expect(first[8]).toHaveTextContent('10/01/2029');
-    expect(first[7]).toHaveTextContent('10/05/2027');
+    expect(first[8]).toHaveTextContent('01/10/2029');
+    expect(first[7]).toHaveTextContent('05/10/2027');
     const second = within(rows[2]).getAllByRole('cell');
     expect(second[0]).toHaveTextContent('TOS1130');
     // Two lots of one series: their quantities add, their dates are a range.
     expect(second[1]).toHaveTextContent('8');
-    expect(second[2]).toHaveTextContent('11/02/2026 to 11/20/2026');
+    expect(second[2]).toHaveTextContent('02/11/2026 to 20/11/2026');
     expect(second[3]).toHaveTextContent('$800.00');
     expect(second[4]).toHaveTextContent('$8.00');
     expect(second[5]).toHaveTextContent('$792.00');
