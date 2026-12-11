@@ -340,6 +340,17 @@ export class Account {
   @JoinColumn({ name: "linked_loan_account_id" })
   linkedLoanAccount: Account | null;
 
+  // The loan or mortgage this transaction or savings account offsets
+  // (docs/specs/loan-offset-accounts.md): its positive balance reduces the
+  // balance that loan's interest is charged on. Read through
+  // `datedOffsetBalance`, never summed by hand.
+  @Column({ type: "uuid", name: "offset_loan_account_id", nullable: true })
+  offsetLoanAccountId: string | null;
+
+  @ManyToOne(() => Account, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "offset_loan_account_id" })
+  offsetLoanAccount?: Account | null;
+
   // Mortgage-specific fields
   // Read only on a MORTGAGE; every other account carries the default, the
   // annuity engine a plain LOAN uses. Read it through `mortgageTypeOf`.
