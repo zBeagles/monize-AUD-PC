@@ -14,7 +14,7 @@ const backendPkg = require("../../package.json") as { version: string };
  * default_currency` references `currencies(code)`, so `CurrenciesService`
  * guarantees this row exists on startup, or the first registration fails.
  */
-export const DEFAULT_PREFERENCE_CURRENCY = "AUD";
+export const DEFAULT_PREFERENCE_CURRENCY = "USD";
 
 /**
  * Build a new user's default preferences.
@@ -40,7 +40,7 @@ export function buildDefaultPreferences(
   const preferences = new UserPreference();
   preferences.userId = userId;
   preferences.defaultCurrency = DEFAULT_PREFERENCE_CURRENCY;
-  preferences.dateFormat = "DD/MM/YYYY";
+  preferences.dateFormat = "browser";
   preferences.numberFormat = "browser";
   preferences.theme = "system";
   preferences.timezone = "browser";

@@ -13,6 +13,8 @@ import { UserCurrencyPreference } from "./entities/user-currency-preference.enti
 import { FxProviderChain } from "./providers/fx-provider-chain";
 import { ExchangeRateHistoryService } from "./exchange-rate-history.service";
 import { accountCarriesBalanceSql } from "../accounts/account-carries-balance";
+import { resolveCurrencyMetadata } from "./currency-metadata";
+import { DEFAULT_PREFERENCE_CURRENCY } from "../users/user-preference.factory";
 
 jest.mock("../common/db/scoped-db", () =>
   jest.requireActual("../test-helpers/scoped-db-testing").scopedDbMockModule(),
@@ -525,14 +527,21 @@ describe("CurrenciesService", () => {
       );
     });
 
-    it("also ensures the registration default currency (AUD), which user_preferences references", async () => {
+    it("ensures the registration default currency, which user_preferences references", async () => {
       mockCurrencyRepo.findOne!.mockResolvedValue(null);
 
       await service.onApplicationBootstrap();
 
+      const meta = resolveCurrencyMetadata(DEFAULT_PREFERENCE_CURRENCY);
       expect(mockDataSource.query).toHaveBeenCalledWith(
         expect.stringContaining("INSERT INTO currencies"),
-        ["AUD", "Australian Dollar", "A$", 2, "FIAT"],
+        [
+          DEFAULT_PREFERENCE_CURRENCY,
+          meta.name,
+          meta.symbol,
+          meta.decimalPlaces,
+          "FIAT",
+        ],
       );
     });
 
