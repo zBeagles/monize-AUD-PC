@@ -144,6 +144,7 @@ export function mnyTransaction(
     date: "2026-01-15",
     amount: 0,
     clearedStatus: 0,
+    statementRelease: null,
     flags: 0,
     action: -1,
     frequency: -1,

@@ -21,6 +21,11 @@ export interface ColumnSpec<TValue> {
   readonly from: string | readonly string[];
   /** Converts the raw value. Receives null when no listed column exists. */
   readonly as: (value: MnyValue) => TValue;
+  /**
+   * True when a file without the column loses nothing, because an empty value
+   * means the same as an absent one. Such a field is never reported missing.
+   */
+  readonly optional?: boolean;
 }
 
 /** A full row spec: one `ColumnSpec` per field of `TRow`. */
@@ -76,7 +81,7 @@ export function readTable<TRow>(
       ]),
     );
   const missingFields = fields.filter(
-    (field) => resolvedColumns[field] === null,
+    (field) => resolvedColumns[field] === null && !spec[field].optional,
   );
 
   if (!table) {
