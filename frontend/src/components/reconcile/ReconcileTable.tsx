@@ -10,7 +10,7 @@ import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
 import { registerDateColumnPadding } from '@/components/transactions/register-date-columns';
 import { useDateFormat } from '@/hooks/useDateFormat';
-import { useRowPress } from '@/hooks/useRowPress';
+import { useLongPress } from '@/hooks/useLongPress';
 import type { SortDirection } from '@/hooks/useSortableTable';
 import { classifyStaleRow, type StaleUnreconciledReason } from '@/lib/stale-reconciliation';
 import { usePayeeDisplay } from '@/hooks/usePayeeDisplay';
@@ -58,9 +58,9 @@ const STALE_ROW_CLASS =
  * they are on, and each row carries the same edit/delete actions the register
  * does -- reconciling is where a missing or wrong transaction is discovered, so
  * making the user leave the screen to fix one is the thing this replaces. The
- * actions column is drawn from `sm` up; on any width a right-click or a
- * right-click on the row (`useRowPress`) opens the same actions in the shared
- * `RowActionSheet` -- the only path in a narrow window, where the column collapses. A
+ * actions column is drawn from `sm` up; on any width a long-press or a
+ * right-click on the row (`useLongPress`) opens the same actions in the shared
+ * `RowActionSheet` -- the only path on phones, where the column collapses. A
  * plain click keeps toggling the row's selection.
  *
  * Rows the account should already have reconciled are highlighted through the
@@ -107,8 +107,8 @@ export function ReconcileTable({
 
   const [sheetTransaction, setSheetTransaction] = useState<Transaction | null>(null);
 
-  const { getRowHandlers } = useRowPress<Transaction>({
-    onOpenActions: setSheetTransaction,
+  const { getRowHandlers } = useLongPress<Transaction>({
+    onLongPress: setSheetTransaction,
     onClick: (transaction) => onToggle(transaction.id),
   });
 
@@ -387,7 +387,7 @@ export function ReconcileTable({
         ))}
       </table>
 
-      {/* Right-click action sheet */}
+      {/* Long-press / right-click action sheet */}
       <RowActionSheet
         isOpen={sheetTransaction !== null}
         title={sheetTransaction ? payeeDisplay(sheetTransaction) || '-' : ''}

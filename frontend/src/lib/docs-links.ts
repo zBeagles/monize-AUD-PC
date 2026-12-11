@@ -87,7 +87,6 @@ export const DOCS_LINKS = {
   sharedAccess: { page: 'settings-and-security', section: 'shared-access-delegated-users' },
   emergencyAccess: { page: 'settings-and-security', section: 'emergency-access' },
   tourSettings: { page: 'settings-and-security', section: 'guided-tours' },
-  fire: { page: 'fire-planner' },
   backupEncryption: { page: 'backup-and-restore', section: 'encrypted-backups' },
   backupRestore: { page: 'backup-and-restore', section: 'restoring-from-a-backup' },
   twoFactorBackupCodes: { page: 'settings-and-security', section: 'backup-codes' },

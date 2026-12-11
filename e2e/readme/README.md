@@ -19,15 +19,22 @@ Desktop, 1600x1000:
 `institutions`, `attachment-preview`, `notifications-settings`,
 `theme-msmoney`.
 
-GIFs, from 1440x900 screen recordings:
+Phone, 390x844 at 2x with touch:
+`mobile-dashboard`, `mobile-transactions`, `mobile-calendar`, `mobile-menu`,
+`mobile-investments`, `mobile-account-mortgage`, `mobile-bills`,
+`mobile-report`, `mobile-budget`, `mobile-budget-wizard`.
+
+GIFs, from 1440x900 (phone: 390x844) screen recordings:
 `tour.gif` (dashboard, transactions, calendar, investments), `rules.gif` (build a
-rule, test it on existing transactions, cancel).
+rule, test it on existing transactions, cancel), `mobile.gif` (drawer, a swipe
+that turns a register page, a swipe to the next view).
 
 | File | What it does |
 |---|---|
 | `01-seed.spec.ts` | Fills the gaps in the demo data through the API (see below). |
 | `02-desktop.spec.ts`, `03-desktop-features.spec.ts` | The desktop PNGs. |
-| `05-recordings.spec.ts` | Records the two flows to `e2e/readme-recordings/*.webm`. |
+| `04-mobile.spec.ts` | The phone PNGs. |
+| `05-recordings.spec.ts` | Records the three flows to `e2e/readme-recordings/*.webm`. |
 | `make-gifs.mjs` | Turns the recordings into GIFs (ffmpeg, two-pass palette). |
 | `optimize-pngs.mjs` | Recompresses the PNGs without changing a pixel (ImageMagick). |
 

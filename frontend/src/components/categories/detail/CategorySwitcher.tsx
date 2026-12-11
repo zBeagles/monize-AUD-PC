@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { EntitySwitcherItem } from '@/components/ui/EntitySwitcher';
-import type { CollapsedHeaderSwitcher } from '@/store/headerChromeStore';
+import type { CollapsedHeaderSwitcher } from '@/store/mobileChromeStore';
 import { buildCategoryTree } from '@/lib/categoryUtils';
 import type { Category } from '@/types/category';
 import { categoryPickerIcon } from '@/components/categories/CategoryPickerIcon';

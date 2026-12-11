@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ConvertedTotal } from '@/lib/currency-total';
-import type { CollapsedHeaderTitle } from '@/store/headerChromeStore';
+import type { CollapsedHeaderTitle } from '@/store/mobileChromeStore';
 import type { HeroChartPoint } from '../hero-parts';
 
 /** A figure under the headline, marked as a subtotal when it is one. */

@@ -30,7 +30,7 @@ when that request succeeds keeps the subscription and flags the marker `held`
 older backend's 404, a delegate session's 403, the 1.5 s bound elapsing -- runs
 the full release, because a subscription left in a browser whose row still
 delivers would show the departing account's notifications to the next person
-there. `usePushResumeOnSignIn` (mounted in `AppShell`) resumes it: only for a
+there. `usePushResumeOnSignIn` (mounted in `SwipeShell`) resumes it: only for a
 held marker naming the signed-in user, with permission already granted, by
 re-posting the subscription through the ordinary subscribe. A changed key or a
 4xx refusal releases the subscription AND retires the held row; a 5xx, a 401 or

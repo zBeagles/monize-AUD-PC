@@ -151,7 +151,8 @@
       "investments": "Investments",
       "transactions": "Transactions",
       "application": "Application",
-      "defaultViews": "Default Views"
+      "defaultViews": "Default Views",
+      "mobileNavigation": "Mobile Navigation"
     },
     "themeLabel": "Theme",
     "defaultCurrencyLabel": "Default Currency",
@@ -292,6 +293,17 @@
       "applyHere": "Use these defaults in this browser",
       "applyHereHelp": "Clears the view settings this browser has saved, so the defaults above take effect here too.",
       "appliedHere": "This browser now uses your default views"
+    },
+    "mobileTabs": {
+      "intro": "Choose up to three tabs for the bar at the bottom of a phone or tablet. The add button and More are always there.",
+      "slotLabel": "Tab {number}",
+      "none": "None",
+      "addOpensLabel": "The + button opens",
+      "addOpensOptions": {
+        "quickAdd": "Quick Add",
+        "fullForm": "New Transaction form"
+      },
+      "addOpensHelp": "Applies where the + button starts a new transaction: on the Transactions page, and on a page with nothing of its own to add. Quick Add has a Full Form button for the rest."
     }
   },
   "notifications": {
@@ -508,7 +520,7 @@
   "about": {
     "heading": "About",
     "description": "What this instance is running, and where to find the release notes, licence and security policy.",
-    "appName": "Monize Aus",
+    "appName": "Monize AUD",
     "tagline": "Self-hosted personal finance management.",
     "versionLabel": "Version",
     "versionUnknown": "Unknown",

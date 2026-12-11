@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { CategoryGlyph } from '@/components/categories/CategoryGlyph';
-import { useRowPress } from '@/hooks/useRowPress';
+import { useLongPress } from '@/hooks/useLongPress';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { SubcategoryShare } from '@/lib/categoryUtils';
 import type { Category } from '@/types/category';
@@ -41,11 +41,11 @@ export function CategorySubcategoriesTab({
   const t = useTranslations('categoryDetail');
   const { formatCurrency, formatNumber } = useNumberFormat();
 
-  const { getRowHandlers } = useRowPress<Category>({
+  const { getRowHandlers } = useLongPress<Category>({
     onClick: (child) => onSelectChild(child.id),
-    // No row action sheet here -- the row has one action, so a right-click
+    // No row action sheet here -- the row has one action, so a long press
     // does the same thing a click does rather than nothing.
-    onOpenActions: (child) => onSelectChild(child.id),
+    onLongPress: (child) => onSelectChild(child.id),
   });
 
   const rows = useMemo(() => {

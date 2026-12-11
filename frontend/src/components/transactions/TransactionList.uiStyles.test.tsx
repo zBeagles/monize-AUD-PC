@@ -580,24 +580,6 @@ describe('Pebble register', () => {
     expect(within(inspector).getByRole('button', { name: 'Copy' })).toBeTruthy();
   });
 
-  it('offers Reconcile on an unreconciled row and marks it reconciled', async () => {
-    const { transactionsApi } = await import('@/lib/transactions');
-    const tx = makeTx({ id: 'r', status: TransactionStatus.UNRECONCILED });
-    (transactionsApi.updateStatus as any).mockResolvedValue({ ...tx, status: TransactionStatus.RECONCILED });
-    renderList({ transactions: [tx] });
-    const inspector = screen.getByRole('complementary');
-    await act(async () => {
-      fireEvent.click(within(inspector).getByRole('button', { name: 'Reconcile' }));
-    });
-    expect(transactionsApi.updateStatus).toHaveBeenCalledWith('r', TransactionStatus.RECONCILED);
-  });
-
-  it('does not offer Reconcile on a row already reconciled', () => {
-    renderList({ transactions: [makeTx({ id: 'r', status: TransactionStatus.RECONCILED })] });
-    const inspector = screen.getByRole('complementary');
-    expect(within(inspector).queryByRole('button', { name: 'Reconcile' })).toBeNull();
-  });
-
   it('offers Edit and Delete on an investment cash leg, and Delete removes the investment transaction', async () => {
     const { transactionsApi } = await import('@/lib/transactions');
     const { investmentsApi } = await import('@/lib/investments');

@@ -72,7 +72,7 @@ import { getErrorMessage } from '@/lib/errors';
 import { useOnUndoRedo } from '@/hooks/useOnUndoRedo';
 import { useOnAiAction } from '@/hooks/useOnAiAction';
 import { useHighlightParam } from '@/hooks/useHighlightTarget';
-import { usePageAddAction } from '@/store/pageAddActionStore';
+import { useMobileAddAction } from '@/store/mobileAddActionStore';
 import { readPageSnapshot, writePageSnapshot } from '@/lib/page-snapshot';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
 
@@ -760,7 +760,9 @@ function BillsContent() {
 
   useRetainScrollPosition(!isLoading);
 
-  usePageAddAction(t('page.newButton'), handleCreateNew);
+  useMobileAddAction(t('page.newButton'), handleCreateNew, {
+    tourAnchor: TOUR_ANCHORS.billsNewButton,
+  });
 
   return (
     <PageLayout>

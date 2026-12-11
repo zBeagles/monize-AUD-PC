@@ -3,7 +3,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor, fireEvent, act, within } from '@/test/render';
 import TransactionsPage from './page';
 import { useCommandPaletteStore } from '@/store/commandPaletteStore';
-import { usePageAddActionStore } from '@/store/pageAddActionStore';
+import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
+import { useTourStore } from '@/store/tourStore';
+import { INTRO_TOUR } from '@/lib/tours/registry';
+import { QUICK_ADD_TOUR } from '@/lib/tours/definitions/quick-add';
 import { TOUR_ANCHORS } from '@/lib/tours/anchors';
 import { TRANSACTION_SORT_STORAGE_KEY } from '@/lib/transaction-sort';
 import { useDensityStore } from '@/store/densityStore';
@@ -449,6 +452,11 @@ vi.mock('@/components/transactions/TransactionList', () => ({
           Select tx-1
         </button>
       )}
+      {props.onReconcile && (
+        <button data-testid="reconcile-btn" onClick={props.onReconcile}>
+          Reconcile
+        </button>
+      )}
       {props.onExport && (
         <button data-testid="export-btn" onClick={props.onExport} disabled={props.isExporting}>
           {props.isExporting ? 'Exporting...' : 'Export'}
@@ -606,7 +614,7 @@ vi.mock('@/components/layout/PageHeader', () => ({
     actions?: React.ReactNode;
     primaryAction?: React.ReactNode;
     collapsedContext?: string;
-    collapsedSwitcher?: import('@/store/headerChromeStore').CollapsedHeaderSwitcher;
+    collapsedSwitcher?: import('@/store/mobileChromeStore').CollapsedHeaderSwitcher;
   }) => (
     <div data-testid="page-header">
       <h1>{title}</h1>
@@ -3295,6 +3303,19 @@ describe('TransactionsPage', () => {
     });
   });
 
+  describe('Reconcile', () => {
+    it('opens the Reconcile screen from the register toolbar', async () => {
+      render(<TransactionsPage />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('reconcile-btn')).toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByTestId('reconcile-btn'));
+      expect(mockPush).toHaveBeenCalledWith('/reconcile');
+    });
+  });
+
   describe('Export', () => {
     it('renders the export button', async () => {
       render(<TransactionsPage />);
@@ -4331,8 +4352,8 @@ describe('TransactionsPage Quick Add', () => {
     useCommandPaletteStore.setState(useCommandPaletteStore.getInitialState(), true);
   });
 
-  /** A window narrower than `xl`. */
-  const withNarrowWindow = () => {
+  /** The tab bar's width (below `xl`), where the + is the page's add button. */
+  const withTabBar = () => {
     const original = window.matchMedia;
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query === '(max-width: 1279px)',
@@ -4366,25 +4387,119 @@ describe('TransactionsPage Quick Add', () => {
     expect(screen.queryByTestId('dynamic-transaction-form')).not.toBeInTheDocument();
   });
 
-  it('draws the header Quick Add beside New Transaction in a narrow window too', async () => {
-    const restore = withNarrowWindow();
+  it('draws the header Quick Add only where New Transaction is drawn, from xl up', async () => {
+    // Below xl the tab bar's + opens Quick Add, and PageHeader draws `actions`
+    // full width at every width: the button belongs in the slot it hides there.
+    await renderPage();
+    const desktopOnly = screen.getByTestId('page-header-primary-action');
+    expect(within(desktopOnly).getByRole('button', { name: 'Quick Add' })).toBeInTheDocument();
+    expect(within(desktopOnly).getByText('+ New Transaction')).toBeInTheDocument();
+    expect(screen.queryByTestId('page-header-actions')).not.toBeInTheDocument();
+  });
+
+  it('runs Quick Add from the + below xl', async () => {
+    const restore = withTabBar();
     try {
       await renderPage();
-      const primary = screen.getByTestId('page-header-primary-action');
-      expect(within(primary).getByRole('button', { name: 'Quick Add' })).toBeInTheDocument();
-      expect(within(primary).getByText('+ New Transaction')).toBeInTheDocument();
-      expect(usePageAddActionStore.getState().action?.label).toBe('New Transaction');
+      const action = useMobileAddActionStore.getState().action;
+      expect(action?.label).toBe('Quick Add');
+      await act(async () => {
+        action?.run();
+      });
+      expect(screen.getByTestId('dynamic-quick-add')).toBeInTheDocument();
     } finally {
       restore();
     }
   });
 
+  it('runs New Transaction from the + below xl when the reader chose the form for it', async () => {
+    mockPreferences.value = { ...DEFAULT_MOCK_PREFERENCES, viewDefaults: { mobileAddOpens: 'fullForm' } };
+    const restore = withTabBar();
+    try {
+      await renderPage();
+      const action = useMobileAddActionStore.getState().action;
+      expect(action?.label).toBe('New Transaction');
+      await act(async () => {
+        action?.run();
+      });
+      expect(screen.queryByTestId('dynamic-quick-add')).not.toBeInTheDocument();
+      expect(screen.getByTestId('dynamic-transaction-form')).toBeInTheDocument();
+    } finally {
+      restore();
+      mockPreferences.value = undefined;
+    }
+  });
+
+  it('runs Quick Add from the + below xl when the reader chose it outright', async () => {
+    mockPreferences.value = { ...DEFAULT_MOCK_PREFERENCES, viewDefaults: { mobileAddOpens: 'quickAdd' } };
+    const restore = withTabBar();
+    try {
+      await renderPage();
+      expect(useMobileAddActionStore.getState().action?.label).toBe('Quick Add');
+    } finally {
+      restore();
+      mockPreferences.value = undefined;
+    }
+  });
+
   it('opens Quick Add on an empty line for the + of a page with nothing of its own to add', async () => {
+    // MobileTabBar's fallback: `startQuickAdd('')` on the way here.
     useCommandPaletteStore.getState().requestQuickAdd('');
     await renderPage();
     expect(screen.getByTestId('dynamic-quick-add')).toHaveAttribute('data-initial-text', '');
     expect(useCommandPaletteStore.getState().quickAddRequest).toBeNull();
     expect(screen.queryByTestId('dynamic-transaction-form')).not.toBeInTheDocument();
+  });
+
+  it('keeps New Transaction on the + while another tour runs', async () => {
+    // The introduction walks the New Transaction form from the +.
+    mockPreferences.value = { ...DEFAULT_MOCK_PREFERENCES, viewDefaults: { mobileAddOpens: 'quickAdd' } };
+    const restore = withTabBar();
+    useTourStore.getState().startTour(INTRO_TOUR);
+    try {
+      await renderPage();
+      const action = useMobileAddActionStore.getState().action;
+      expect(action?.label).toBe('New Transaction');
+      expect(action?.tourAnchor).toBe(TOUR_ANCHORS.transactionsNewButton);
+    } finally {
+      act(() => useTourStore.setState({ active: null }));
+      restore();
+      mockPreferences.value = undefined;
+    }
+  });
+
+  it('runs Quick Add from the + during the Quick Add tour, even when the reader chose the form', async () => {
+    mockPreferences.value = { ...DEFAULT_MOCK_PREFERENCES, viewDefaults: { mobileAddOpens: 'fullForm' } };
+    const restore = withTabBar();
+    useTourStore.getState().startTour(QUICK_ADD_TOUR);
+    try {
+      await renderPage();
+      const action = useMobileAddActionStore.getState().action;
+      expect(action?.label).toBe('Quick Add');
+      // The + stands in for the header button the tour's step points at.
+      expect(action?.tourAnchor).toBe(TOUR_ANCHORS.quickAddButton);
+      await act(async () => {
+        action?.run();
+      });
+      expect(screen.getByTestId('dynamic-quick-add')).toBeInTheDocument();
+    } finally {
+      act(() => useTourStore.setState({ active: null }));
+      restore();
+      mockPreferences.value = undefined;
+    }
+  });
+
+  it('keeps New Transaction on the + for a delegate during the Quick Add tour', async () => {
+    mockActing.actingAsUserId = 'owner-1';
+    const restore = withTabBar();
+    useTourStore.getState().startTour(QUICK_ADD_TOUR);
+    try {
+      await renderPage();
+      expect(useMobileAddActionStore.getState().action?.label).toBe('New Transaction');
+    } finally {
+      act(() => useTourStore.setState({ active: null }));
+      restore();
+    }
   });
 
   it('marks the header Quick Add for the tour', async () => {
@@ -4395,18 +4510,18 @@ describe('TransactionsPage Quick Add', () => {
     );
   });
 
-  it('puts New Transaction on the pinned +', async () => {
+  it('keeps New Transaction on a desktop pinned +', async () => {
     await renderPage();
-    expect(usePageAddActionStore.getState().action?.label).toBe('New Transaction');
+    expect(useMobileAddActionStore.getState().action?.label).toBe('New Transaction');
   });
 
   it('offers neither entry point to an acting delegate', async () => {
     mockActing.actingAsUserId = 'owner-1';
-    const restore = withNarrowWindow();
+    const restore = withTabBar();
     try {
       await renderPage();
       expect(screen.queryByRole('button', { name: 'Quick Add' })).not.toBeInTheDocument();
-      const action = usePageAddActionStore.getState().action;
+      const action = useMobileAddActionStore.getState().action;
       expect(action?.label).toBe('New Transaction');
       await act(async () => {
         action?.run();

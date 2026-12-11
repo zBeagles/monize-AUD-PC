@@ -48,7 +48,7 @@ import { useMainAccountName } from '@/hooks/useMainAccountName';
 import { Account } from '@/types/account';
 import { buildAccountFilterLabel } from '@/lib/account-utils';
 import { useAccountSwitcherItems } from '@/hooks/useAccountSwitcherItems';
-import { useIsBelowXl } from '@/hooks/useIsMobile';
+import { useHasMobileTabBar } from '@/hooks/useIsMobile';
 import { useScrolledPast } from '@/hooks/useScrolledPast';
 import { FloatingPageBar } from '@/components/layout/FloatingPageBar';
 import { FloatingAddButton } from '@/components/layout/FloatingAddButton';
@@ -57,14 +57,14 @@ import { isPortfolioPartial, portfolioPartialTotal } from '@/lib/net-worth-compl
 import { portfolioHeadline, portfolioValueForShare, summaryAllocation } from '@/lib/portfolio-headline';
 import { preferredCurrency } from '@/lib/default-currency';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
-import type { CollapsedHeaderSwitcher } from '@/store/headerChromeStore';
+import type { CollapsedHeaderSwitcher } from '@/store/mobileChromeStore';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import {
   InvestmentViewToggle,
   type InvestmentTransactionView,
 } from '@/components/investments/InvestmentViewToggle';
 import { PAGE_SIZE } from '@/lib/constants';
-import { usePageAddChoices } from '@/store/pageAddActionStore';
+import { useMobileAddChoices } from '@/store/mobileAddActionStore';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
 import { useAccountPickerIcon } from '@/components/accounts/shared/AccountPickerIcon';
 import { TransactionFormPlaceholder } from '@/components/transactions/TransactionFormPlaceholder';
@@ -97,8 +97,8 @@ function InvestmentsContent() {
   // scrolled behind the header, a bar carrying the same picker and Refresh
   // pins to the top of the page. Below `xl` the app header's collapsed title
   // carries the accounts instead.
-  const belowXl = useIsBelowXl();
-  const [accountPickerRef, accountPickerScrolledAway] = useScrolledPast<HTMLDivElement>(!belowXl);
+  const hasMobileTabBar = useHasMobileTabBar();
+  const [accountPickerRef, accountPickerScrolledAway] = useScrolledPast<HTMLDivElement>(!hasMobileTabBar);
   // The cash register below is the shared transactions list, so its pager
   // counts "transactions" out of that list's own catalog rather than a second
   // copy of the noun under `investments`.
@@ -312,9 +312,9 @@ function InvestmentsContent() {
 
   useRetainScrollPosition(!data.isLoading);
 
-  // The header's New Transaction is a menu, so the pinned bar's add button offers
+  // The header's New Transaction is a menu, so the tab bar's add button offers
   // the same two kinds rather than assuming a brokerage one.
-  const pageAddChoices = useMemo(
+  const mobileAddChoices = useMemo(
     () => [
       {
         key: 'investment',
@@ -329,7 +329,7 @@ function InvestmentsContent() {
     ],
     [t, handleNewInvestmentTransaction, handleNewCashTransaction],
   );
-  usePageAddChoices(t('page.newTransaction'), pageAddChoices);
+  useMobileAddChoices(t('page.newTransaction'), mobileAddChoices);
 
   const refreshButton = (
     <RefreshPricesButton
@@ -392,7 +392,7 @@ function InvestmentsContent() {
               />
             }
           />
-          {!belowXl && (
+          {!hasMobileTabBar && (
             <FloatingPageBar visible={accountPickerScrolledAway} testId="investments-floating-bar">
               <div className="flex items-center justify-between gap-3 py-2">
                 {/* "Investments - <the Portfolio Summary's bracket label>", then

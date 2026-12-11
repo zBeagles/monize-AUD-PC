@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render } from '@/test/render';
 import { useCollapsingHeaderTitle } from './useCollapsingHeaderTitle';
-import { useHeaderChromeStore } from '@/store/headerChromeStore';
+import { useMobileChromeStore } from '@/store/mobileChromeStore';
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 let notify: Callback;
@@ -15,11 +15,11 @@ function Title({ text = 'Budgets', figure }: { text?: string; figure?: string })
 const scrolled = (isIntersecting: boolean, top: number) =>
   act(() => notify([{ isIntersecting, boundingClientRect: { top } as DOMRectReadOnly }]));
 
-const current = () => useHeaderChromeStore.getState().collapsedTitle;
+const current = () => useMobileChromeStore.getState().collapsedTitle;
 
 describe('useCollapsingHeaderTitle', () => {
   beforeEach(() => {
-    useHeaderChromeStore.setState({ collapsedTitle: null });
+    useMobileChromeStore.setState({ collapsedTitle: null });
     vi.stubGlobal(
       'IntersectionObserver',
       class {

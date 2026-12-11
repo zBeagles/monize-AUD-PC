@@ -15,7 +15,6 @@ import {
   Cog6ToothIcon,
   CurrencyDollarIcon,
   EnvelopeIcon,
-  FireIcon,
   HashtagIcon,
   HomeIcon,
   InboxStackIcon,
@@ -72,8 +71,6 @@ export const TOOLS_LINKS: NavLinkDef[] = [
   { href: '/institutions', labelKey: 'institutions' },
   { href: '/tags', labelKey: 'tags' },
   { href: '/warranties', labelKey: 'warranties' },
-  // Owner-only: the /fire routes refuse no one, but a plan is personal.
-  { href: '/fire', labelKey: 'fire', ownerOnly: true },
   { href: '/shared-expenses', labelKey: 'sharedExpenses', ownerOnly: true },
   // Owner-only: every /payroll-deductions route refuses a delegate session.
   { href: '/taxes', labelKey: 'taxes', ownerOnly: true },
@@ -121,7 +118,6 @@ export const NAV_ICONS: Record<string, NavIcon> = {
   "/shared-expenses": UsersIcon,
   '/email-receipts': EnvelopeIcon,
   '/taxes': ReceiptPercentIcon,
-  '/fire': FireIcon,
   '/securities': BanknotesIcon,
   '/currencies': CurrencyDollarIcon,
   '/import': ArrowDownTrayIcon,

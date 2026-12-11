@@ -31,7 +31,7 @@ import { TOUR_ANCHORS, tourAnchor } from '@/lib/tours/anchors';
 import type { Category } from '@/types/category';
 import type { CreatePayrollDeductionRulesData, PayrollDeductionRule } from '@/types/payroll-deduction';
 import type { ScheduledTransaction } from '@/types/scheduled-transaction';
-import { usePageAddAction } from '@/store/pageAddActionStore';
+import { useMobileAddAction } from '@/store/mobileAddActionStore';
 
 const PayrollDeductionRuleForm = dynamic(
   () => import('@/components/taxes/PayrollDeductionRuleForm').then((m) => m.PayrollDeductionRuleForm),
@@ -142,7 +142,7 @@ function PayrollDeductionsContent() {
     }
   };
 
-  usePageAddAction(t('newButton'), openCreate);
+  useMobileAddAction(t('newButton'), openCreate);
 
   return (
     <PageLayout>

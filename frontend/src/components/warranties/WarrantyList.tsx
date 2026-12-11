@@ -17,7 +17,7 @@ import type { RowAction } from '@/components/ui/row-actions/rowAction';
 import { WarrantyStatusBadge, useWarrantyDaysLeftText } from '@/components/warranties/WarrantyStatusBadge';
 import { useDateFormat } from '@/hooks/useDateFormat';
 import { useIsMobile } from '@/hooks/useIsMobile';
-import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
+import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useTableDensity, type DensityLevel } from '@/hooks/useTableDensity';
 import { useDensityPreference } from '@/store/densityStore';
@@ -53,7 +53,7 @@ interface WarrantyActionLabels {
   delete: string;
 }
 
-/** One action list for both the inline `RowActions` and the right-click sheet. */
+/** One action list for both the inline `RowActions` and the long-press sheet. */
 function buildWarrantyActions(
   warranty: Warranty,
   labels: WarrantyActionLabels,
@@ -100,7 +100,7 @@ interface WarrantyRowProps {
   actions: RowAction[];
   readOnly: boolean;
   wrapped: boolean;
-  getRowHandlers: (warranty: Warranty) => RowPressHandlers;
+  getRowHandlers: (warranty: Warranty) => LongPressRowHandlers;
   onOpen: (warranty: Warranty) => void;
 }
 
@@ -162,7 +162,7 @@ const WarrantyRow = memo(function WarrantyRow({
 
   // Phone at Normal density: one card per warranty, every column captioned
   // (the header is replaced by the sort chips). The same values as the tier
-  // row below; actions move to the right-click sheet.
+  // row below; actions move to the long-press sheet.
   if (wrapped) {
     return (
       <tr {...rowProps}>
@@ -243,7 +243,7 @@ export interface WarrantyListProps extends WarrantyActionHandlers {
   /** Buttons for the strip above the rows (Add; Export and Import later). */
   toolbarActions?: ReactNode;
   /**
-   * No Edit, Archive or Delete: no actions column and no right-click sheet. An
+   * No Edit, Archive or Delete: no actions column and no long-press sheet. An
    * acting delegate reads warranties but never changes them.
    */
   readOnly?: boolean;
@@ -262,7 +262,7 @@ export interface WarrantyListProps extends WarrantyActionHandlers {
 /**
  * The warranties table: `Table.tsx` chrome, density from
  * `useDensityPreference('warranties')`, a phone card at Normal density, and the
- * row actions as one `RowAction[]` for the inline buttons and the right-click
+ * row actions as one `RowAction[]` for the inline buttons and the long-press
  * sheet alike. Status and days left are the server's (WTY-002).
  */
 export function WarrantyList({
@@ -315,8 +315,8 @@ export function WarrantyList({
     [stale, onOpen],
   );
 
-  const { getRowHandlers } = useRowPress<Warranty>({
-    onOpenActions: (warranty) => {
+  const { getRowHandlers } = useLongPress<Warranty>({
+    onLongPress: (warranty) => {
       if (!readOnly) setSheetId(warranty.id);
     },
     onClick: open,

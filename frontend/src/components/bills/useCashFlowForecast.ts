@@ -15,7 +15,7 @@ import {
 } from '@/lib/forecast';
 import { useExchangeRates } from '@/hooks/useExchangeRates';
 import { ScheduledTransaction } from '@/types/scheduled-transaction';
-import { Account, AccountType } from '@/types/account';
+import { Account } from '@/types/account';
 
 /** One account line, as the chart and its tooltip need it. */
 export interface CashFlowForecastAccountLine {
@@ -30,9 +30,6 @@ export interface CashFlowForecastAccountLine {
  */
 export type CashFlowForecastPoint = ForecastDataPoint & { balances?: Record<string, number> };
 
-/** No type filter; stable so it does not rebuild the options. */
-const NO_ACCOUNT_TYPES: readonly AccountType[] = [];
-
 /** Every forecast period, in the order the period switchers offer them. */
 export const FORECAST_PERIODS: ForecastPeriod[] = ['week', 'month', '90days', '6months', 'year'];
 
@@ -43,21 +40,12 @@ export function asForecastPeriod(value: unknown): ForecastPeriod | null {
 
 /**
  * The accounts a forecast can be drawn for: open, and neither an asset nor a
- * brokerage account (neither moves on a scheduled cash flow). A non-empty
- * `accountTypes` keeps only accounts of those types.
+ * brokerage account (neither moves on a scheduled cash flow).
  */
-export function forecastAccountOptions(
-  accounts: Account[],
-  accountTypes: readonly AccountType[] = [],
-): { value: string; label: string }[] {
-  const typeFilter = accountTypes.length > 0 ? new Set<AccountType>(accountTypes) : null;
+export function forecastAccountOptions(accounts: Account[]): { value: string; label: string }[] {
   return buildAccountDropdownOptions(
     accounts,
-    a =>
-      !a.isClosed &&
-      a.accountType !== 'ASSET' &&
-      a.accountSubType !== 'INVESTMENT_BROKERAGE' &&
-      (typeFilter === null || typeFilter.has(a.accountType)),
+    a => !a.isClosed && a.accountType !== 'ASSET' && a.accountSubType !== 'INVESTMENT_BROKERAGE',
     a => a.name,
     // The favourites/rest separator is a disabled row a `<select>` can render
     // and a checkbox list cannot, so drop it here rather than offering a
@@ -72,19 +60,8 @@ interface UseCashFlowForecastArgs {
   scheduledTransactions: ScheduledTransaction[];
   futureTransactions: FutureTransaction[];
   period: ForecastPeriod;
-  /**
-   * The selected account ids. Empty means every account on offer: one line when
-   * no type filter is set, otherwise every account of the chosen types.
-   */
+  /** The selected account ids; empty means every account, as one line. */
   accountIds: string[];
-  /**
-   * Account types to forecast; empty means every type. With a type filter and
-   * no account picked, the forecast is each matching account, not the "all
-   * accounts" line: that line nets transfers as internal, which is only true
-   * when every account is in it, so a transfer from an account left out would
-   * vanish instead of arriving.
-   */
-  accountTypes?: readonly AccountType[];
 }
 
 export interface CashFlowForecast {
@@ -92,8 +69,6 @@ export interface CashFlowForecast {
   /** The selection in picker order, restricted to accounts still on offer. */
   orderedAccountIds: string[];
   isMultiAccount: boolean;
-  /** A type filter is set and no open account has any of those types. */
-  noMatchingAccounts: boolean;
   /** The currency every figure is in. */
   chartCurrency: string;
   points: CashFlowForecastPoint[];
@@ -121,15 +96,11 @@ export function useCashFlowForecast({
   futureTransactions,
   period,
   accountIds,
-  accountTypes = NO_ACCOUNT_TYPES,
 }: UseCashFlowForecastArgs): CashFlowForecast {
   const { convertToDefault, defaultCurrency } = useExchangeRates();
   const today = useFinancialToday();
 
-  const accountOptions = useMemo(
-    () => forecastAccountOptions(accounts, accountTypes),
-    [accounts, accountTypes],
-  );
+  const accountOptions = useMemo(() => forecastAccountOptions(accounts), [accounts]);
 
   /**
    * The selection, in the picker's own order (favourites first, then
@@ -142,24 +113,11 @@ export function useCashFlowForecast({
     return accountOptions.map(o => o.value).filter(id => selected.has(id));
   }, [accountOptions, accountIds]);
 
-  // The accounts drawn: the picked ones, else every account of the chosen
-  // types, else (no type filter) none, which means the one all-accounts line.
-  const typeFiltered = accountTypes.length > 0;
-  const drawnAccountIds = useMemo(
-    () =>
-      orderedAccountIds.length > 0 || !typeFiltered
-        ? orderedAccountIds
-        : accountOptions.map(o => o.value),
-    [orderedAccountIds, typeFiltered, accountOptions],
-  );
-  // A type filter that matches no account draws nothing, never every account.
-  const noMatchingAccounts = typeFiltered && drawnAccountIds.length === 0;
-
-  const isMultiAccount = drawnAccountIds.length > 1;
+  const isMultiAccount = orderedAccountIds.length > 1;
 
   // Determine display currency from selected accounts
   const { chartCurrency, needsConversion } = useMemo(() => {
-    const selected = new Set(drawnAccountIds);
+    const selected = new Set(orderedAccountIds);
     const targetAccounts = selected.size === 0
       ? accounts.filter(a => !a.isClosed)
       : accounts.filter(a => selected.has(a.id));
@@ -168,7 +126,7 @@ export function useCashFlowForecast({
       chartCurrency: currencies.size === 1 ? [...currencies][0] : defaultCurrency,
       needsConversion: currencies.size > 1,
     };
-  }, [accounts, drawnAccountIds, defaultCurrency]);
+  }, [accounts, orderedAccountIds, defaultCurrency]);
 
   const forecast = useMemo<{
     points: CashFlowForecastPoint[];
@@ -179,12 +137,9 @@ export function useCashFlowForecast({
     crossCurrencyCredits?: string[];
   }>(() => {
     const convert = needsConversion ? convertToDefault : undefined;
-    if (noMatchingAccounts) {
-      return { points: [], series: [], missingCurrencies: [] };
-    }
     if (isMultiAccount) {
       return buildMultiAccountForecast(
-        accounts, scheduledTransactions, period, drawnAccountIds, futureTransactions,
+        accounts, scheduledTransactions, period, orderedAccountIds, futureTransactions,
         convert, today,
       );
     }
@@ -192,7 +147,7 @@ export function useCashFlowForecast({
     // line already is the total -- so it keeps the filled-area presentation
     // unchanged.
     const single = buildForecast(
-      accounts, scheduledTransactions, period, drawnAccountIds[0] ?? 'all',
+      accounts, scheduledTransactions, period, orderedAccountIds[0] ?? 'all',
       futureTransactions, convert, today,
     );
     return {
@@ -203,7 +158,7 @@ export function useCashFlowForecast({
       unknownLoanCredits: single.unknownLoanCredits,
       crossCurrencyCredits: single.crossCurrencyCredits,
     };
-  }, [accounts, scheduledTransactions, period, drawnAccountIds, noMatchingAccounts, isMultiAccount, futureTransactions, needsConversion, convertToDefault, today]);
+  }, [accounts, scheduledTransactions, period, orderedAccountIds, isMultiAccount, futureTransactions, needsConversion, convertToDefault, today]);
 
   const accountLines: CashFlowForecastAccountLine[] = useMemo(
     () => forecast.series.map((s, i) => ({
@@ -228,7 +183,6 @@ export function useCashFlowForecast({
     accountOptions,
     orderedAccountIds,
     isMultiAccount,
-    noMatchingAccounts,
     chartCurrency,
     points: forecast.points,
     accountLines,

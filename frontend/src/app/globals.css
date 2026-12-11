@@ -148,7 +148,7 @@ html.dark {
 /* Ambient accent glow behind the page header. One soft radial wash from the
    accent ramp through color-mix, so every palette gets its own tint without a
    per-theme entry. It is painted on the page wrapper, not `body`, because
-   `PageLayout` and `AppShell` are opaque and would cover it. It has faded out
+   `PageLayout` and `SwipeShell` are opaque and would cover it. It has faded out
    9rem down, so it stops with the header and never sits behind a table. Light
    mode spends less of it: on pale paper the same share reads as a stain. */
 :root {
@@ -180,6 +180,17 @@ html[data-theme='highcontrast'] {
 .page-ambient-glow {
   background-image: radial-gradient(56rem 13rem at 15% -4rem, var(--ambient-glow), transparent);
   background-repeat: no-repeat;
+}
+
+:root {
+  /* The room a page leaves for the fixed tab bar, only while one is drawn. */
+  --tab-bar-space: 0px;
+}
+
+@media screen and (width < 80rem) {
+  :root:has([data-mobile-tab-bar]) {
+    --tab-bar-space: 4rem;
+  }
 }
 
 /* A section jumped to clears the status bar of an installed app. */

@@ -393,7 +393,10 @@ export function InfoTooltip({
         onFocus={onFocus}
         onBlur={onBlur}
         onKeyDown={onKeyDown}
-        // A right-click on the icon is not a right-click on the row around it.
+        // A press on the icon is not the start of a press on the row around it
+        // (`useLongPress` arms its long-press timer on these).
+        onMouseDown={stop}
+        onTouchStart={stop}
         onContextMenu={stop}
         className={
           trigger

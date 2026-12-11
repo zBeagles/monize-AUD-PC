@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, type MouseEvent } from 'react';
+import { Fragment, type MouseEvent, type TouchEvent } from 'react';
 import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/outline';
 import { linkifySegments, type LinkifiedLinkSegment } from '@/lib/linkify';
 
@@ -27,14 +27,14 @@ interface LinkifiedTextProps {
 }
 
 /**
- * A register row is clickable (`useRowPress`), so an anchor inside one is a
+ * A register row is clickable (`useLongPress`), so an anchor inside one is a
  * control inside a row and follows the same rule as the favourite star and
  * `RowActions`: it stops the event rather than letting the row act on it.
- * Without this a click on the link both opened the ticket page and the edit
- * modal behind it, and a right-click opened the row's action sheet on top of
- * the browser's own link menu.
+ * Without this a tap on the link both opened the ticket page and the edit
+ * modal behind it, and a press-and-hold opened the mobile action sheet on top
+ * of the browser's own link menu.
  */
-function stopRowActivation(event: MouseEvent) {
+function stopRowActivation(event: MouseEvent | TouchEvent) {
   event.stopPropagation();
 }
 
@@ -66,6 +66,8 @@ function NoteLink({
       dir="ltr"
       style={{ unicodeBidi: 'isolate' }}
       onClick={stopRowActivation}
+      onMouseDown={stopRowActivation}
+      onTouchStart={stopRowActivation}
       onContextMenu={stopRowActivation}
       className={className}
     >

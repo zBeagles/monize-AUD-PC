@@ -117,7 +117,7 @@ function HomeContent() {
         <KnownAccountIdsContext.Provider value={knownAccountIds}>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" data-testid="home-sections">
             {showBills && (
-              <section aria-label={t('cashFlowForecast.title')} className="flex min-w-0 flex-col lg:col-span-2">
+              <section aria-label={t('cashFlowForecast.title')} className="flex min-w-0 flex-col">
                 <CashFlowForecastWidget
                   scheduledTransactions={scheduledTransactions}
                   accounts={accounts}
@@ -142,11 +142,7 @@ function HomeContent() {
                 />
               </section>
             )}
-            {/* Half width beside the bills; the whole row when the bills are not shown. */}
-            <section
-              aria-label={t('home.notifications')}
-              className={`min-w-0 ${showBills ? '' : 'lg:col-span-2'}`}
-            >
+            <section aria-label={t('home.notifications')} className="min-w-0 lg:col-span-2">
               <NotificationsSection />
             </section>
           </div>

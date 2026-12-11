@@ -372,7 +372,7 @@ describe('TransactionList', () => {
     });
   });
 
-  it('shows action sheet with filter and delete options on a right-click', async () => {
+  it('shows action sheet with filter and delete options on long-press', async () => {
     const mockOnCategoryClick = vi.fn();
     const transaction = createTransaction();
 
@@ -388,7 +388,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
 
     // Advance past 750ms long-press threshold
     await act(async () => { vi.advanceTimersByTime(800); });
@@ -428,6 +428,24 @@ describe('TransactionList', () => {
     });
   });
 
+  it('does not invoke onEdit on right-click followed by click', async () => {
+    const transaction = createTransaction();
+
+    render(
+      <TransactionList
+        transactions={[transaction]}
+        onEdit={mockOnEdit}
+        onRefresh={mockOnRefresh}
+      />
+    );
+
+    const row = screen.getByText('Grocery Store').closest('tr')!;
+    fireEvent.contextMenu(row);
+    fireEvent.click(row);
+
+    expect(mockOnEdit).not.toHaveBeenCalled();
+  });
+
   it('shows all filter options in action sheet when all callbacks provided', async () => {
     const transaction = createTransaction();
 
@@ -446,7 +464,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -474,7 +492,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -502,7 +520,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -530,7 +548,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -557,7 +575,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Grocery Store').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -583,7 +601,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getAllByText('Grocery Store')[0].closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -614,7 +632,7 @@ describe('TransactionList', () => {
     );
 
     const row = screen.getByText('Chequing').closest('tr')!;
-    fireEvent.contextMenu(row);
+    fireEvent.mouseDown(row);
     await act(async () => { vi.advanceTimersByTime(800); });
     vi.useRealTimers();
 
@@ -653,6 +671,100 @@ describe('TransactionList', () => {
   });
 
   describe('touch long-press handling', () => {
+    it('opens the action sheet on a touch long-press', async () => {
+      const transaction = createTransaction();
+      vi.useFakeTimers();
+
+      render(
+        <TransactionList
+          transactions={[transaction]}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+          onCategoryClick={vi.fn()}
+        />
+      );
+
+      const row = screen.getByText('Grocery Store').closest('tr')!;
+      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+      await act(async () => { vi.advanceTimersByTime(800); });
+      vi.useRealTimers();
+
+      await waitFor(() => {
+        expect(screen.getByText(/Filter by.*Groceries/)).toBeInTheDocument();
+      });
+    });
+
+    it('cancels the long-press when the finger moves beyond the threshold', async () => {
+      const transaction = createTransaction();
+      vi.useFakeTimers();
+
+      render(
+        <TransactionList
+          transactions={[transaction]}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+          onCategoryClick={vi.fn()}
+        />
+      );
+
+      const row = screen.getByText('Grocery Store').closest('tr')!;
+      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+      // Move beyond the 10px threshold to cancel the pending long-press
+      fireEvent.touchMove(row, { touches: [{ clientX: 100, clientY: 100 }] });
+      await act(async () => { vi.advanceTimersByTime(800); });
+      vi.useRealTimers();
+
+      // Action sheet should NOT have opened
+      expect(screen.queryByText(/Filter by.*Groceries/)).not.toBeInTheDocument();
+    });
+
+    it('cancels the long-press on touch end before the threshold', async () => {
+      const transaction = createTransaction();
+      vi.useFakeTimers();
+
+      render(
+        <TransactionList
+          transactions={[transaction]}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+          onCategoryClick={vi.fn()}
+        />
+      );
+
+      const row = screen.getByText('Grocery Store').closest('tr')!;
+      fireEvent.touchStart(row, { touches: [{ clientX: 10, clientY: 10 }] });
+      fireEvent.touchEnd(row);
+      await act(async () => { vi.advanceTimersByTime(800); });
+      vi.useRealTimers();
+
+      expect(screen.queryByText(/Filter by.*Groceries/)).not.toBeInTheDocument();
+    });
+
+    it('handles a touch start with no touch point gracefully', async () => {
+      const transaction = createTransaction();
+      vi.useFakeTimers();
+
+      render(
+        <TransactionList
+          transactions={[transaction]}
+          onEdit={mockOnEdit}
+          onRefresh={mockOnRefresh}
+          onCategoryClick={vi.fn()}
+        />
+      );
+
+      const row = screen.getByText('Grocery Store').closest('tr')!;
+      // touchStart with empty touches array -> touchStartPos stays null
+      fireEvent.touchStart(row, { touches: [] });
+      await act(async () => { vi.advanceTimersByTime(800); });
+      vi.useRealTimers();
+
+      // Long-press timer still fires and opens the sheet
+      await waitFor(() => {
+        expect(screen.getByText(/Filter by.*Groceries/)).toBeInTheDocument();
+      });
+    });
+
     it('ignores a non-primary mouse button on long-press start', async () => {
       const transaction = createTransaction();
       vi.useFakeTimers();
@@ -2678,83 +2790,41 @@ describe('TransactionList', () => {
   });
 
   // =========================================================================
-  // Row Reconcile action
+  // Reconcile button
   // =========================================================================
 
-  describe('row reconcile action', () => {
-    const RECONCILE_TITLE = 'Mark this transaction as reconciled';
-
-    it.each([TransactionStatus.UNRECONCILED, TransactionStatus.CLEARED])(
-      'marks a %s row reconciled in one click, skipping the rest of the cycle',
-      async (status) => {
-        const { transactionsApi } = await import('@/lib/transactions');
-        const tx = createTransaction({ status });
-        vi.mocked(transactionsApi.updateStatus).mockResolvedValueOnce({
-          ...tx,
-          status: TransactionStatus.RECONCILED,
-        });
-
-        render(
-          <TransactionList transactions={[tx]} onEdit={mockOnEdit} onRefresh={mockOnRefresh} />
-        );
-
-        fireEvent.click(screen.getByTitle(RECONCILE_TITLE));
-
-        await waitFor(() => {
-          expect(transactionsApi.updateStatus).toHaveBeenCalledWith(
-            tx.id,
-            TransactionStatus.RECONCILED
-          );
-        });
-        expect(toast.success).toHaveBeenCalledWith('Status changed to Reconciled');
-      },
-    );
-
-    it('is not offered on a reconciled row', () => {
+  describe('reconcile button', () => {
+    it('does not render Reconcile button when onReconcile is not provided', async () => {
       render(
         <TransactionList
-          transactions={[createTransaction({ status: TransactionStatus.RECONCILED })]}
+          transactions={[createTransaction()]}
           onEdit={mockOnEdit}
           onRefresh={mockOnRefresh}
         />
       );
-      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
+
+      await waitFor(() => {
+        expect(screen.queryByTitle('Reconcile an account against its statement')).not.toBeInTheDocument();
+      });
     });
 
-    it('is not offered on a void row, which only the form changes', () => {
+    it('calls onReconcile when the Reconcile button is clicked', async () => {
+      const mockOnReconcile = vi.fn();
       render(
         <TransactionList
-          transactions={[createTransaction({ status: TransactionStatus.VOID, isVoid: true })]}
+          transactions={[createTransaction()]}
           onEdit={mockOnEdit}
           onRefresh={mockOnRefresh}
+          onReconcile={mockOnReconcile}
         />
       );
-      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
-    });
 
-    it('is not offered in a closed account, whose statuses are frozen', () => {
-      const tx = createTransaction({ status: TransactionStatus.UNRECONCILED });
-      render(
-        <TransactionList
-          transactions={[{ ...tx, account: { ...tx.account, isClosed: true } } as typeof tx]}
-          onEdit={mockOnEdit}
-          onRefresh={mockOnRefresh}
-        />
-      );
-      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
-    });
+      await waitFor(() => {
+        expect(screen.getByTitle('Reconcile an account against its statement')).toBeInTheDocument();
+      });
 
-    it('is not offered where a joint grant withholds editing', () => {
-      const tx = createTransaction({ status: TransactionStatus.UNRECONCILED });
-      render(
-        <TransactionList
-          transactions={[tx]}
-          jointPermissionsByAccount={new Map([[tx.accountId, { canEdit: false, canDelete: false }]]) as any}
-          onEdit={mockOnEdit}
-          onRefresh={mockOnRefresh}
-        />
-      );
-      expect(screen.queryByTitle(RECONCILE_TITLE)).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTitle('Reconcile an account against its statement'));
+      expect(mockOnReconcile).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2970,7 +3040,7 @@ describe('TransactionList', () => {
       );
 
       const row = screen.getByText('Grocery Store').closest('tr')!;
-      fireEvent.contextMenu(row);
+      fireEvent.mouseDown(row);
       await act(async () => { vi.advanceTimersByTime(800); });
       vi.useRealTimers();
 
@@ -2995,7 +3065,7 @@ describe('TransactionList', () => {
       );
 
       const row = screen.getByText('Grocery Store').closest('tr')!;
-      fireEvent.contextMenu(row);
+      fireEvent.mouseDown(row);
       await act(async () => { vi.advanceTimersByTime(800); });
       vi.useRealTimers();
 
@@ -3026,7 +3096,7 @@ describe('TransactionList', () => {
       );
 
       const row = screen.getByText('Grocery Store').closest('tr')!;
-      fireEvent.contextMenu(row);
+      fireEvent.mouseDown(row);
       await act(async () => { vi.advanceTimersByTime(800); });
       vi.useRealTimers();
 

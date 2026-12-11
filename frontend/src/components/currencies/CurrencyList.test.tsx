@@ -258,7 +258,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -274,7 +274,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -290,7 +290,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('JPY').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -409,7 +409,7 @@ describe('CurrencyList', () => {
     });
   });
 
-  describe('right-click context menu', () => {
+  describe('long-press context menu', () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
@@ -418,14 +418,14 @@ describe('CurrencyList', () => {
       vi.useRealTimers();
     });
 
-    it('opens context menu on a right-click', async () => {
+    it('opens context menu on long press', async () => {
       const currencies = [makeCurrency()];
 
       render(<CurrencyList currencies={currencies} {...defaultProps} />);
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -439,7 +439,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -458,7 +458,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -473,7 +473,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -489,7 +489,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('CAD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -505,7 +505,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -520,13 +520,101 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
       const deactivateButtons = screen.getAllByText('Deactivate');
       fireEvent.click(deactivateButtons[deactivateButtons.length - 1]);
       expect(onToggleActive).toHaveBeenCalledWith(expect.objectContaining({ code: 'USD' }));
+    });
+
+    it('does not open context menu if mouse released before 750ms', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.mouseDown(row);
+        vi.advanceTimersByTime(500);
+        fireEvent.mouseUp(row);
+        vi.advanceTimersByTime(300);
+      });
+
+      expect(screen.queryByText('Edit Currency')).not.toBeInTheDocument();
+    });
+
+    it('cancels long-press when touch moves beyond threshold', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, {
+          touches: [{ clientX: 100, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(400);
+        fireEvent.touchMove(row, {
+          touches: [{ clientX: 115, clientY: 100 }], // > 10px threshold
+        });
+        vi.advanceTimersByTime(400);
+      });
+
+      expect(screen.queryByText('Edit Currency')).not.toBeInTheDocument();
+    });
+
+    it('opens context menu via touch start and fires after 750ms', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, {
+          touches: [{ clientX: 100, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(750);
+      });
+
+      expect(screen.getByText('Edit Currency')).toBeInTheDocument();
+    });
+
+    it('cancels long-press on touchEnd before threshold', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, {
+          touches: [{ clientX: 100, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(400);
+        fireEvent.touchEnd(row);
+        vi.advanceTimersByTime(400);
+      });
+
+      expect(screen.queryByText('Edit Currency')).not.toBeInTheDocument();
+    });
+
+    it('cancels long-press on touchCancel', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, {
+          touches: [{ clientX: 100, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(400);
+        fireEvent.touchCancel(row);
+        vi.advanceTimersByTime(400);
+      });
+
+      expect(screen.queryByText('Edit Currency')).not.toBeInTheDocument();
     });
 
     it('context menu shows Activate for inactive non-default currency', async () => {
@@ -536,7 +624,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -552,7 +640,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -569,7 +657,7 @@ describe('CurrencyList', () => {
       const row = screen.getByText('USD').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -578,6 +666,26 @@ describe('CurrencyList', () => {
       expect(screen.getByText(/Delete "USD"/i)).toBeInTheDocument();
     });
 
+    it('does not cancel long-press on small touch movement within threshold', async () => {
+      const currencies = [makeCurrency()];
+
+      render(<CurrencyList currencies={currencies} {...defaultProps} />);
+      const row = screen.getByText('USD').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, {
+          touches: [{ clientX: 100, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(400);
+        // Move only 5px — within the 10px threshold, should not cancel
+        fireEvent.touchMove(row, {
+          touches: [{ clientX: 105, clientY: 100 }],
+        });
+        vi.advanceTimersByTime(400);
+      });
+
+      expect(screen.getByText('Edit Currency')).toBeInTheDocument();
+    });
   });
 
   describe('delete confirmation', () => {
@@ -591,7 +699,7 @@ describe('CurrencyList', () => {
       vi.useFakeTimers();
       const row = screen.getByText('USD').closest('tr')!;
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
       fireEvent.click(screen.getByText('Delete Currency'));
@@ -617,7 +725,7 @@ describe('CurrencyList', () => {
       vi.useFakeTimers();
       const row = screen.getByText('USD').closest('tr')!;
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
       fireEvent.click(screen.getByText('Delete Currency'));
@@ -642,7 +750,7 @@ describe('CurrencyList', () => {
       vi.useFakeTimers();
       const row = screen.getByText('USD').closest('tr')!;
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
       fireEvent.click(screen.getByText('Delete Currency'));

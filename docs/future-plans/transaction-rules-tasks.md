@@ -148,9 +148,9 @@ Files: `backend/src/mcp/tools/rules.tool.ts`, `backend/src/mcp/tool-output-schem
 
 ### F1. Menu and list page
 
-Files: `frontend/src/lib/nav-links.ts` (`TOOLS_LINKS`, `NAV_ICONS`), `frontend/src/lib/transaction-rules-api.ts`, `frontend/src/app/rules/` (page), `frontend/src/components/rules/RulesList.tsx`, messages under `frontend/src/i18n/messages/en/`, tests; check `NavDrawer` picks the entry up.
+Files: `frontend/src/lib/nav-links.ts` (`TOOLS_LINKS`, `NAV_ICONS`), `frontend/src/lib/transaction-rules-api.ts`, `frontend/src/app/rules/` (page), `frontend/src/components/rules/RulesList.tsx`, messages under `frontend/src/i18n/messages/en/`, tests; check `frontend/src/hooks/useSwipeNavigation.ts` and `MobileNavDrawer` pick the entry up.
 
-- The list: drag handle, `ToggleSwitch` for enabled, name, a one-line summary ("When created · 3 conditions · 2 actions"), last applied, `Badge` for invalid, `ActionMenu` (edit, duplicate, run on existing, delete). Row click opens the editor (`useRowPress`). `EmptyState` with "Create rule".
+- The list: drag handle, `ToggleSwitch` for enabled, name, a one-line summary ("When created · 3 conditions · 2 actions"), last applied, `Badge` for invalid, `ActionMenu` (edit, duplicate, run on existing, delete). Row click opens the editor (`useLongPress`). `EmptyState` with "Create rule".
 - A delegate does not see the entry (it is not in `toolsCapabilityByHref`); a test pins it.
 
 ### F2. The editor

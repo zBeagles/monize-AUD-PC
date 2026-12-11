@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { CollapsingTitleContext } from '@/hooks/useCollapsingHeaderTitle';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@/test/render';
-import { usePageAddActionStore } from '@/store/pageAddActionStore';
+import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
 import { PageHeader } from './PageHeader';
 import { useHelpStore } from '@/store/helpStore';
 
@@ -59,14 +59,17 @@ describe('PageHeader', () => {
     expect(screen.queryByText('A helpful description')).not.toBeInTheDocument();
   });
 
-  it('draws the primary action at every width', () => {
+  it('draws the primary action only where the mobile tab bar is not drawn', () => {
     render(<PageHeader title="Accounts" primaryAction={<button>New Account</button>} />);
-    const row = screen.getByRole('button', { name: 'New Account' }).parentElement!;
-    expect(row.className).toContain('ui-page-actions');
-    expect(row.className).not.toMatch(/(^|\s)hidden(\s|$)/);
+    const wrapper = screen.getByRole('button', { name: 'New Account' }).parentElement!;
+    expect(wrapper.className).toContain('hidden');
+    expect(wrapper.className).toContain('xl:contents');
+    // With nothing else to show, the action row goes too, so a phone keeps
+    // no empty gap under the title.
+    expect(wrapper.parentElement!.className).toMatch(/(^|\s)hidden xl:flex(\s|$)/);
   });
 
-  it('keeps the other actions beside a primary action', () => {
+  it('keeps the other actions on a phone beside a primary action', () => {
     render(
       <PageHeader
         title="Investments"
@@ -315,13 +318,13 @@ describe('PageHeader', () => {
       // Unmount first: a store write with the tree mounted re-renders outside act().
       cleanup();
       vi.unstubAllGlobals();
-      usePageAddActionStore.setState({ action: null });
+      useMobileAddActionStore.setState({ action: null });
     });
 
     it("pins the section name and the page's + once the title scrolls away", () => {
       const run = vi.fn();
       act(() =>
-        usePageAddActionStore.getState().setAction({
+        useMobileAddActionStore.getState().setAction({
           owner: Symbol('page'),
           label: 'New Bill',
           run,

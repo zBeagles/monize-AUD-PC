@@ -125,11 +125,12 @@ The register has an **Attachments** column with the count, and the **Attachments
 
 Quick Add is a one-line way to record a transaction. You type a sentence such as `84.37 loblaws groceries`, Monize reads it into the fields of a transaction, and you save it as shown or change any part of it first. Nothing leaves your Monize server while it reads the line.
 
-A short guided tour, started from **Settings > Guided Tours**, has you try Quick Add on a line of your own.
+A short guided tour, started from **Settings > Guided Tours**, has you try Quick Add on a line of your own and shows where to choose what the **+** button opens on a phone.
 
 ### Opening Quick Add
 
-- Click **Quick Add** beside **+ New Transaction** on the Transactions page.
+- On a wide screen, click **Quick Add** beside **+ New Transaction** on the Transactions page.
+- On a phone, tap the **+** button while the Transactions page is showing. See [Mobile Navigation](settings-and-security.md#mobile-navigation) to make the **+** open the New Transaction form instead.
 - From any page, open the command palette and type a line that has an amount in it. A **Quick add** row appears, such as "Quick add: $84.37 Loblaws". Choose it and Monize goes to the Transactions page with Quick Add open on your line.
 
 Quick Add guesses the account from the payee: if most of your recent transactions with that payee were on one account (say, `43.55 lcbo` when you usually pay the LCBO with your Visa), Quick Add suggests that account even when you are viewing the Transactions page filtered to another one. The filtered account is then listed first when you click the chip, followed by the payee's other recent accounts. A payee you have not used yet, or a line with no payee, starts with the filtered account, or with the account you last entered a transaction in when the page is not filtered to one.
@@ -148,7 +149,7 @@ Type the amount and as much of the rest as you like, in any order that reads nat
 
 A date can be a word such as **yesterday** or **today**, a weekday (the most recent one, counting today), or a day and month such as `3 nov`. Anything you type that is not an amount, a date, an account or a payee is kept as the description.
 
-Quick Add understands English words.
+Quick Add understands English words. On a phone you can tap the microphone on your keyboard and dictate the line; Quick Add reads whatever the keyboard types.
 
 ### Reading the Chips
 
@@ -212,7 +213,7 @@ The transaction list displays your transactions in a table with the following co
 | **Status** | Reconciliation status; click to change it |
 | **Actions** | **Edit**, **Copy**, and **Delete** |
 
-Click a row to open it in the edit form. Click a payee, category, account, date, or tag in a row to filter the list by it. Right-click a row to open its actions. In a narrow window, each transaction is a card.
+Click a row to open it in the edit form. Click a payee, category, account, date, or tag in a row to filter the list by it. On a phone, each transaction is a card, and a long press opens its actions.
 
 In the Folio and Pebble [UI styles](settings-and-security.md#theme-and-colour-theme) the list is grouped by day. On a phone, the figure beside each day is the balance at the end of that day while the running balance is shown, and the day's net amount otherwise. When a day's later transactions are on another page, its heading names that page instead, because the day's end-of-day balance is shown there; on a wider screen Pebble shows the day's net amount beside the day and the balance on each row.
 
@@ -224,7 +225,7 @@ Click a column header to sort by it, and again to reverse the order. The running
 
 ### Choosing Columns
 
-The **Columns** button above the list shows or hides columns; you can also right-click a column header to hide it. Your choice is remembered in this browser. Default columns for every browser are set under **Settings -> Preferences -> Default Views**.
+The **Columns** button above the list shows or hides columns; you can also right-click a column header (or long-press it on a phone) to hide it. Your choice is remembered in this browser. Default columns for every browser are set under **Settings -> Preferences -> Default Views**.
 
 ![The Columns menu](images/transactions-columns-menu.png)
 
@@ -238,11 +239,13 @@ The density button above the list (labelled with the current density) adjusts ho
 
 ### Pagination
 
-Transactions are paginated at 50 per page. Use the controls above and below the list to go to the first, previous, next, or last page, or type a page number.
+Transactions are paginated at 50 per page. Use the controls above and below the list to go to the first, previous, next, or last page, or type a page number. On a phone, swipe left or right to turn the page.
 
-### Exporting
+### Exporting and Reconciling
 
 **Export** saves the transactions that match your filters as a CSV file.
+
+**Reconcile**, beside it, opens the [Reconcile](accounts.md#account-reconciliation) screen. When the list is narrowed to one account that can be reconciled, the screen opens on that account; otherwise you choose the account there.
 
 ---
 
@@ -252,7 +255,7 @@ The **Table** and **Calendar** buttons at the left of the bar above the list swi
 
 ![The Transactions page in calendar view](images/transactions-calendar.png)
 
-- **Previous month** and **Next month** move through the months; click the month heading to jump to any month by typing it (for example `Mar 1998` or `2026-03`)
+- **Previous month** and **Next month** move through the months; click the month heading to jump to any month by typing it (for example `Mar 1998` or `2026-03`). On a phone, swipe left and right
 - The calendar opens on the earliest month shown on the list's current page, and switching back to **Table** after moving to another month turns the list to the page where that month's first transaction is, without changing your date filter, so going back and forth keeps you on the same period
 - The **Layers** buttons show or hide each day's **Transactions** and its end-of-day **Balances**; days after today show the projected balance, marked as such
 - Scheduled transactions from [Bills & Deposits](bills-and-deposits.md) appear on their due days, marked **Scheduled** (or **Overdue**)
@@ -525,7 +528,7 @@ Each transaction has a reconciliation status:
 
 The status flow is typically: **Unreconciled** -> **Cleared** -> **Reconciled**
 
-Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. To reconcile a transaction in one click, use **Reconcile** in the row's actions or in the menu that opens when you right-click the transaction (in the Pebble style, it is in the panel beside the list). It is offered on unreconciled and cleared transactions you can edit. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
+Click the status in the list to cycle it, or set it in the transaction form or during the account reconciliation process. A void transaction can only be changed in the form. See [Account Reconciliation](accounts.md#account-reconciliation) for details. A transaction in a closed account keeps its status: reopen the account to change it.
 
 ---
 

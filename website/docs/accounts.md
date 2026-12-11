@@ -41,7 +41,7 @@ Monize supports 11 account types:
 ## Creating an Account
 
 1. Navigate to **Accounts** from the top navigation bar
-2. Click **+ New Account**
+2. Click **+ New Account** (on a phone or tablet, tap the **+** button in the bar at the bottom of the screen)
 3. Fill in the **New Account** form:
 
 ![The New Account form](images/create-account-form.png)
@@ -463,7 +463,7 @@ Reconciliation helps you verify that your Monize records match your bank stateme
 
 ### How to Reconcile
 
-1. Click **Reconcile** on the account in the list (or on its detail page)
+1. Click **Reconcile** on the account in the list (or on its detail page, or in the toolbar above the Transactions list)
 2. In **Start Reconciliation**, enter the **Statement Date** and **Statement Ending Balance** from your bank, then click **Start Reconciliation**
 3. The **Unreconciled Transactions** up to the statement date are listed. Tick each one that appears on your statement (**Select All** and **Select None** help); transactions already cleared start ticked
 4. Watch the summary: **Statement Balance**, **Reconciled Balance**, the **Selected** total, and the **Difference**

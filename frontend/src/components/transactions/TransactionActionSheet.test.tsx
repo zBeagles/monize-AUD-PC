@@ -245,22 +245,6 @@ describe('TransactionActionSheet: Confirm amount (issue #2397)', () => {
     expect(onConfirmAmount).toHaveBeenCalledWith(provisional);
   });
 
-  it('offers Reconcile when the list passes it, closing the sheet first', () => {
-    const onReconcile = vi.fn();
-    const onClose = vi.fn();
-    render(
-      <TransactionActionSheet {...baseProps} transaction={tx} onClose={onClose} onReconcile={onReconcile} />,
-    );
-    fireEvent.click(screen.getByText('Reconcile'));
-    expect(onClose).toHaveBeenCalled();
-    expect(onReconcile).toHaveBeenCalledWith(tx);
-  });
-
-  it('does not offer Reconcile without a handler', () => {
-    render(<TransactionActionSheet {...baseProps} transaction={tx} />);
-    expect(screen.queryByText('Reconcile')).not.toBeInTheDocument();
-  });
-
   it('does not offer it on a confirmed row, or when no handler is passed', () => {
     const view = render(
       <TransactionActionSheet

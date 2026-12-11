@@ -7,7 +7,7 @@ is quoted in the commit or PR.
 ## A. Help menu
 
 - [x] Header `?` menu on the existing dropdown pattern; the same entries in
-      `NavDrawer`.
+      `MobileNavDrawer`.
 - [x] Keyboard shortcuts dialog.
 - [x] Tests for entries and the hidden "Help for this page" case.
 

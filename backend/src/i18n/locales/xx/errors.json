@@ -602,17 +602,6 @@
     "currentValueUnavailable": "[XX-The current value of the selected accounts could not be determined, so a simulation cannot start from it. Enter a starting value explicitly, or retry once prices and exchange rates are available.-XX]",
     "historicalReturnsUnavailable": "[XX-Historical returns for the selected accounts could not be computed, so a simulation cannot use them. Enter an expected return and volatility manually, or retry once prices and exchange rates are available.-XX]"
   },
-  "fire": {
-    "scenarioNotFound": "[XX-FIRE scenario {{ id }} not found-XX]",
-    "nameConflict": "[XX-A FIRE scenario named \"{{ name }}\" already exists-XX]",
-    "returnMixTotal": "[XX-The parts of the investment return must add up to 100%-XX]",
-    "adjustmentPerson": "[XX-A change to income names a person who is not in this scenario-XX]",
-    "adjustmentYears": "[XX-A change's last year cannot be before its first year-XX]",
-    "accountPickedTwice": "[XX-An account can count only once: pick it for one person and one balance-XX]",
-    "accountNotFound": "[XX-An account picked for the FIRE planner no longer exists. Remove it from the scenario.-XX]",
-    "accountUnpriced": "[XX-{{ name }} holds a security with no current price. Update its price on the Securities page, or remove the account from the scenario.-XX]",
-    "accountNoRate": "[XX-{{ name }} is in {{ from }} and there is no exchange rate to {{ to }}. Add one on the Currencies page, or remove the account from the scenario.-XX]"
-  },
   "netWorth": {},
   "notifications": {
     "notFound": "[XX-Notification with ID {{ id }} not found-XX]",

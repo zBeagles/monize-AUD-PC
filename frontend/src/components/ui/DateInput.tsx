@@ -5,13 +5,14 @@ import { QuestionMarkCircleIcon } from '@heroicons/react/24/outline';
 import { Input } from './Input';
 import { CalendarPopover } from './CalendarPopover';
 import { placePopover } from './InfoTooltip';
-import { getLocalDateString, formatDate, parseDateFromFormat } from '@/lib/utils';
+import { cn, getLocalDateString, formatDate, parseDateFromFormat, inputBaseClasses, inputErrorClasses } from '@/lib/utils';
 import {
   TYPEABLE_DATE_SEPARATORS,
   datePatternLiteralChars,
   parseFlexibleDate,
 } from '@/lib/date-parse';
 import { useDateFormat } from '@/hooks/useDateFormat';
+import { isTouchDevice } from '@/lib/touch-device';
 import { useFinancialToday } from '@/hooks/useFinancialToday';
 
 interface DateInputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -249,20 +250,30 @@ const calendarIconSvg = (
 );
 
 /**
- * One input mode: a text box reading the user's date pattern.
+ * Two input modes, and the split is the pointer, never the format.
  *
- * `browser` used to select a native `<input type="date">`, which is why one
- * date field in the app behaved unlike the next: the native control jumps
- * between its own segments after two keystrokes, takes only the first two
+ * `browser` used to select a native `<input type="date">` on the desktop, which
+ * is why one date field in the app behaved unlike the next: the native control
+ * jumps between its own segments after two keystrokes, takes only the first two
  * digits of a year typed into a partly-filled field, and cannot be handed
- * `9-14` at all. Every field is now the same text box reading the same
+ * `9-14` at all. Every desktop field is now the same text box reading the same
  * pattern (issue #1201), with `browser` resolved to a real pattern upstream.
+ *
+ * Touch keeps the native picker, because a phone's date wheel is a better
+ * control than a text box and nobody types a date on one by choice.
  */
+type InputMode = 'desktop' | 'touch';
+
+function getInputMode(): InputMode {
+  return isTouchDevice() ? 'touch' : 'desktop';
+}
+
 export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
   ({ onDateChange, onKeyDown, onChange: externalOnChange, onBlur: externalOnBlur, value: externalValue, label, id, name, ...props }, ref) => {
     const inputId = id || (label ? `input-${label.toLowerCase().replace(/\s+/g, '-')}` : undefined);
     const t = useTranslations('common');
     const { datePattern } = useDateFormat();
+    const mode = getInputMode();
     const today = useFinancialToday();
 
     // Internal YYYY-MM-DD value; the display string is the same date rendered
@@ -274,7 +285,9 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
     });
     const [isFocused, setIsFocused] = useState(false);
     const localRef = useRef<HTMLInputElement>(null);
-    // Visible text input ref
+    // Hidden native date input ref for touch mode
+    const nativeDateRef = useRef<HTMLInputElement>(null);
+    // Visible text input ref for desktop mode
     const textInputRef = useRef<HTMLInputElement>(null);
     // Segment range to re-select after emitDateChange re-renders the text input
     const pendingSelectionRef = useRef<[number, number] | null>(null);
@@ -311,7 +324,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       const timer = setTimeout(readDomValue, 0);
       return () => clearTimeout(timer);
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [datePattern]);
+    }, [mode, datePattern]);
 
     // Sync explicit value prop changes to internal state. When the caller is
     // uncontrolled (RHF register, no value prop), externalValue is undefined
@@ -389,7 +402,8 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       // highlight after the re-render so repeated arrow presses keep stepping
       // the same segment.
       if (
-        (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+        mode === 'desktop'
+        && (e.key === 'ArrowUp' || e.key === 'ArrowDown')
         && isoValue
       ) {
         const cursor = e.currentTarget.selectionStart ?? 0;
@@ -410,7 +424,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       // the date the form submits rather than the text left over from typing
       // it. Not prevented: the form's own Enter handling still runs, and by
       // then the parsed value has already gone out through onDateChange.
-      if (e.key === 'Enter' && !isCompleteDate) {
+      if (mode === 'desktop' && e.key === 'Enter' && !isCompleteDate) {
         commitTypedValue();
         onKeyDown?.(e);
         return;
@@ -424,12 +438,12 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         TYPEABLE_DATE_SEPARATORS.has(e.key)
         || datePatternLiteralChars(datePattern).has(e.key)
         || (e.key.length === 1 && /\p{L}/u.test(e.key));
-      if (!isCompleteDate && displayValue && couldBeTypedDateChar) {
+      if (mode === 'desktop' && !isCompleteDate && displayValue && couldBeTypedDateChar) {
         onKeyDown?.(e);
         return;
       }
 
-      const currentIso = isoValue;
+      const currentIso = mode === 'desktop' ? isoValue : e.currentTarget.value;
       const newDate = resolveShortcutDate(e.key, currentIso, today);
 
       if (newDate) {
@@ -438,7 +452,7 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       }
 
       onKeyDown?.(e);
-    }, [isoValue, displayValue, datePattern, today, emitDateChange, commitTypedValue, onKeyDown]);
+    }, [mode, isoValue, displayValue, datePattern, today, emitDateChange, commitTypedValue, onKeyDown]);
 
     // Restore a segment highlight after the controlled text input re-renders
     // with a new displayValue.
@@ -508,6 +522,14 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       setShowCalendar(false);
     }, []);
 
+    // Touch mode: handle native picker selection
+    const handleNativeDateChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
+      const val = e.target.value;
+      if (val && isIsoDate(val)) {
+        emitDateChange(val);
+      }
+    }, [emitDateChange]);
+
     const labelBlock = label && (
       <div className="flex items-center mb-1">
         <label
@@ -520,6 +542,72 @@ export const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       </div>
     );
 
+    // --- Touch mode ---
+    // The user sees the date in their preferred format, but the actual
+    // interactive element is a transparent native date input layered on top.
+    // Letting the user tap directly into the native input is the only reliable
+    // way to open the picker on iPad WebKit -- programmatic showPicker() on a
+    // hidden input fails silently there.
+    if (mode === 'touch') {
+      return (
+        <div className="w-full">
+          {labelBlock}
+          <div className="relative">
+            {/* Visible formatted display, decorative only */}
+            <div
+              aria-hidden="true"
+              className={cn(
+                inputBaseClasses,
+                'border px-3 py-2 pr-10 min-h-[42px] flex items-center',
+                'focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500',
+                props.error && inputErrorClasses,
+                !displayValue && 'text-gray-400 dark:text-gray-500',
+              )}
+            >
+              {displayValue || datePattern}
+            </div>
+            {/* Calendar icon overlay (visual only, taps pass through) */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 right-3 flex items-center text-gray-400 dark:text-gray-500 pointer-events-none"
+            >
+              {calendarIconSvg}
+            </span>
+            {/* Native date input overlays the display. Transparent but
+                interactive so the user's tap opens the native picker via a
+                real user gesture. */}
+            <input
+              ref={nativeDateRef}
+              id={inputId}
+              type="date"
+              aria-label={label}
+              value={isoValue}
+              onChange={(e) => {
+                handleNativeDateChange(e);
+                externalOnChange?.(e);
+              }}
+              onBlur={externalOnBlur}
+              onKeyDown={handleKeyDown}
+              disabled={props.disabled}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+            />
+            {/* Hidden input bound to react-hook-form for value/ref management */}
+            <input
+              ref={mergedRef}
+              type="hidden"
+              name={name}
+              value={isoValue}
+              readOnly
+            />
+          </div>
+          {props.error && (
+            <p className="mt-1 text-sm text-red-600 dark:text-red-400">{props.error}</p>
+          )}
+        </div>
+      );
+    }
+
+    // --- Desktop mode ---
     // Visible text input displays the date in the user's pattern
     // (e.g. DD/MM/YYYY). A hidden input holds the canonical YYYY-MM-DD value
     // and is bound to react-hook-form via the forwarded ref.

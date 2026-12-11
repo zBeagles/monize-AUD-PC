@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { Transaction, TransactionStatus } from '@/types/transaction';
@@ -19,7 +19,7 @@ import { ColumnChooserMenu, type ColumnChooserItem } from '@/components/ui/Colum
 import { useHiddenColumns } from '@/hooks/useHiddenColumns';
 import { useColumnHeaderActions } from '@/hooks/useColumnHeaderActions';
 import type { HideableColumn } from '@/lib/hidden-columns';
-import type { RowPressHandlers } from '@/hooks/useRowPress';
+import type { LongPressRowHandlers } from '@/hooks/useLongPress';
 import { TransactionRow } from './TransactionRow';
 import { registerDateColumnPadding } from './register-date-columns';
 import {
@@ -58,7 +58,7 @@ import {
   sumMoney,
 } from '@/lib/format';
 import { useCurrencyDecimalsVersion } from '@/hooks/useCurrencyDecimalsVersion';
-import { DocumentArrowDownIcon } from '@heroicons/react/24/outline';
+import { CheckCircleIcon, DocumentArrowDownIcon } from '@heroicons/react/24/outline';
 import { useUiStyle } from '@/hooks/useUiStyle';
 import {
   balanceRulePercents,
@@ -113,6 +113,8 @@ interface TransactionListProps {
   onPayeeFilterClick?: (payeeId: string) => void;
   onExport?: () => void;
   isExporting?: boolean;
+  /** Opens the Reconcile screen; the toolbar draws no Reconcile button without it. */
+  onReconcile?: () => void;
   startingBalance?: number;
   /**
    * Why there is no running balance, where there would otherwise have been
@@ -203,7 +205,7 @@ interface TransactionListProps {
  * against the column contract. Moving them into a lookup table would leave
  * that guard with nothing to read.
  *
- * `pressHandlers` (a hideable column's right-click "Hide column"
+ * `pressHandlers` (a hideable column's long-press / right-click "Hide column"
  * sheet, from `useColumnHeaderActions`) is forwarded on both branches: the
  * plain header spreads them so the sheet opens on every surface, and the sort
  * header hands them to `SortableHeader`, which sorts from their click instead
@@ -225,7 +227,7 @@ function RegisterHeader({
   align?: 'left' | 'right' | 'center';
   className: string;
   controls?: React.ReactNode;
-  pressHandlers?: RowPressHandlers;
+  pressHandlers?: LongPressRowHandlers;
   children: React.ReactNode;
 }) {
   if (!sort || !onSortChange) {
@@ -315,6 +317,7 @@ export function TransactionList({
   onPayeeFilterClick,
   onExport,
   isExporting,
+  onReconcile,
   startingBalance,
   startingBalanceWithheld,
   sort,
@@ -370,18 +373,77 @@ export function TransactionList({
     transaction: null,
   });
 
-  // The row's action sheet, opened by a right-click.
+  // Action sheet state for mobile long-press
+
   const [actionSheet, setActionSheet] = useState<{ isOpen: boolean; transaction: Transaction | null }>({
     isOpen: false,
     transaction: null,
   });
 
+  // Long-press handling
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const longPressTriggered = useRef(false);
+  const touchStartPos = useRef<{ x: number; y: number } | null>(null);
+  const LONG_PRESS_MOVE_THRESHOLD = 10;
+
+  const handleLongPressStart = useCallback((transaction: Transaction, e: React.MouseEvent) => {
+    if (e.button !== 0) return;
+    touchStartPos.current = null;
+    longPressTriggered.current = false;
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      setActionSheet({ isOpen: true, transaction });
+    }, 750);
+  }, []);
+
+  const handleLongPressStartTouch = useCallback((transaction: Transaction, e: React.TouchEvent) => {
+    if (e?.touches?.[0]) {
+      touchStartPos.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    } else {
+      touchStartPos.current = null;
+    }
+    longPressTriggered.current = false;
+    longPressTimer.current = setTimeout(() => {
+      longPressTriggered.current = true;
+      setActionSheet({ isOpen: true, transaction });
+    }, 750);
+  }, []);
+
+  const handleLongPressEnd = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    touchStartPos.current = null;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    if (touchStartPos.current && longPressTimer.current && e.touches?.[0]) {
+      const deltaX = Math.abs(e.touches[0].clientX - touchStartPos.current.x);
+      const deltaY = Math.abs(e.touches[0].clientY - touchStartPos.current.y);
+      if (deltaX > LONG_PRESS_MOVE_THRESHOLD || deltaY > LONG_PRESS_MOVE_THRESHOLD) {
+        clearTimeout(longPressTimer.current);
+        longPressTimer.current = null;
+        touchStartPos.current = null;
+      }
+    }
+  }, []);
+
   const handleContextMenu = useCallback((transaction: Transaction, e: React.MouseEvent) => {
     e.preventDefault();
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    longPressTriggered.current = true;
     setActionSheet({ isOpen: true, transaction });
   }, []);
 
   const handleRowClick = useCallback((transaction: Transaction) => {
+    if (longPressTriggered.current) {
+      longPressTriggered.current = false;
+      return;
+    }
     onEdit?.(transaction);
   }, [onEdit]);
 
@@ -400,6 +462,10 @@ export function TransactionList({
   const [inspectedId, setInspectedId] = useState<string | null>(null);
   const handlePebbleRowClick = useCallback(
     (transaction: Transaction) => {
+      if (longPressTriggered.current) {
+        longPressTriggered.current = false;
+        return;
+      }
       if (inspectorVisible) setInspectedId(transaction.id);
       else onEdit?.(transaction);
     },
@@ -415,17 +481,6 @@ export function TransactionList({
     (tx: Transaction) =>
       !(jointPermissionsByAccount?.get(tx.accountId) && !jointPermissionsByAccount.get(tx.accountId)!.canEdit),
     [jointPermissionsByAccount],
-  );
-  // A row offers Reconcile only while it is not reconciled yet: never on a
-  // reconciled or void row (voiding is the form's alone), never in a closed
-  // account (its status is frozen, as the status cell is), and never where a
-  // joint grant withholds editing.
-  const canReconcileRow = useCallback(
-    (tx: Transaction) =>
-      (tx.status === TransactionStatus.UNRECONCILED || tx.status === TransactionStatus.CLEARED) &&
-      tx.account?.isClosed !== true &&
-      canEditRow(tx),
-    [canEditRow],
   );
   // The confirm endpoint is the owner's alone. It carries no
   // `@AllowDelegate()`, so `AccountDelegateGuard` refuses it to an acting
@@ -505,10 +560,13 @@ export function TransactionList({
     (s) => s.preferences?.lockReconciledTransactions ?? false,
   );
 
-  // Every status change from this register, whether a click on the status
-  // cell or a row's Reconcile action, goes through here, so both say the same
-  // thing and update the row the same way.
-  const applyStatus = useCallback(async (transaction: Transaction, nextStatus: TransactionStatus) => {
+  const handleCycleStatus = useCallback(async (transaction: Transaction) => {
+    const nextStatus = nextCycleStatus(transaction.status);
+    if (nextStatus === null) {
+      toast.error(t('list.status.voidError'));
+      return;
+    }
+
     try {
       const updatedTransaction = await transactionsApi.updateStatus(transaction.id, nextStatus);
       const statusLabels: Record<TransactionStatus, string> = {
@@ -548,22 +606,6 @@ export function TransactionList({
       toast.error(getErrorMessage(error, t('list.status.updateError')));
     }
   }, [onRefresh, onTransactionUpdate, reconciledLocked, t]);
-
-  const handleCycleStatus = useCallback(async (transaction: Transaction) => {
-    const nextStatus = nextCycleStatus(transaction.status);
-    if (nextStatus === null) {
-      toast.error(t('list.status.voidError'));
-      return;
-    }
-    await applyStatus(transaction, nextStatus);
-  }, [applyStatus, t]);
-
-  // The row's quick Reconcile: straight to Reconciled, whatever the cycle
-  // would have done next.
-  const handleReconcile = useCallback(
-    (transaction: Transaction) => applyStatus(transaction, TransactionStatus.RECONCILED),
-    [applyStatus],
-  );
 
   // Find the index where future transactions end and today/past begin.
   // Transactions are sorted DESC by date, so future ones come first.
@@ -894,6 +936,17 @@ export function TransactionList({
                   {t('list.sort.balanceHiddenHint')}
                 </span>
               )}
+              {onReconcile && (
+                <button
+                  type="button"
+                  onClick={onReconcile}
+                  className={`${LIST_TOOLBAR_BUTTON_CLASS} gap-1`}
+                  title={t('list.reconcile.title')}
+                >
+                  <CheckCircleIcon className="w-4 h-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t('list.reconcile.button')}</span>
+                </button>
+              )}
               {onExport && (
                 <button
                   onClick={onExport}
@@ -940,6 +993,10 @@ export function TransactionList({
           highlightTransactionId={highlightTransactionId}
           onRowClick={handlePebbleRowClick}
           onPayeeClick={onPayeeClick}
+          onLongPressStart={handleLongPressStart}
+          onLongPressStartTouch={handleLongPressStartTouch}
+          onLongPressEnd={handleLongPressEnd}
+          onTouchMove={handleTouchMove}
           onContextMenu={handleContextMenu}
           onCycleStatus={handleCycleStatus}
           onEdit={onEdit}
@@ -950,8 +1007,6 @@ export function TransactionList({
           canEdit={canEditRow}
           canDelete={canDeleteRow}
           canConfirmAmount={canConfirmAmountRow}
-          onReconcile={handleReconcile}
-          canReconcile={canReconcileRow}
           categoryColorMap={categoryColorMap}
           categoryLabelMap={categoryLabelMap}
           categoryIconMap={categoryIconMap}
@@ -1128,7 +1183,7 @@ export function TransactionList({
               {/* The five hideable columns (description, ref #, tags,
                   attachments, status) are gated on the reader's hidden set:
                   absent from the DOM, never hidden by a class. Each header
-                  also takes the right-click "Hide column" sheet. */}
+                  also takes the long-press / right-click "Hide column" sheet. */}
               {isVisible('description') && (
                 <RegisterHeader
                   field="description"
@@ -1302,6 +1357,10 @@ export function TransactionList({
                     formatAmount={formatAmount}
                     formatBalance={formatBalance}
                     onRowClick={handleRowClick}
+                    onLongPressStart={handleLongPressStart}
+                    onLongPressStartTouch={handleLongPressStartTouch}
+                    onLongPressEnd={handleLongPressEnd}
+                    onTouchMove={handleTouchMove}
                     onContextMenu={handleContextMenu}
                     onPayeeClick={onPayeeClick}
                     onTransferClick={onTransferClick}
@@ -1317,7 +1376,6 @@ export function TransactionList({
                     onDuplicate={onDuplicate}
                     onScheduleRecurring={onScheduleRecurring}
                     onConfirmAmount={canConfirmAmountRow(transaction) ? onConfirmAmount : undefined}
-                    onReconcile={canReconcileRow(transaction) ? handleReconcile : undefined}
                     onDeleteClick={handleDeleteClick}
                     hideDelete={
                       !!jointPermissionsByAccount?.get(transaction.accountId) &&
@@ -1364,10 +1422,10 @@ export function TransactionList({
         </p>
       )}
 
-      {/* A hideable header's right-click sheet: "Hide column". */}
+      {/* A hideable header's long-press / right-click sheet: "Hide column". */}
       {columnHeaderSheet}
 
-      {/* Right-click action sheet */}
+      {/* Long-press Action Sheet */}
       <TransactionActionSheet
         isOpen={actionSheet.isOpen}
         transaction={actionSheet.transaction}
@@ -1379,11 +1437,6 @@ export function TransactionList({
         onConfirmAmount={
           actionSheet.transaction && canConfirmAmountRow(actionSheet.transaction)
             ? onConfirmAmount
-            : undefined
-        }
-        onReconcile={
-          actionSheet.transaction && canReconcileRow(actionSheet.transaction)
-            ? handleReconcile
             : undefined
         }
         onDeleteClick={handleDeleteClick}

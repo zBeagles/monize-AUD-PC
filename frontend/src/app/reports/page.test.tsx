@@ -3,7 +3,7 @@ import { render, screen, waitFor, fireEvent, act } from '@/test/render';
 import { useDensityStore } from '@/store/densityStore';
 import type { DensityLevel } from '@/hooks/useTableDensity';
 import ReportsPage from './page';
-import { usePageAddActionStore } from '@/store/pageAddActionStore';
+import { useMobileAddActionStore } from '@/store/mobileAddActionStore';
 
 // Mock next/image
 vi.mock('next/image', () => ({
@@ -353,9 +353,9 @@ describe('ReportsPage', () => {
   it('offers the mobile add button both kinds of report, as the header menu does', async () => {
     render(<ReportsPage />);
     await waitFor(() => {
-      expect(usePageAddActionStore.getState().action?.label).toBe('New Report');
+      expect(useMobileAddActionStore.getState().action?.label).toBe('New Report');
     });
-    const choices = usePageAddActionStore.getState().action?.choices?.() ?? [];
+    const choices = useMobileAddActionStore.getState().action?.choices?.() ?? [];
     expect(choices.map((c) => c.label)).toEqual(['Standard Report', 'Investment Report']);
     choices[1].run();
     expect(mockPush).toHaveBeenCalledWith('/reports/investment/new');

@@ -20,10 +20,6 @@ type ViewDefaultField = readonly string[] | 'boolean' | ViewDefaultListField;
  * exists. `accountOpenTarget`, `mobileTabs` and `mobileAddOpens` have no
  * browser copy; they are read from here alone.
  *
- * `mobileTabs` and `mobileAddOpens` belonged to the phone tab bar, which
- * monizeAUD no longer has. Nothing reads them; they stay so a stored
- * preference still validates against the backend's copy of this map.
- *
  * A string array lists an enum's values; `'boolean'` marks a flag; `{ list, max }`
  * holds up to `max` distinct values of `list`, in order. The backend
  * declares the same map and its contract spec parses this literal, so it stays
@@ -54,7 +50,6 @@ export const VIEW_DEFAULT_FIELDS = {
       'institutions',
       'tags',
       'warranties',
-      'fire',
       'sharedExpenses',
       'taxes',
       'rules',
@@ -71,6 +66,21 @@ export const VIEW_DEFAULT_FIELDS = {
 
 /** Where clicking an account opens it: its register, or its dashboard page. */
 export type AccountOpenTarget = (typeof VIEW_DEFAULT_FIELDS.accountOpenTarget)[number];
+
+/**
+ * What the phone's + opens where it starts a new transaction: Quick Add, or the
+ * New Transaction form (`docs/future-plans/quick-add.md`, "The + button setting").
+ */
+export type MobileAddOpens = (typeof VIEW_DEFAULT_FIELDS.mobileAddOpens)[number];
+
+/** A destination the mobile tab bar can carry: its link's `labelKey`. */
+export type MobileTabId = (typeof VIEW_DEFAULT_FIELDS.mobileTabs.list)[number];
+
+/**
+ * How many tabs the reader chooses. The bar has five places, and the middle one
+ * (the add button) and the last (More) are not theirs to give away.
+ */
+export const MOBILE_TAB_LIMIT = VIEW_DEFAULT_FIELDS.mobileTabs.max;
 
 export type ViewDefaultKey = keyof typeof VIEW_DEFAULT_FIELDS;
 

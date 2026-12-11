@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent, waitFor } from '@/test/render';
 import { AppHeader } from './AppHeader';
-import { useHeaderChromeStore } from '@/store/headerChromeStore';
+import { useMobileChromeStore } from '@/store/mobileChromeStore';
 import { useCommandPaletteStore } from '@/store/commandPaletteStore';
 import toast from 'react-hot-toast';
 import { endSignOut, isSigningOut } from '@/lib/logout-state';
@@ -12,7 +12,7 @@ vi.mock('next/image', () => ({
 }));
 
 function openDrawer() {
-  act(() => useHeaderChromeStore.getState().setDrawerOpen(true));
+  act(() => useMobileChromeStore.getState().setDrawerOpen(true));
 }
 
 // Track router.push calls
@@ -92,7 +92,7 @@ vi.mock('@/components/notifications/NotificationBell', () => ({
 
 describe('AppHeader', () => {
   beforeEach(() => {
-    useHeaderChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
+    useMobileChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
     vi.clearAllMocks();
     window.sessionStorage.clear();
     mockPathname = '/dashboard';
@@ -105,10 +105,10 @@ describe('AppHeader', () => {
     };
   });
 
-  it('renders the Monize Aus logo and brand name', () => {
+  it('renders the Monize AUD logo and brand name', () => {
     render(<AppHeader />);
-    expect(screen.getByText('Monize Aus')).toBeInTheDocument();
-    expect(screen.getByAltText('Monize Aus')).toBeInTheDocument();
+    expect(screen.getByText('Monize AUD')).toBeInTheDocument();
+    expect(screen.getByAltText('Monize AUD')).toBeInTheDocument();
   });
 
   it('renders main navigation links in desktop nav', () => {
@@ -260,7 +260,7 @@ describe('AppHeader', () => {
 
   it('navigates to dashboard when logo is clicked', () => {
     render(<AppHeader />);
-    const logoButton = screen.getByText('Monize Aus');
+    const logoButton = screen.getByText('Monize AUD');
     fireEvent.click(logoButton);
     expect(mockPush).toHaveBeenCalledWith('/dashboard');
   });

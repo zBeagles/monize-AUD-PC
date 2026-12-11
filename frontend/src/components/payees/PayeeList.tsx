@@ -17,7 +17,7 @@ import { useDensityPreference } from '@/store/densityStore';
 import { HIGHLIGHT_FLASH, HIGHLIGHT_FLASH_CELL, useScrollIntoViewWhen } from '@/hooks/useHighlightTarget';
 import { SortIcon } from '@/components/ui/SortIcon';
 import { useDateFormat } from '@/hooks/useDateFormat';
-import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
+import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { RowAction } from '@/components/ui/row-actions/rowAction';
@@ -170,7 +170,7 @@ interface PayeeRowProps {
   categoryIconMap?: Map<string, string | null>;
   categoryLabelMap?: Map<string, string>;
   formatDate: (date: string) => string;
-  getRowHandlers: (payee: Payee) => RowPressHandlers;
+  getRowHandlers: (payee: Payee) => LongPressRowHandlers;
   isHighlighted?: boolean;
   /**
    * Render the row as a wrapped card instead of the tier table's cells. The
@@ -192,7 +192,7 @@ interface PayeeRowProps {
    * already shows.
    *
    * TWO columns are left out, for different reasons:
-   * - **Actions**, because the right-click sheet these same
+   * - **Actions**, because the long-press (and right-click) sheet these same
    *   row handlers open already carries them.
    * - **Created**, because nine columns do not fit three lines. It is the
    *   lowest-value of the nine (a system timestamp, against a user's own
@@ -570,8 +570,8 @@ export function PayeeList({
     router.push(`/payees/${payee.id}`);
   }, [router]);
 
-  const { getRowHandlers } = useRowPress<Payee>({
-    onOpenActions: (payee) => setActionSheet({ open: true, payee }),
+  const { getRowHandlers } = useLongPress<Payee>({
+    onLongPress: (payee) => setActionSheet({ open: true, payee }),
     onClick: handleViewDetails,
   });
 

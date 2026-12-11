@@ -14,7 +14,7 @@ import { CARD_CLASS } from '@/components/ui/Card';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import dynamic from 'next/dynamic';
 import { exchangeRatesApi, CurrencyInfo, CreateCurrencyData, CurrencyUsage, FxProviderDescription, isRateProviderName } from '@/lib/exchange-rates';
-import { usePageAddAction } from '@/store/pageAddActionStore';
+import { useMobileAddAction } from '@/store/mobileAddActionStore';
 const CurrencyForm = dynamic(() => import('@/components/currencies/CurrencyForm').then(m => m.CurrencyForm), { ssr: false });
 import { CurrencyList, type CurrencySortField, type SortDirection } from '@/components/currencies/CurrencyList';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -297,7 +297,7 @@ function CurrenciesContent() {
   const activeCount = allCurrencies.filter((c) => c.isActive).length;
   const inactiveCount = allCurrencies.filter((c) => !c.isActive).length;
 
-  usePageAddAction(t('page.newCurrency'), handleCreateNew);
+  useMobileAddAction(t('page.newCurrency'), handleCreateNew);
 
   return (
     <PageLayout>

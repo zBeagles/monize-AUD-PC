@@ -31,9 +31,16 @@ const WIDE = [
   { width: 720, fps: 10, colors: 64 },
   { width: 720, fps: 8, colors: 64 },
 ];
+const PHONE = [
+  { width: 360, fps: 12, colors: 96 },
+  { width: 360, fps: 10, colors: 80 },
+  { width: 320, fps: 10, colors: 64 },
+  { width: 300, fps: 8, colors: 64 },
+];
 const JOBS = [
   { name: 'tour', variants: WIDE },
   { name: 'rules', variants: WIDE },
+  { name: 'mobile', variants: PHONE },
 ];
 
 function ffmpeg(args) {

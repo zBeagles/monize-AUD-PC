@@ -124,13 +124,11 @@ export interface UpcomingBillsConfig {
 }
 
 /**
- * Cash Flow Forecast settings: how far ahead to project, which account types
- * and which accounts. An empty `accountTypes` is every type; an empty
- * `accountIds` is every account on offer (with no type filter, one line).
+ * Cash Flow Forecast settings: how far ahead to project, and which accounts.
+ * An empty `accountIds` is every account, drawn as one line.
  */
 export interface CashFlowForecastConfig {
   period: ForecastPeriod;
-  accountTypes: string[];
   accountIds: string[];
 }
 
@@ -217,11 +215,9 @@ export const HOME_UPCOMING_BILLS_DEFAULT: UpcomingBillsConfig = {
   view: 'list',
 };
 
-// The Bills & Deposits chart's own default window, over the cash and savings
-// accounts (the money a bill is paid from) until the reader picks types.
+// The Bills & Deposits chart's own default window.
 export const CASH_FLOW_FORECAST_DEFAULT: CashFlowForecastConfig = {
   period: 'month',
-  accountTypes: ['CASH', 'SAVINGS'],
   accountIds: [],
 };
 

@@ -25,7 +25,7 @@ import {
   bootPageColor,
   isResolvedTheme,
 } from '@/lib/pwa-theme';
-import { AppShell } from '@/components/layout/AppShell';
+import { SwipeShell } from '@/components/layout/SwipeShell';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { TourHost } from '@/components/tours/TourHost';
 import { getLocaleDir } from '@/i18n/config';
@@ -55,12 +55,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Monize Aus - Personal Finance Manager',
+  title: 'Monize AUD - Personal Finance Manager',
   description: 'Track your finances with ease',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Monize Aus',
+    title: 'Monize AUD',
   },
   icons: {
     icon: [
@@ -182,9 +182,9 @@ export default async function RootLayout({
               <CurrencyRegistryLoader />
               <PriceAutoRefresher />
               <PreferencesLoader>
-                <AppShell httpsHeadersActive={httpsHeadersActive}>
+                <SwipeShell httpsHeadersActive={httpsHeadersActive}>
                   {children}
-                </AppShell>
+                </SwipeShell>
               </PreferencesLoader>
               <WhatsNewHost />
               <TourHost />

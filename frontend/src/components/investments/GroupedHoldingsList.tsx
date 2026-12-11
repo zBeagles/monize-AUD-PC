@@ -148,7 +148,7 @@ export function GroupedHoldingsList({
     [setSort, sort.field, sort.direction],
   );
 
-  // A plain click on a figure header sorts; a right-click opens
+  // A plain click on a figure header sorts; a long-press or right-click opens
   // the "Hide column" sheet. Symbol is structural, so it sorts on its own click.
   const { headerHandlers, sheet: columnHeaderSheet } = useColumnHeaderActions({
     columns: hideableColumns,

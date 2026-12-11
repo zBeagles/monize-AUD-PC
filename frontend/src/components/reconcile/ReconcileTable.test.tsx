@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, within, cleanup } from '@/test/render';
+import { render, screen, fireEvent, within, act, cleanup } from '@/test/render';
 import { ReconcileTable } from './ReconcileTable';
 import type { ComponentProps } from 'react';
 import { Transaction, TransactionStatus } from '@/types/transaction';
@@ -202,6 +202,26 @@ describe('ReconcileTable', () => {
       fireEvent.contextMenu(screen.getByTestId('reconcile-row-tx-a'));
       expect(within(sheet()).getByText('Grocery')).toBeInTheDocument();
       expect(within(sheet()).getByText('2026-02-01')).toBeInTheDocument();
+    });
+
+    it('opens the sheet from a press-and-hold, without toggling the row', () => {
+      vi.useFakeTimers();
+      try {
+        renderTable();
+        const rowEl = screen.getByTestId('reconcile-row-tx-a');
+        fireEvent.mouseDown(rowEl, { button: 0 });
+        act(() => {
+          vi.advanceTimersByTime(750);
+        });
+        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        // The click that trails the release is the long-press's own, not a
+        // selection toggle.
+        fireEvent.mouseUp(rowEl);
+        fireEvent.click(rowEl);
+        expect(defaults.onToggle).not.toHaveBeenCalled();
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it('cycles the status from the shared status cell', () => {

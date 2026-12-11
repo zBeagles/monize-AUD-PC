@@ -3,8 +3,9 @@ import { test, expect } from "../fixtures";
 import { createAccount } from "../helpers/factories";
 import { chooseIconSelectOption } from "../helpers/select";
 
-// The Quick Add tour has the reader open Quick Add with its real header button,
-// type a line, and close the dialog themselves before the closing card. These runs press those real
+// The Quick Add tour has the reader open Quick Add with its real button (the
+// header's from `xl` up, the tab bar's + below it), type a line, and close the
+// dialog themselves before it moves to Settings. These runs press those real
 // controls, so a card parked over one, or an anchor that never mounts, fails
 // here rather than in front of a user.
 
@@ -31,7 +32,7 @@ async function nextTo(page: Page, title: string) {
   await expectStep(page, title);
 }
 
-/** From the open dialog to the end: type, read the chips, close it, then the closing card. */
+/** From the open dialog to the end: type, read the chips, close it, then Settings. */
 async function tryItAndFinish(
   page: Page,
   {
@@ -63,7 +64,7 @@ async function tryItAndFinish(
   };
   if (pickAccountOn === "chips") await pickAccount();
   await nextTo(page, "Save it, or finish it in the full form");
-  // Full Form is disabled while the tour walks the dialog.
+  // The move to Settings would drop the form Full Form hands the entry to.
   await expect(
     dialog.getByRole("button", { name: "Full Form", exact: true }),
   ).toBeDisabled();
@@ -76,7 +77,11 @@ async function tryItAndFinish(
     .click();
   await expect(dialog).toBeHidden();
 
-  await expectStep(page, "Quick Add from anywhere");
+  await expectStep(page, "Choose what the + button opens");
+  await expect(page).toHaveURL(/\/settings/);
+  await expect(page.getByLabel("The + button opens")).toBeVisible();
+
+  await nextTo(page, "Quick Add from anywhere");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Quick Add from anywhere" }),
@@ -93,7 +98,7 @@ async function tryItAndFinish(
 }
 
 test.describe("Quick Add tour", () => {
-  test("opens Quick Add from the header and saves the line", async ({
+  test("opens Quick Add from the header, saves the line and shows the + setting", async ({
     authedPage: page,
     api,
   }) => {
@@ -120,18 +125,21 @@ test.describe("Quick Add tour", () => {
     ).toBeVisible();
   });
 
-  test("in a narrow window, opens Quick Add from the same header button", async ({
+  test("on a phone, the + opens Quick Add even when it is set to the form", async ({
     authedPage: page,
     api,
   }) => {
     const account = await createAccount(api, { name: "Tour Chequing" });
-    await page.setViewportSize({ width: 1024, height: 768 });
+    await api.patch("/users/preferences", {
+      viewDefaults: { mobileAddOpens: "fullForm" },
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
     await startTour(page);
     await nextTo(page, "Open Quick Add");
     await expect(page).toHaveURL(/\/transactions/);
 
     await page
-      .getByRole("main")
+      .getByRole("navigation")
       .getByRole("button", { name: "Quick Add", exact: true })
       .click();
     await expect(page.getByRole("dialog", { name: "Quick Add" })).toBeVisible();

@@ -11,7 +11,7 @@ import { usePreferencesStore } from '@/store/preferencesStore';
 import { preferredCurrency } from '@/lib/default-currency';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { securityPositionValue } from '@/lib/security-value';
-import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
+import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
 import { RowActions } from '@/components/ui/row-actions/RowActions';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import { DensityToggleBar } from '@/components/ui/DensityToggle';
@@ -146,7 +146,7 @@ interface SecurityRowProps {
   onToggleActive: (security: Security) => void;
   onToggleFavourite?: (security: Security) => void;
   onDelete?: (security: Security) => void;
-  getRowHandlers: (security: Security) => RowPressHandlers;
+  getRowHandlers: (security: Security) => LongPressRowHandlers;
   index: number;
   defaultQuoteProvider: 'yahoo' | 'msn' | 'lse' | 'deutsche_boerse';
   /** The reader's own currency, so a value quoted in another one says which. */
@@ -171,7 +171,8 @@ interface SecurityRowProps {
    * -- Exchange, Currency and Status are `hidden sm:table-cell`, Provider and
    * Source `hidden md:table-cell` -- so the card is how they get back on
    * screen. The twelfth column, Actions, is `hidden sm:table-cell` as well and
-   * is the one the card leaves out: those actions are what the right-click   * sheet these same row handlers open already carries.
+   * is the one the card leaves out: those actions are what the long-press (and
+   * right-click) sheet these same row handlers open already carries.
    *
    * The two breakpoints are not the same one. The tier row's Actions cell
    * returns at `sm` and `wrapped` covers everything below 640px, so at Normal
@@ -362,7 +363,7 @@ const SecurityRow = memo(function SecurityRow({
   }
 
   // Built below the card branch, not above it: the row actions are consumed by
-  // the tier `RowActions` cell alone -- the card sends them to the right-click
+  // the tier `RowActions` cell alone -- the card sends them to the long-press
   // sheet the list mounts -- so building them for a wrapped row would be three
   // objects and four catalog lookups per row, per render, on the one surface
   // that never uses them.
@@ -509,11 +510,11 @@ export function SecurityList({
   }, [onSort, localSortField]);
   const sortProps = { sortField, sortDirection, onSort: handleSort };
 
-  // Right-click opens a per-row action sheet.
+  // Long-press opens a per-row action sheet on mobile (and via right-click).
   const [contextSecurity, setContextSecurity] = useState<Security | null>(null);
 
-  const { getRowHandlers } = useRowPress<Security>({
-    onOpenActions: setContextSecurity,
+  const { getRowHandlers } = useLongPress<Security>({
+    onLongPress: setContextSecurity,
     // A plain click anywhere on the row opens the security, matching the
     // accounts list. The favourite star and the row actions stop propagation, so
     // they act on themselves rather than opening the page underneath.
@@ -704,7 +705,7 @@ export function SecurityList({
         </table>
       </div>
 
-      {/* Right-click action sheet */}
+      {/* Long-press action sheet */}
       <RowActionSheet
         isOpen={!!contextSecurity}
         title={contextSecurity?.symbol ?? ''}

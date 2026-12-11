@@ -139,13 +139,15 @@ export const TOUR_ANCHORS = {
   deletedTransactionsReplaced: 'deleted-transactions-replaced',
   deletedTransactionsResults: 'deleted-transactions-results',
 
-  // Quick Add: the header button, the dialog's line, its "Read as" chips
-  // (drawn once a reading arrives), and the balance card and buttons below
-  // them.
+  // Quick Add: the header button (from `xl` up; below it the tab bar's + carries
+  // the same id whenever it opens Quick Add), the dialog's line, its "Read
+  // as" chips (drawn once a reading arrives), the balance card and buttons
+  // below them, and the Preferences select for what the + opens.
   quickAddButton: 'quick-add-button',
   quickAddInput: 'quick-add-input',
   quickAddChips: 'quick-add-chips',
   quickAddFoot: 'quick-add-foot',
+  settingsMobileAddOpens: 'settings-mobile-add-opens',
 
   // Warranties (the page's status cards and its toolbar buttons). The two
   // buttons render with the list, in its empty state too, and only for the
@@ -180,9 +182,10 @@ export function tourAnchorSelector(id: TourAnchorId): string {
 /**
  * Find the live element for an anchor id, or null when it is not mounted.
  *
- * Where the same anchor is mounted more than once and the browser can say
- * which copy is drawn (`checkVisibility`), the drawn one wins and a copy that
- * is mounted but hidden does not count as found.
+ * A page's header "new" button is not drawn while the mobile tab bar is, and
+ * the tab bar's add button carries the same anchor in its place, so where the
+ * browser can say which copy is drawn (`checkVisibility`) the drawn one wins and
+ * a copy that is mounted but hidden does not count as found.
  */
 export function findTourAnchor(id: TourAnchorId): HTMLElement | null {
   if (typeof document === 'undefined') return null;

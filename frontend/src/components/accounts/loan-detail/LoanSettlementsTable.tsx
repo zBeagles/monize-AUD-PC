@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useDateFormat } from '@/hooks/useDateFormat';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
-import { useRowPress } from '@/hooks/useRowPress';
+import { useLongPress } from '@/hooks/useLongPress';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import type { LoanSettlementRow } from '@/types/account';
 
@@ -62,7 +62,7 @@ export function LoanSettlementsTable({ settlements, currencyCode, onRetry }: Loa
     (row: LoanSettlementRow) => router.push(transactionHref(row.transactionId)),
     [router],
   );
-  const { getRowHandlers } = useRowPress<LoanSettlementRow>({ onOpenActions: open, onClick: open });
+  const { getRowHandlers } = useLongPress<LoanSettlementRow>({ onLongPress: open, onClick: open });
 
   const money = (value: number | null) =>
     value === null ? (
@@ -109,6 +109,8 @@ export function LoanSettlementsTable({ settlements, currencyCode, onRetry }: Loa
                     href={transactionHref(row.transactionId)}
                     className="text-blue-600 hover:underline dark:text-blue-400"
                     onClick={stop}
+                    onMouseDown={stop}
+                    onTouchStart={stop}
                     onContextMenu={stop}
                   >
                     {formatDate(row.postedDate)}

@@ -363,7 +363,7 @@ describe('SecurityList', () => {
     }
   });
 
-  describe('right-click context menu', () => {
+  describe('long-press context menu', () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
@@ -372,14 +372,14 @@ describe('SecurityList', () => {
       vi.useRealTimers();
     });
 
-    it('opens context menu on a right-click', async () => {
+    it('opens context menu on long press', async () => {
       const securities = [makeSecurity()];
 
       render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -393,7 +393,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -412,7 +412,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -427,7 +427,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -443,7 +443,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -459,7 +459,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -477,7 +477,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -487,6 +487,21 @@ describe('SecurityList', () => {
       expect(onToggleActive).toHaveBeenCalledWith(expect.objectContaining({ symbol: 'AAPL' }));
     });
 
+    it('does not open context menu if mouse released before 750ms', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.mouseDown(row);
+        vi.advanceTimersByTime(500);
+        fireEvent.mouseUp(row);
+        vi.advanceTimersByTime(300);
+      });
+
+      expect(screen.queryByText('Edit Security')).not.toBeInTheDocument();
+    });
   });
 
   // --- New tests for improved coverage ---
@@ -738,6 +753,116 @@ describe('SecurityList', () => {
     });
   });
 
+  describe('long-press with touch events', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('cancels long press when touch moves beyond threshold', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] });
+        vi.advanceTimersByTime(200);
+        // Move beyond the threshold (10px)
+        fireEvent.touchMove(row, { touches: [{ clientX: 120, clientY: 100 }] });
+        vi.advanceTimersByTime(600);
+      });
+
+      // Context menu should NOT appear because touch moved
+      expect(screen.queryByText('Edit Security')).not.toBeInTheDocument();
+    });
+
+    it('cancels long press on mouse leave', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.mouseDown(row);
+        vi.advanceTimersByTime(200);
+        fireEvent.mouseLeave(row);
+        vi.advanceTimersByTime(600);
+      });
+
+      expect(screen.queryByText('Edit Security')).not.toBeInTheDocument();
+    });
+
+    it('cancels long press on touch cancel', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] });
+        vi.advanceTimersByTime(200);
+        fireEvent.touchCancel(row);
+        vi.advanceTimersByTime(600);
+      });
+
+      expect(screen.queryByText('Edit Security')).not.toBeInTheDocument();
+    });
+
+    it('does NOT cancel long press when touch movement is below threshold', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] });
+        vi.advanceTimersByTime(200);
+        // Move within the threshold (5px delta, threshold is 10px)
+        fireEvent.touchMove(row, { touches: [{ clientX: 105, clientY: 102 }] });
+        vi.advanceTimersByTime(600);
+      });
+
+      // Context menu SHOULD appear because movement was within threshold
+      expect(screen.getByText('Edit Security')).toBeInTheDocument();
+    });
+
+    it('handles touchStart without touches array gracefully', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        // Fire touchStart without touches - exercises null guard
+        fireEvent.touchStart(row, { touches: [] });
+        vi.advanceTimersByTime(750);
+      });
+
+      // Context menu should appear (no touch position stored, just timer based)
+      expect(screen.getByText('Edit Security')).toBeInTheDocument();
+    });
+
+    it('touch end cancels the long press timer', async () => {
+      const securities = [makeSecurity()];
+
+      render(<SecurityList securities={securities} onEdit={onEdit} onToggleActive={onToggleActive} onOpen={onOpen} />);
+      const row = screen.getByText('AAPL').closest('tr')!;
+
+      await act(async () => {
+        fireEvent.touchStart(row, { touches: [{ clientX: 100, clientY: 100 }] });
+        vi.advanceTimersByTime(200);
+        fireEvent.touchEnd(row);
+        vi.advanceTimersByTime(600);
+      });
+
+      expect(screen.queryByText('Edit Security')).not.toBeInTheDocument();
+    });
+  });
+
   describe('onDelete', () => {
     it('shows Delete button when security has no holdings and no transactions', () => {
       const onDelete = vi.fn();
@@ -955,7 +1080,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -970,7 +1095,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -989,7 +1114,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -1007,7 +1132,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -1022,7 +1147,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -1038,7 +1163,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 
@@ -1054,7 +1179,7 @@ describe('SecurityList', () => {
       const row = screen.getByText('AAPL').closest('tr')!;
 
       await act(async () => {
-        fireEvent.contextMenu(row);
+        fireEvent.mouseDown(row);
         vi.advanceTimersByTime(750);
       });
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowDownIcon, ArrowUpIcon } from '@heroicons/react/20/solid';
 import { EntitySwitcher } from '@/components/ui/EntitySwitcher';
-import type { CollapsedHeaderTitle } from '@/store/headerChromeStore';
+import type { CollapsedHeaderTitle } from '@/store/mobileChromeStore';
 
 /** Tailwind `gap-1` between the text and the caret. */
 const CARET_GAP_PX = 4;

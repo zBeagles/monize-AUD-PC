@@ -54,7 +54,7 @@ export interface HelpMenuEntries {
 
 /**
  * Entries for the header Help menu (`HelpMenu`) and its phone twin
- * (`NavDrawer`), so the two cannot drift apart.
+ * (`MobileNavDrawer`), so the two cannot drift apart.
  *
  * "Take the tour" starts the current page's tour when `lib/help-tours.ts`
  * maps one and this user can actually take it (`isTourOfferable`, the same

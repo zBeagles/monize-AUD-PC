@@ -29,7 +29,7 @@ import {
   SharedError,
   SharedTabs,
 } from "@/components/shared-expenses/SharedPrimitives";
-import { usePageAddAction } from "@/store/pageAddActionStore";
+import { useMobileAddAction } from "@/store/mobileAddActionStore";
 const SharedGroupForm = dynamic(
   () =>
     import("@/components/shared-expenses/SharedGroupForm").then(
@@ -75,7 +75,7 @@ function GroupsContent() {
   const totalPages = Math.max(1, Math.ceil((visible?.length ?? 0) / 25));
   const currentPage = Math.min(page, totalPages);
   // The People tab names its own (a new contact); retained finance has none.
-  usePageAddAction(tab === "groups" ? t("newGroup") : null, () =>
+  useMobileAddAction(tab === "groups" ? t("newGroup") : null, () =>
     setForm(true),
   );
   return (

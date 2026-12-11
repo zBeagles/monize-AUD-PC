@@ -73,8 +73,9 @@ export const INTRO_TOUR: TourDefinition = {
       // they land on one. Deliberately unanchored: the eye icon repeats on
       // every row, and one shared anchor across rows would break the tour's
       // anchor-uniqueness rule and move under filtering and sorting. The copy
-      // names the **Details** action (the durable concept) and the eye icon
-      // that reaches it.
+      // names the **Details** action (the durable concept) and mentions both
+      // ways to reach it, so a mobile user completing it by long-press is not
+      // chasing a desktop-only icon.
       id: 'openAccountDetail',
       requires: 'accountsExist',
       route: '/accounts',

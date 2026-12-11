@@ -36,7 +36,7 @@
  *   date, payee, amount, balance, category, status and account across two
  *   lines, and the row's tags on a third line of their own under the category
  *   when it has any, with description, ref #, attachments and the row actions
- *   omitted (the right-click action sheet already carries the actions). The
+ *   omitted (the long-press action sheet already carries the actions). The
  *   full column header is replaced there by a slim control header that keeps
  *   the day/month date toggle and the select-all-on-page box, because the card
  *   labels its own values. Compact and Dense keep the tier table on a phone,
@@ -110,7 +110,7 @@ export type RegisterColumnId = (typeof REGISTER_COLUMN_ORDER)[number];
  * - `always`: part of what a register *is* -- visible at every width.
  * - `high`, `medium`, `low`: appear as the window widens, in that order.
  * - `exceptPhones`: the Actions column -- everywhere but phone widths, where
- *   the right-click action sheet carries the same actions.
+ *   the long-press action sheet carries the same actions.
  */
 export type RegisterColumnPriority =
   | 'always'

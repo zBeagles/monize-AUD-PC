@@ -42,7 +42,7 @@ function focusEdge(menu: HTMLElement | null, edge: 'first' | 'last') {
 /**
  * The "Columns" menu in a list's toolbar: one checkbox row per hideable column,
  * then "Show all". It is the one way to bring a hidden column back (a header's
- * right-click only hides), so the trigger carries the count of hidden columns.
+ * long-press only hides), so the trigger carries the count of hidden columns.
  * A checkbox row keeps the menu open, so several columns can be toggled in one
  * visit; "Show all" is a plain action and closes it, focus returning to the
  * trigger.

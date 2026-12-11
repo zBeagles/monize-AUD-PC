@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@/test/render';
 import { AppHeader } from './AppHeader';
-import { useHeaderChromeStore } from '@/store/headerChromeStore';
+import { useMobileChromeStore } from '@/store/mobileChromeStore';
 
 const mockPush = vi.fn();
 const mockLogout = vi.fn().mockResolvedValue(undefined);
-let mockBelowXl = true;
+let mockHasTabBar = true;
 let mockFirstName = 'Demo';
 const mockHideOnScroll = vi.fn();
 
@@ -34,7 +34,7 @@ vi.mock('@/components/notifications/NotificationBell', () => ({
 
 vi.mock('@/hooks/useIsMobile', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/hooks/useIsMobile')>()),
-  useIsBelowXl: () => mockBelowXl,
+  useHasMobileTabBar: () => mockHasTabBar,
 }));
 
 vi.mock('@/hooks/useHideOnScroll', () => ({
@@ -57,13 +57,13 @@ vi.mock('@/store/authStore', () => ({
 describe('AppHeader below xl', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockBelowXl = true;
+    mockHasTabBar = true;
     mockFirstName = 'Demo';
     mockHideOnScroll.mockImplementation((enabled: boolean) => ({
       ref: { current: null },
       offset: enabled ? 40 : 0,
     }));
-    useHeaderChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
+    useMobileChromeStore.setState({ drawerOpen: false, collapsedTitle: null });
   });
 
   it('shows the initial as an avatar that opens Settings', () => {
@@ -83,7 +83,7 @@ describe('AppHeader below xl', () => {
   it('swaps the avatar for the collapsed title', () => {
     render(<AppHeader />);
     act(() =>
-      useHeaderChromeStore.getState().setCollapsedTitle({
+      useMobileChromeStore.getState().setCollapsedTitle({
         title: 'Net worth',
         figure: '$10.00',
         figurePartial: true,
@@ -102,7 +102,7 @@ describe('AppHeader below xl', () => {
     const onSelect = vi.fn();
     render(<AppHeader />);
     act(() =>
-      useHeaderChromeStore.getState().setCollapsedTitle({
+      useMobileChromeStore.getState().setCollapsedTitle({
         title: 'Transactions',
         context: 'WS Chequing',
         switcher: {
@@ -155,7 +155,7 @@ describe('AppHeader below xl', () => {
     try {
       render(<AppHeader />);
       act(() =>
-        useHeaderChromeStore.getState().setCollapsedTitle({
+        useMobileChromeStore.getState().setCollapsedTitle({
           title: 'Investments',
           context: 'RRSP, TFSA',
           switcher: {
@@ -200,7 +200,7 @@ describe('AppHeader below xl', () => {
     try {
       render(<AppHeader />);
       act(() =>
-        useHeaderChromeStore.getState().setCollapsedTitle({
+        useMobileChromeStore.getState().setCollapsedTitle({
           title: 'Transactions',
           context: 'WS Chequing',
           switcher: {
@@ -238,7 +238,7 @@ describe('AppHeader below xl', () => {
     try {
       render(<AppHeader />);
       act(() =>
-        useHeaderChromeStore.getState().setCollapsedTitle({
+        useMobileChromeStore.getState().setCollapsedTitle({
           title: 'Transactions',
           context: 'WS Chequing',
           switcher: {
@@ -265,7 +265,7 @@ describe('AppHeader below xl', () => {
   it('draws no caret when the switcher has nowhere to go', () => {
     render(<AppHeader />);
     act(() =>
-      useHeaderChromeStore.getState().setCollapsedTitle({
+      useMobileChromeStore.getState().setCollapsedTitle({
         title: 'Transactions',
         context: 'WS Chequing',
         switcher: {
@@ -282,38 +282,24 @@ describe('AppHeader below xl', () => {
     expect(screen.queryByRole('button', { name: 'Switch to another account' })).not.toBeInTheDocument();
   });
 
-  it('stays pinned below xl, where the title collapses into it, and slides away from xl up', () => {
+  it('stays pinned where the tab bar is, and slides away where it is not', () => {
     const { container, unmount } = render(<AppHeader />);
     expect(mockHideOnScroll).toHaveBeenLastCalledWith(false);
     expect(container.querySelector('header')?.style.transform).toBe('translateY(0px)');
     unmount();
 
-    mockBelowXl = false;
+    mockHasTabBar = false;
     const desktop = render(<AppHeader />);
     expect(mockHideOnScroll).toHaveBeenLastCalledWith(true);
     expect(desktop.container.querySelector('header')?.style.transform).toBe('translateY(-40px)');
   });
 
-  it('opens and closes the navigation drawer from the menu button', () => {
-    render(<AppHeader />);
-    const button = screen.getByRole('button', { name: 'Open menu' });
-    expect(button).toHaveAttribute('aria-expanded', 'false');
-    expect(button.className).toContain('xl:hidden');
-
-    fireEvent.click(button);
-    expect(useHeaderChromeStore.getState().drawerOpen).toBe(true);
-    expect(screen.getByRole('navigation', { name: 'Main menu' })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
-    expect(useHeaderChromeStore.getState().drawerOpen).toBe(false);
-  });
-
   it('signs out from the drawer', async () => {
     render(<AppHeader />);
-    act(() => useHeaderChromeStore.getState().setDrawerOpen(true));
+    act(() => useMobileChromeStore.getState().setDrawerOpen(true));
     const drawer = screen.getByRole('navigation', { name: 'Main menu' });
     fireEvent.click(within(drawer).getByRole('button', { name: 'Logout' }));
     await waitFor(() => expect(mockLogout).toHaveBeenCalledTimes(1));
-    expect(useHeaderChromeStore.getState().drawerOpen).toBe(false);
+    expect(useMobileChromeStore.getState().drawerOpen).toBe(false);
   });
 });

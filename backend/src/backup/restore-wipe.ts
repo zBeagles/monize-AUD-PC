@@ -78,11 +78,6 @@ export async function deleteAllUserData(
   await manager.query("DELETE FROM monte_carlo_scenarios WHERE user_id = $1", [
     userId,
   ]);
-  // FIRE scenarios: a backup that carries none must not leave the
-  // destination's behind.
-  await manager.query("DELETE FROM fire_scenarios WHERE user_id = $1", [
-    userId,
-  ]);
 
   // AI provider configs
   await manager.query("DELETE FROM ai_provider_configs WHERE user_id = $1", [

@@ -3438,25 +3438,6 @@ CREATE TRIGGER update_monte_carlo_scenarios_updated_at
   BEFORE UPDATE ON monte_carlo_scenarios
   FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- FIRE projection scenarios (migration 20261207030914_fire_scenarios.sql,
--- docs/specs/fire-projection.md): the owner's saved assumptions; the
--- projection is recomputed on every read.
-CREATE TABLE fire_scenarios (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    name VARCHAR(100) NOT NULL,
-    -- Every assumption, in the shape FireInputs (backend/src/fire/fire-types.ts).
-    inputs JSONB NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE UNIQUE INDEX idx_fire_scenarios_user_name ON fire_scenarios(user_id, LOWER(name));
-
-CREATE TRIGGER update_fire_scenarios_updated_at
-  BEFORE UPDATE ON fire_scenarios
-  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 -- Per-scenario cash-flow events (one-time or recurring) layered on top of
 -- the base contribution/withdrawal phases.
 CREATE TABLE monte_carlo_cash_flows (
@@ -4862,7 +4843,6 @@ DECLARE
         'email_receipt_mailboxes',
         'email_receipt_parsers',
         'email_receipts',
-        'fire_scenarios',
         'gem_strategies',
         'gem_strategy_accounts',
         'gem_strategy_assets',

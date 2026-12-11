@@ -12,7 +12,7 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { NumericInput } from '@/components/ui/NumericInput';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useDateFormat } from '@/hooks/useDateFormat';
-import { useRowPress } from '@/hooks/useRowPress';
+import { useLongPress } from '@/hooks/useLongPress';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useReportData } from '@/hooks/useReportData';
 import { getErrorMessage } from '@/lib/errors';
@@ -90,8 +90,8 @@ export function SecurityBondScenarioPanel({
   // Figures belong to the request that produced them.
   const result = data !== null && dataKey === requestKey ? data : null;
 
-  const { getRowHandlers } = useRowPress<BondScenario>({
-    onOpenActions: () => undefined,
+  const { getRowHandlers } = useLongPress<BondScenario>({
+    onLongPress: () => undefined,
     onClick: (scenario) => onSelect(scenario.value),
   });
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ConvertedTotal } from '@/lib/currency-total';
-import type { CollapsedHeaderTitle } from '@/store/headerChromeStore';
+import type { CollapsedHeaderTitle } from '@/store/mobileChromeStore';
 
 /** The portfolio's change over the window, as the set shows it beside the headline. */
 export type PortfolioHeroChange =

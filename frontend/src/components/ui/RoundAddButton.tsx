@@ -9,7 +9,8 @@ interface RoundAddButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 /**
- * The "+" in a filled circle that the pinned page bar carries. Blue is the theme accent
+ * The "+" in a filled circle, at desktop size: the mobile tab bar's add button
+ * (`MobileTabBar`) as a desktop bar carries it. Blue is the theme accent
  * (`themes.css` re-skins the blue ramp), so it follows the colour scheme.
  */
 export const RoundAddButton = forwardRef<HTMLButtonElement, RoundAddButtonProps>(

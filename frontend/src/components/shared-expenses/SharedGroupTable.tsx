@@ -15,7 +15,7 @@ import {
   activateOnKey,
   INTERACTIVE_ROW_FOCUS_CLASS,
 } from "@/components/ui/interactive-row";
-import { useRowPress } from "@/hooks/useRowPress";
+import { useLongPress } from "@/hooks/useLongPress";
 import { useNumberFormat } from "@/hooks/useNumberFormat";
 import type { SharedGroup } from "@/types/shared-expense";
 import { SharedPositionValue } from "./SharedPositionValue";
@@ -36,9 +36,9 @@ export function SharedGroupTable({
   const open = (group: SharedGroup) => {
     if (fresh) onOpen(group.id);
   };
-  const { getRowHandlers } = useRowPress({
+  const { getRowHandlers } = useLongPress({
     onClick: open,
-    onOpenActions: open,
+    onLongPress: open,
     enabled: fresh,
   });
   return (

@@ -49,7 +49,7 @@ import type {
   WarrantyStatusFilter,
   WarrantySummary,
 } from '@/types/warranty';
-import { usePageAddAction } from '@/store/pageAddActionStore';
+import { useMobileAddAction } from '@/store/mobileAddActionStore';
 
 const WarrantyForm = dynamic(
   () => import('@/components/warranties/WarrantyForm').then((m) => m.WarrantyForm),
@@ -432,7 +432,7 @@ function WarrantiesContent() {
   }
 
   // Adding is the owner's, as the header button is.
-  usePageAddAction(readOnly ? null : t('page.newButton'), openNew);
+  useMobileAddAction(readOnly ? null : t('page.newButton'), openNew);
 
   return (
     <PageLayout>

@@ -18,6 +18,7 @@ import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { ChevronUpDownIcon } from '@heroicons/react/20/solid';
 import { useClickOutside } from '@/hooks/useClickOutside';
+import { isTouchDevice } from '@/lib/touch-device';
 import { cn, inputBaseClasses, inputErrorClasses } from '@/lib/utils';
 import { SEPARATOR_VALUE } from '@/lib/account-utils';
 
@@ -258,9 +259,10 @@ export const IconSelect = forwardRef<HTMLSelectElement, IconSelectProps>(functio
     };
   }, [isOpen, measure]);
 
-  // The filter takes the keyboard once the list is up.
+  // The filter takes the keyboard once the list is up -- not on a touch
+  // device, where focus would raise the keyboard over the list.
   useEffect(() => {
-    if (isOpen && showFilter) filterRef.current?.focus({ preventScroll: true });
+    if (isOpen && showFilter && !isTouchDevice()) filterRef.current?.focus({ preventScroll: true });
   }, [isOpen, showFilter]);
 
   // A row the pointer made active is already where the reader is looking;

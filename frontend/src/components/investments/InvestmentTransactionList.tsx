@@ -32,7 +32,7 @@ import { DensityLevel, useTableDensity } from '@/hooks/useTableDensity';
 import { useDensityPreference, type DensityView } from '@/store/densityStore';
 import { Account } from '@/types/account';
 import { useFinancialToday } from '@/hooks/useFinancialToday';
-import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
+import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import { useUiStyle } from '@/hooks/useUiStyle';
 import { InvestmentDayHeading } from '@/components/investments/variants/InvestmentDayHeading';
@@ -180,7 +180,7 @@ interface InvestmentTransactionRowProps {
   formatDate: (date: string) => string;
   formatCurrency: (amount: number, currencyCode?: string, fractionDigits?: number) => string;
   formatQuantity: (value: number) => string;
-  getRowHandlers: (tx: InvestmentTransaction) => RowPressHandlers;
+  getRowHandlers: (tx: InvestmentTransaction) => LongPressRowHandlers;
   onEdit?: (tx: InvestmentTransaction) => void;
   onDuplicate?: (tx: InvestmentTransaction) => void;
   onDeleteClick: (tx: InvestmentTransaction) => void;
@@ -205,7 +205,7 @@ interface InvestmentTransactionRowProps {
    * sm:table-cell`, Price `hidden md:table-cell`, Account and Status `hidden
    * lg:table-cell` -- so the card is how they get back on screen. Nothing is
    * omitted for width; the one column left out is **Actions**, because the
-   * right-click sheet these same row handlers open already
+   * long-press (and right-click) sheet these same row handlers open already
    * carries Edit and Delete.
    *
    * The three lines are: Date, Action + Symbol (+ the security name), and the
@@ -304,7 +304,7 @@ const InvestmentTransactionRow = memo(function InvestmentTransactionRow({
   // the same three renderers the tier cells below call, so the two branches
   // cannot come to disagree about what a SPLIT's quantity means, when a price
   // is a dash, or what a redemption's total is. The row keeps its own
-  // handlers, its VOID treatment and its hover, so the right-click sheet and
+  // handlers, its VOID treatment and its hover, so the long-press sheet and
   // the row click work identically. Striping is not carried over: it only
   // exists at Compact and Dense, which never wrap.
   if (wrapped) {
@@ -540,7 +540,7 @@ export function InvestmentTransactionList({
   const [showFilters, setShowFilters] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; transaction: InvestmentTransaction | null }>({ isOpen: false, transaction: null });
 
-  // Right-click opens a per-row action sheet.
+  // Long-press opens a per-row action sheet on mobile (and via right-click).
   const tc = useTranslations('common');
   const [contextTx, setContextTx] = useState<InvestmentTransaction | null>(null);
 
@@ -548,8 +548,8 @@ export function InvestmentTransactionList({
     setDeleteConfirm({ isOpen: true, transaction: tx });
   }, []);
 
-  const { getRowHandlers } = useRowPress<InvestmentTransaction>({
-    onOpenActions: setContextTx,
+  const { getRowHandlers } = useLongPress<InvestmentTransaction>({
+    onLongPress: setContextTx,
     onClick: (transaction) => onEdit?.(transaction),
     enabled: !!(onDelete || onEdit || onDuplicate),
   });
@@ -658,7 +658,7 @@ export function InvestmentTransactionList({
     return hideable.map((id) => ({ id, label: labels[id] }));
   }, [hideable, t, tStatus]);
   // A plain click on a hideable header sorts by it where the surface sorts
-  // (and does nothing where it does not); a right-click opens
+  // (and does nothing where it does not); a long-press or right-click opens
   // the "Hide column" sheet.
   const { headerHandlers, sheet: columnHeaderSheet } = useColumnHeaderActions({
     columns: hideableColumns,

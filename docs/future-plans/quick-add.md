@@ -216,8 +216,6 @@ The reader's locale is the one `tr()` reads for the request; its words come firs
 
 ### The + button setting
 
-> Removed in monizeAUD: it only applied to the phone tab bar's +, which was removed because monizeAUD runs only as the Windows desktop app. `mobileAddOpens` is still accepted by the backend so stored preferences stay valid, but nothing reads it.
-
 - **Stored as a view default.** `mobileAddOpens: ['quickAdd', 'fullForm']` joins `VIEW_DEFAULT_FIELDS` in `backend/src/users/view-defaults.ts` and `frontend/src/lib/view-defaults.ts` (the contract spec pins the two equal), with `quickAdd` as the built-in default. Like `accountOpenTarget` it has no browser copy and is read from the account preference alone. The validator's refusal message names the new key. `viewDefaults` is a JSON column, so nothing in the schema changes.
 - **The control.** `MobileTabsGroup` (Settings, Preferences, Mobile Navigation) gains a select under the tab places, saved through the same optimistic `commit` the tab selects use.
 - **The + button.** `useMobileAddAction` on the Transactions page runs Quick Add or New Transaction by the setting. The fallback `startNewTransaction` path of the phone + carries the choice, and the Transactions page opens Quick Add or New Transaction to match. The command palette's "New transaction" still opens the form, and its "Quick add" row still opens Quick Add.

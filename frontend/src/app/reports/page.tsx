@@ -34,7 +34,7 @@ import { ReportsCataloguePebble } from '@/components/reports/variants/ReportsCat
 import type { ReportsCatalogueViewProps } from '@/components/reports/variants/reports-catalogue-view';
 import { DensityToggle } from '@/components/ui/DensityToggle';
 import { SEGMENTED_GROUP_CLASS, segmentClass } from '@/components/ui/segmented-control';
-import { usePageAddChoices } from '@/store/pageAddActionStore';
+import { useMobileAddChoices } from '@/store/mobileAddActionStore';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
 import { readPageSnapshot, writePageSnapshot } from '@/lib/page-snapshot';
 import { CARD_CLASS } from '@/components/ui/Card';
@@ -376,8 +376,8 @@ function ReportsContent() {
 
   useRetainScrollPosition(!isLoadingCustom);
 
-  // The header's New Report is a menu; the pinned bar's add button offers both.
-  usePageAddChoices(t('page.newReport'), [
+  // The header's New Report is a menu; the tab bar's add button offers both.
+  useMobileAddChoices(t('page.newReport'), [
     {
       key: 'standard',
       label: t('newReportButton.standardReport'),

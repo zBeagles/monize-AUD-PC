@@ -44,7 +44,7 @@ import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { createLogger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errors';
-import { usePageAddAction } from '@/store/pageAddActionStore';
+import { useMobileAddAction } from '@/store/mobileAddActionStore';
 import { forgetPageSnapshot, readPageSnapshot, writePageSnapshot } from '@/lib/page-snapshot';
 import { useRetainScrollPosition } from '@/hooks/useRetainScrollPosition';
 import { useMainAccountName } from '@/hooks/useMainAccountName';
@@ -399,7 +399,9 @@ function AccountsContent() {
   // Back to the list puts the reader where they left it.
   useRetainScrollPosition(!isLoading);
 
-  usePageAddAction(t('page.newAccount'), openCreate);
+  useMobileAddAction(t('page.newAccount'), openCreate, {
+    tourAnchor: TOUR_ANCHORS.accountsAddButton,
+  });
 
   return (
     <PageLayout>

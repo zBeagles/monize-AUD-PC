@@ -14,7 +14,7 @@ const ITEM_CLASS = `flex w-full items-center gap-1.5 text-left px-4 py-2 text-sm
 interface HelpMenuProps {
   /**
    * Built once by the caller (`AppHeader`, via `useHelpMenuEntries`) and
-   * shared with `NavDrawer`'s Help section, so the two never disagree
+   * shared with `MobileNavDrawer`'s Help section, so the two never disagree
    * -- and a gated tour's data lookup (`useTourRequirements`) never fires
    * twice for the one menu on screen.
    */
@@ -25,7 +25,7 @@ interface HelpMenuProps {
  * Header `?` menu: help for the current page, search, keyboard shortcuts, the
  * tour, What's new, and the GitHub links `HelpSection` already offers in
  * Settings. Hidden below `sm` -- a phone reaches the same entries through
- * `NavDrawer` instead.
+ * `MobileNavDrawer` instead.
  */
 export function HelpMenu({ entries }: HelpMenuProps) {
   const t = useTranslations('navigation');

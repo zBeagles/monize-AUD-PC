@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { useRowPress, type RowPressHandlers } from '@/hooks/useRowPress';
+import { useLongPress, type LongPressRowHandlers } from '@/hooks/useLongPress';
 import { RowActionSheet } from '@/components/ui/row-actions/RowActionSheet';
 import type { ColumnChooserItem } from '@/components/ui/ColumnChooserMenu';
 
@@ -26,19 +26,19 @@ export interface UseColumnHeaderActionsResult {
    * a call site passes `headerHandlers('<id>')` to every header unconditionally
    * and only the hideable ones open the sheet.
    */
-  headerHandlers: (id: string) => RowPressHandlers | undefined;
+  headerHandlers: (id: string) => LongPressRowHandlers | undefined;
   /** The "Hide column" sheet; render it once beside the table. */
   sheet: ReactNode;
 }
 
 /**
- * The second way to hide a column: a right-click on its header
+ * The second way to hide a column: a long-press or right-click on its header
  * opens the shared row-action sheet, titled with the column, with one action.
  * Restoring is the Columns menu's alone (`ColumnChooserMenu`), which the
  * sheet's subtitle names.
  *
- * The handlers are `useRowPress`'s, so a quick click still reaches
- * `onHeaderClick` (when given) and the click that trails a right-click does
+ * The handlers are `useLongPress`'s, so a quick click still reaches
+ * `onHeaderClick` (when given) and the click that trails a long-press does
  * not; a sortable header takes them through `SortableHeader`'s
  * `pressHandlers`, a plain `<th>` spreads them.
  */
@@ -55,8 +55,8 @@ export function useColumnHeaderActions<C extends string>({
     [columns],
   );
 
-  const { getRowHandlers } = useRowPress<C>({
-    onOpenActions: (id) => setTarget(byId.get(id) ?? null),
+  const { getRowHandlers } = useLongPress<C>({
+    onLongPress: (id) => setTarget(byId.get(id) ?? null),
     onClick: (id) => onHeaderClick?.(id),
   });
 

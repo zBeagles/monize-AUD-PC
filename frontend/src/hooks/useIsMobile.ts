@@ -12,8 +12,8 @@ const BELOW_DESKTOP_QUERY = '(max-width: 1023px)';
  * grid whose `lg:` classes have not applied yet.
  */
 const LG_UP_QUERY = '(min-width: 64rem)';
-/** Below Tailwind's `xl`: where the header's nav links give way to the menu button. */
-const BELOW_XL_QUERY = '(max-width: 1279px)';
+/** Below Tailwind's `xl`: where the header's nav links give way to the tab bar. */
+const TAB_BAR_QUERY = '(max-width: 1279px)';
 
 function getServerSnapshot(): boolean {
   return false;
@@ -63,10 +63,7 @@ export function useIsLgUp(): boolean {
   return useMediaQuery(LG_UP_QUERY);
 }
 
-/**
- * Whether the window is narrower than `xl`, where the header's nav links
- * collapse into the menu button and a page's title collapses into the header.
- */
-export function useIsBelowXl(): boolean {
-  return useMediaQuery(BELOW_XL_QUERY);
+/** Whether the bottom tab bar is the app's navigation at this width. */
+export function useHasMobileTabBar(): boolean {
+  return useMediaQuery(TAB_BAR_QUERY);
 }

@@ -747,11 +747,6 @@ export function buildExportTableQueries(
             WHERE mcs.user_id = $1`,
     },
     {
-      // References only its owner (docs/specs/fire-projection.md).
-      key: "fire_scenarios",
-      sql: "SELECT * FROM fire_scenarios WHERE user_id = $1 ORDER BY created_at, id",
-    },
-    {
       key: "gem_strategies",
       sql: "SELECT * FROM gem_strategies WHERE user_id = $1",
     },

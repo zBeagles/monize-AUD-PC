@@ -9,7 +9,7 @@ import { CHART_TOOLTIP_CLASS } from '@/lib/chart-style';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { useIsBelowDesktop } from '@/hooks/useIsMobile';
 import { useCollapsingHeaderTitle } from '@/hooks/useCollapsingHeaderTitle';
-import type { CollapsedHeaderTitle } from '@/store/headerChromeStore';
+import type { CollapsedHeaderTitle } from '@/store/mobileChromeStore';
 import { ChartActiveDot } from '@/components/ui/ChartActiveDot';
 import { ChartAreaGradient } from '@/components/ui/ChartAreaGradient';
 import {

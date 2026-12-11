@@ -297,9 +297,9 @@ The right-hand side of the bar holds:
 - **Settings** -- The gear icon with your first name: preferences, security, two-factor authentication, trusted devices, sharing, backups and more
 - **Logout** -- Sign out of the application
 
-In a window narrower than a typical laptop screen, the menus fold into the **menu** button (three lines) at the left of the header, which opens a drawer with every section, including Help, Settings and Logout. As you scroll in a narrow window, the page title moves into the header at the top.
+On a phone or tablet, a bar at the bottom of the screen replaces the menus. It holds up to three tabs of your choice (Home, Transactions and Accounts unless you change them in [Preferences](settings-and-security.md#preferences)), a **+** button, and **More**, which opens a drawer with everything else, including Help, Settings and Logout. The **+** button does the page's own main action: on Accounts it opens a new account, on Payees a new payee, on Bills & Deposits a new scheduled transaction, and so on for Categories, Tags, Budgets, Securities, Currencies, Institutions, Rules, Warranties, Payroll Deductions and Shared Expenses (a new group, or a new person on the People tab). On Investments it asks whether you want an investment or a cash transaction, and on Reports whether you want a standard or an investment report. Everywhere else it opens a new transaction. Because the **+** button is always there, Accounts, Transactions, Bills & Deposits, Investments, Reports and Budgets do not repeat their **New** button at the top of the page on a phone or tablet. As you scroll, the page title moves into the header at the top.
 
-In a wider window, once you scroll a page's title out of view, a bar slides down across the top of the page with the section's name and the same **+** in a coloured circle, so you can add an account, a bill, a budget, a payee and so on without scrolling back up. Where the page's **New** button offers a choice (Investments, Reports), the **+** opens the same choices. The bar slides away when you scroll back to the top. Transactions narrowed to one account and Investments show a richer version of this bar; see [Transactions](transactions.md) and [Investments](investments.md).
+On a desktop, once you scroll a page's title out of view, a bar slides down across the top of the page with the section's name and the same **+** in a coloured circle, so you can add an account, a bill, a budget, a payee and so on without scrolling back up. Where the page's **New** button offers a choice (Investments, Reports), the **+** opens the same choices. The bar slides away when you scroll back to the top. Transactions narrowed to one account and Investments show a richer version of this bar; see [Transactions](transactions.md) and [Investments](investments.md).
 
 ![The Accounts section bar pinned to the top of the page while scrolled down, with its + button](images/page-floating-bar.png)
 
@@ -333,7 +333,7 @@ Click the **?** icon in the header to open the Help menu:
 - **What's new** -- the release notes for this version
 - **Report an issue** and **Discussions** -- the GitHub links also on **Settings > Help & Support**
 
-In a very narrow window, these same entries are in the navigation drawer instead of the header.
+On a phone, these same entries are in the navigation drawer instead of the header.
 
 ### Searching the Guide
 
