@@ -137,8 +137,6 @@ async function formatProperties(): Promise<FormatProperty[]> {
 const INTENTIONALLY_REJECTS_BLANK: Record<string, string> = {
   "UpdateSecurityDocumentDto.url":
     "security_documents.url is NOT NULL -- a document with no address is not a document",
-  "UpdateProfileDto.email":
-    "users.email is NOT NULL and is the login identifier -- an account with no email cannot sign in",
 };
 
 describe("optional format-validated fields accept the empty string a form sends", () => {
