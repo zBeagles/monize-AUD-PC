@@ -25,6 +25,5 @@
   ],
   "testEnvironment": "node",
   "testTimeout": 30000,
-  "maxWorkers": 1,
-  "testSequencer": "<rootDir>/test/sharding/sequencer.cjs"
+  "maxWorkers": 1
 }

@@ -199,19 +199,17 @@ jobs:
           path: backend/coverage/
 
   backend-integration-tests:
-    name: Backend Integration Tests (shard ${{ matrix.shard }}/4)
+    name: Backend Integration Tests (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     # The pipeline's slowest job when it ran alone (19-27 min). Each shard has
     # its own runner and its own postgres service, so the one-database,
     # one-worker rule (jest-config.guard.spec.ts) holds within every shard.
-    # The spec files are split by recorded duration
-    # (backend/test/sharding/sequencer.cjs), not by count: a hash split over
-    # three shards ran 651s, 786s and 871s on average. A shard that discovered
-    # nothing would fail (REL-001), never pass.
+    # Jest splits the spec files by path; a shard that discovered nothing would
+    # fail (REL-001), never pass.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     services:
       postgres:
         # Pinned by digest to satisfy zizmor's unpinned-images audit. Refresh
@@ -289,25 +287,13 @@ jobs:
       - name: Run integration tests
         env:
           SHARD: ${{ matrix.shard }}
-          SHARD_TIMINGS_FILE: ${{ runner.temp }}/shard-timings/backend-integration-${{ matrix.shard }}.json
-        run: >-
-          npm run test:integration -- --shard="$SHARD/4"
-          --reporters=default --reporters=./test/sharding/timings-reporter.cjs
-          --cacheDirectory="$RUNNER_TEMP/jest-cache"
+        run: npm run test:integration -- --shard="$SHARD/3" --cacheDirectory="$RUNNER_TEMP/jest-cache"
       - name: Save the Jest transform cache
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/jest-cache
           key: jest-integration-${{ matrix.shard }}-${{ hashFiles('backend/package-lock.json', 'backend/scripts/esm-interop-transformer.cjs') }}-${{ github.run_id }}
-      - name: Upload shard timings
-        if: always()
-        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
-        with:
-          name: shard-timings-backend-integration-${{ matrix.shard }}
-          path: ${{ runner.temp }}/shard-timings/
-          if-no-files-found: ignore
-          retention-days: 30
 
   frontend-lint:
     name: Frontend Lint & Type Check
