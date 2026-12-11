@@ -83,7 +83,7 @@ function pastRunInOneMonth(count: number): { days: string[]; previousMonth: bool
 
 /** A day cell's accessible name is the date in the user's own format. */
 function dayLabel(ymd: string): string {
-  return `${ymd.slice(5, 7)}/${ymd.slice(8, 10)}/${ymd.slice(0, 4)}`;
+  return `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
 }
 
 function dayCell(page: Page, ymd: string) {
