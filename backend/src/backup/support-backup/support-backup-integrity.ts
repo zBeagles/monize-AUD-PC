@@ -226,11 +226,7 @@ const REFS: Record<string, RefRule[]> = withSharedSupportRefs({
       refTable: "securities",
       onMissing: "null",
     },
-    {
-      column: "investment_funding_account_id",
-      refTable: "accounts",
-      onMissing: "null",
-    },
+    accountLink("investment_funding_account_id"),
     {
       column: "investment_income_category_id",
       refTable: "categories",
