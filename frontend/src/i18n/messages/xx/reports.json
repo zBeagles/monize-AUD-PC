@@ -1694,7 +1694,7 @@
     "forReferenceOnly": "[XX-For Reference Only-XX]",
     "financialYearOption": "[XX-FY{year}-XX]",
     "periodRange": "[XX-{start} to {end}-XX]",
-    "forReferenceOnlyDesc": "[XX-Deductions are the expense categories you have marked as tax deductible. This summary may not include all tax-relevant transactions. Consult a tax professional for accurate tax preparation.-XX]",
+    "forReferenceOnlyDesc": "[XX-Deductions are the expense categories you have marked as tax deductible. Categories marked as tax excluded are left out of every figure. This summary may not include all tax-relevant transactions. Consult a tax professional for accurate tax preparation.-XX]",
     "incomeBySource": "[XX-Income by Source-XX]",
     "noIncome": "[XX-No income recorded for {year}-XX]",
     "totalIncomeLabel": "[XX-Total Income-XX]",

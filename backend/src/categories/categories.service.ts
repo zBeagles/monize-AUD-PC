@@ -121,6 +121,7 @@ export class CategoriesService {
         categoryType: saved.categoryType,
         autoSign: saved.autoSign,
         taxDeductible: saved.taxDeductible,
+        taxExcluded: saved.taxExcluded,
         parentId: saved.parentId,
         isSystem: saved.isSystem,
       },
@@ -529,6 +530,7 @@ export class CategoriesService {
         categoryType: saved.categoryType,
         autoSign: saved.autoSign,
         taxDeductible: saved.taxDeductible,
+        taxExcluded: saved.taxExcluded,
         parentId: saved.parentId,
       },
       description: `Updated category "${saved.name}"`,
@@ -554,6 +556,7 @@ export class CategoriesService {
       categoryType: beforeType,
       autoSign: category.autoSign,
       taxDeductible: category.taxDeductible,
+      taxExcluded: category.taxExcluded,
       parentId: category.parentId,
     };
 
@@ -615,6 +618,8 @@ export class CategoriesService {
       category.autoSign = updateCategoryDto.autoSign;
     if (updateCategoryDto.taxDeductible !== undefined)
       category.taxDeductible = updateCategoryDto.taxDeductible;
+    if (updateCategoryDto.taxExcluded !== undefined)
+      category.taxExcluded = updateCategoryDto.taxExcluded;
     const moved =
       updateCategoryDto.parentId !== undefined &&
       updateCategoryDto.parentId !== category.parentId;

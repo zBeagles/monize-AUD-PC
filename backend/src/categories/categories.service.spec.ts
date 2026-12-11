@@ -50,6 +50,7 @@ describe("CategoriesService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -67,6 +68,7 @@ describe("CategoriesService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -947,6 +949,7 @@ describe("CategoriesService", () => {
         icon: "cart",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
       };
       const parent = {
         ...mockCategory,
@@ -1396,6 +1399,7 @@ describe("CategoriesService", () => {
       categoriesRepository.findOne.mockResolvedValue({
         ...mockCategory,
         taxDeductible: true,
+        taxExcluded: false,
       });
       const cleared = await service.update("user-1", "cat-1", {
         taxDeductible: false,
@@ -1403,10 +1407,45 @@ describe("CategoriesService", () => {
       expect(cleared.taxDeductible).toBe(false);
     });
 
+    it("sets and clears the tax excluded flag", async () => {
+      categoriesRepository.findOne.mockResolvedValue({ ...mockCategory });
+      categoriesRepository.save.mockImplementation((data) => data);
+      categoriesRepository.find.mockResolvedValue([]);
+
+      const flagged = await service.update("user-1", "cat-1", {
+        taxExcluded: true,
+      });
+      expect(flagged.taxExcluded).toBe(true);
+
+      categoriesRepository.findOne.mockResolvedValue({
+        ...mockCategory,
+        taxExcluded: true,
+      });
+      const cleared = await service.update("user-1", "cat-1", {
+        taxExcluded: false,
+      });
+      expect(cleared.taxExcluded).toBe(false);
+    });
+
+    it("leaves the tax excluded flag alone when it is not sent", async () => {
+      categoriesRepository.findOne.mockResolvedValue({
+        ...mockCategory,
+        taxExcluded: true,
+      });
+      categoriesRepository.save.mockImplementation((data) => data);
+      categoriesRepository.find.mockResolvedValue([]);
+
+      const result = await service.update("user-1", "cat-1", {
+        name: "Renamed",
+      });
+      expect(result.taxExcluded).toBe(true);
+    });
+
     it("leaves the tax deductible flag alone when it is not sent", async () => {
       categoriesRepository.findOne.mockResolvedValue({
         ...mockCategory,
         taxDeductible: true,
+        taxExcluded: false,
       });
       categoriesRepository.save.mockImplementation((data) => data);
       categoriesRepository.find.mockResolvedValue([]);
@@ -1587,6 +1626,7 @@ describe("CategoriesService", () => {
         ...mockCategory,
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
       });
 
       const result = await service.update("user-1", "cat-1", {
@@ -1609,6 +1649,7 @@ describe("CategoriesService", () => {
       const result = await service.update("user-1", "cat-1", {
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
       });
 
       expect(result.autoSign).toBeNull();

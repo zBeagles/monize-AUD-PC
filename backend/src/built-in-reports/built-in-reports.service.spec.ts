@@ -62,6 +62,7 @@ describe("BuiltInReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -79,6 +80,7 @@ describe("BuiltInReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -96,6 +98,7 @@ describe("BuiltInReportsService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-03"),
   };
@@ -113,6 +116,7 @@ describe("BuiltInReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: true,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-04"),
   };
@@ -339,6 +343,7 @@ describe("BuiltInReportsService", () => {
         categoryType: "expense",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
@@ -653,6 +658,7 @@ describe("BuiltInReportsService", () => {
         categoryType: "income",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
@@ -841,6 +847,7 @@ describe("BuiltInReportsService", () => {
         categoryType: "expense",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
@@ -1150,6 +1157,7 @@ describe("BuiltInReportsService", () => {
         categoryType: "expense",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
@@ -1445,6 +1453,7 @@ describe("BuiltInReportsService", () => {
           name: "Union dues",
           parentId: "p",
           taxDeductible: true,
+          taxExcluded: false,
         },
       ]);
 

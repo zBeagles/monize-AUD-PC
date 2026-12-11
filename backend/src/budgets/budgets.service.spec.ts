@@ -137,6 +137,7 @@ describe("BudgetsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };

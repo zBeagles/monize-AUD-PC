@@ -303,6 +303,7 @@ CREATE TABLE categories (
     auto_sign BOOLEAN,
     is_system BOOLEAN DEFAULT false, -- system categories can't be deleted
     tax_deductible BOOLEAN NOT NULL DEFAULT false, -- Tax Summary deductions; a child inherits its parent's flag
+    tax_excluded BOOLEAN NOT NULL DEFAULT false, -- left out of the Tax Summary entirely; a child inherits its parent's flag
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, name, parent_id),
     CONSTRAINT chk_categories_category_type
