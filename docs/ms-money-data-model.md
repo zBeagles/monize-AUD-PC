@@ -259,6 +259,7 @@ pair. Not every investment account has one.
 | `mMemo` | Memo |
 | `szId` | Reference, behind a one-digit kind marker (below) |
 | `cs` | Cleared status: 0 unreconciled, 1 cleared, 2 reconciled |
+| `hstmlRel` | Statement release. A value flags the row as not reconciled, and the importer then reads it as unreconciled whatever `cs` says (`mapTransactionStatus`); empty or `-1` leaves `cs` to decide. Optional: a file without the column is not reported as missing it. Added from a maintainer's description of their file, not yet seen in a fixture. |
 | `frq` | `-1` for a real posting; anything else is a scheduler artefact |
 | `grftt` | Bit flags (below) |
 | `hbillHead` | Bill series this row was posted for. **Absent in Money 2001** |

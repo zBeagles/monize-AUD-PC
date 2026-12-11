@@ -98,7 +98,8 @@ and import the resulting `.mny`.
   ("Investments to Watch") are created excluded from net worth, since they track
   quotes rather than money you hold.
 - **Transactions**, including splits, reference numbers, memos, and the
-  cleared/reconciled status of each. Voided transactions are imported as voided
+  cleared/reconciled status of each. A row Money still holds against a
+  statement (its `hstmlRel` column has a value) is imported as unreconciled. Voided transactions are imported as voided
   rather than dropped.
 - **Transfers**, using Money's own record of which two rows are the two sides.
   Nothing is matched by guesswork.
