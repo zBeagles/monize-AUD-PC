@@ -858,6 +858,36 @@ describe("AuthService", () => {
   });
 
   describe("login", () => {
+    describe("account lookup", () => {
+      it("falls back to the email only for a row that has no username", async () => {
+        usersRepository.findOne
+          .mockResolvedValueOnce(null)
+          .mockResolvedValueOnce({
+            ...mockUser,
+            username: null,
+            passwordless: true,
+            passwordHash: null,
+          });
+        preferencesRepository.findOne.mockResolvedValue(null);
+
+        const result = await service.login({ email: "Test@Example.com" });
+
+        expect(usersRepository.findOne).toHaveBeenLastCalledWith({
+          where: { email: "test@example.com", username: expect.anything() },
+        });
+        expect(result.accessToken).toBeDefined();
+      });
+
+      it("does not look up by email when the name is not an address", async () => {
+        usersRepository.findOne.mockResolvedValue(null);
+
+        await expect(
+          service.login({ username: "jane", password: "x" }),
+        ).rejects.toThrow("Invalid credentials");
+        expect(usersRepository.findOne).toHaveBeenCalledTimes(1);
+      });
+    });
+
     describe("passwordless accounts", () => {
       const passwordlessUser = {
         ...mockUser,

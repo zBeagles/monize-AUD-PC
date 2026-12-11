@@ -13,6 +13,7 @@ import {
   DataSource,
   DeepPartial,
   EntityTarget,
+  IsNull,
   ObjectLiteral,
   Raw,
   Repository,
@@ -169,6 +170,21 @@ export class AuthService {
           }),
         },
       }),
+    );
+  }
+
+  /**
+   * The account a sign-in names. The username is the identifier; a row that
+   * has no username yet (written by a path that predates the column) is still
+   * found by its email, so it is never locked out. A row that has a username
+   * is only ever found by it.
+   */
+  private async findLoginAccount(identifier: string): Promise<User | null> {
+    if (!identifier) return null;
+    const byUsername = await this.findByUsername(identifier);
+    if (byUsername || !identifier.includes("@")) return byUsername;
+    return this.scoped(User, (repo) =>
+      repo.findOne({ where: { email: identifier, username: IsNull() } }),
     );
   }
 
@@ -642,7 +658,7 @@ export class AuthService {
   ) {
     const { rememberMe } = loginDto;
     const password = loginDto.password ?? "";
-    const user = await this.findByUsername(
+    const user = await this.findLoginAccount(
       normalizeUsername(loginDto.username ?? loginDto.email ?? ""),
     );
 
