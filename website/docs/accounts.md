@@ -237,7 +237,7 @@ Click **Hide summary** above the cards to fold them away, leaving more of the sc
 
 ### Account Balances Chart
 
-Below the summary, a bar chart shows the current balance of each open account, in your home currency, largest first, with the average and total. An investment account is one bar, its investments and cash together. An account with a zero balance is left out, and so is one whose balance cannot be worked out yet (a missing price or exchange rate), rather than being drawn as zero. The **Auto**, **Linear**, and **Log** buttons set the scale, and clicking a bar opens that account the same way clicking its row does. The chart can be downloaded as a PNG. **Hide chart** folds it to a thin strip and **Show chart** brings it back; the choice is remembered in this browser.
+Below the summary, a bar chart shows the current balance of each open account, in your home currency, largest first, with the average and total. An investment account is one bar, its investments and cash together. An account with a zero balance is left out, and so is one whose balance cannot be worked out yet (a missing price or exchange rate), rather than being drawn as zero. The **Auto**, **Linear**, and **Log** buttons set the scale, and the **Account Type** filter below the chart narrows it to the same types as the list (the other filters leave it alone), and clicking a bar opens that account the same way clicking its row does. The chart can be downloaded as a PNG. **Hide chart** folds it to a thin strip and **Show chart** brings it back; the choice is remembered in this browser.
 
 ### Filtering
 

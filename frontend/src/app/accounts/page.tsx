@@ -51,6 +51,7 @@ import { useMainAccountName } from '@/hooks/useMainAccountName';
 import { useViewDefault } from '@/hooks/useViewDefault';
 import { opensAccountDashboard } from '@/lib/account-detail-views';
 import { BUILT_IN_VIEW_DEFAULTS } from '@/lib/view-defaults';
+import { accountGroup, type AccountGroupType } from '@/components/accounts/account-list-grouping';
 import { accountBalanceBars } from '@/components/accounts/account-balance-bars';
 import { CollapsedChartStrip } from '@/components/transactions/ChartCollapseControls';
 
@@ -379,6 +380,17 @@ function AccountsContent() {
     [accounts, stripAccountName, brokerageMarketValues, unpricedHoldingCounts, incompleteHoldingAccountIds, portfolioFailed, convertToDefault, defaultCurrency],
   );
 
+  // The list's account type filter narrows the chart too; empty means every
+  // type. A bar is a row's balance, so it is kept by the group the row sits in.
+  const [typeFilter, setTypeFilter] = useState<readonly AccountGroupType[]>([]);
+  const visibleBars = useMemo(
+    () =>
+      typeFilter.length === 0
+        ? balanceBars
+        : balanceBars.filter((b) => typeFilter.includes(accountGroup(b.account))),
+    [balanceBars, typeFilter],
+  );
+
   // A bar opens its account the way a click on its row does.
   const openBarAccount = useCallback(
     (accountId: string) => {
@@ -509,7 +521,7 @@ function AccountsContent() {
             <CollapsedChartStrip onExpand={() => setChartCollapsed(false)} />
           ) : (
             <AccountBalancesBarChart
-              data={balanceBars}
+              data={visibleBars}
               isLoading={isLoading}
               currencyCode={defaultCurrency}
               onAccountClick={openBarAccount}
@@ -525,7 +537,7 @@ function AccountsContent() {
           {isLoading ? (
             <LoadingSpinner text={t('page.loadingAccounts')} />
           ) : (
-            <AccountList accounts={accounts} institutions={institutions} brokerageMarketValues={brokerageMarketValues} unpricedHoldingCounts={unpricedHoldingCounts} incompleteHoldingAccountIds={incompleteHoldingAccountIds} heldPositionCounts={heldPositionCounts} portfolioFailed={portfolioFailed} defaultCurrency={defaultCurrency} convertToDefault={convertToDefault} onEdit={openEdit} onRefresh={loadAccounts} />
+            <AccountList accounts={accounts} institutions={institutions} brokerageMarketValues={brokerageMarketValues} unpricedHoldingCounts={unpricedHoldingCounts} incompleteHoldingAccountIds={incompleteHoldingAccountIds} heldPositionCounts={heldPositionCounts} portfolioFailed={portfolioFailed} defaultCurrency={defaultCurrency} convertToDefault={convertToDefault} onEdit={openEdit} onRefresh={loadAccounts} onTypeFilterChange={setTypeFilter} />
           )}
         </div>
       </main>
