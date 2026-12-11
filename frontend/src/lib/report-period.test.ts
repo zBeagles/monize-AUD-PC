@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   formatReportPeriod,
   isSteppablePeriod,
@@ -8,8 +8,6 @@ import {
   yearWindow,
   yearWindowChoices,
 } from './report-period';
-
-vi.unmock('@/lib/helpers/intl-locale');
 
 // Saturday 28 November 2026.
 const today = '2026-11-28';
