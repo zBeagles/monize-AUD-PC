@@ -204,6 +204,15 @@ export function renamedTables(rawSql: string): Array<[string, string]> {
   ].map((m) => [m[1], m[2]] as [string, string]);
 }
 
+/** Tables a file drops with `DROP TABLE IF EXISTS`; comments are ignored. */
+export function droppedTables(rawSql: string): string[] {
+  return [
+    ...stripSqlComments(rawSql).matchAll(
+      /DROP\s+TABLE\s+IF\s+EXISTS\s+(\w+)/gi,
+    ),
+  ].map((m) => m[1]);
+}
+
 export function declaredPolicyTables(rawSql: string): string[] {
   // Comments stripped for the same reason as in the selector: these files
   // discuss policies in prose, and a sentence naming one would become a
@@ -391,10 +400,8 @@ export async function applyRlsPolicies(
       renamedTo.set(from, to);
     }
     // A table a later file drops carries no policy to demand any more.
-    for (const m of stripSqlComments(sql).matchAll(
-      /DROP\s+TABLE\s+IF\s+EXISTS\s+(\w+)/gi,
-    )) {
-      declared.delete(m[1]);
+    for (const table of droppedTables(sql)) {
+      declared.delete(table);
     }
   }
 
