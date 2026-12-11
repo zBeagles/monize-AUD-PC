@@ -122,6 +122,22 @@ console.info = (...args: unknown[]) => {
 // endless loop. The Transactions page did exactly that: 83 `transactions.getAll`
 // calls in 300ms, and act warnings from the updates still landing after the test
 // had ended. Nothing in production behaves that way; only the mock did.
+// The component suites assert US-style dates (12/31/2024, "Sep 27, 2024"), which
+// is what a bare `en` resolved to before monizeAUD made Australian the default.
+// Pin the bare-English date locale to en-US for them so those assertions stay
+// about the component. A suite that tests the Australian default itself opts
+// out with `vi.unmock('@/lib/helpers/intl-locale')`.
+vi.mock('@/lib/helpers/intl-locale', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/helpers/intl-locale')>();
+  return {
+    ...actual,
+    dateLocale: (locale: string | undefined) => {
+      const resolved = actual.dateLocale(locale);
+      return resolved === actual.DEFAULT_DATE_LOCALE ? 'en-US' : resolved;
+    },
+  };
+});
+
 const routerMock = {
   push: vi.fn(),
   replace: vi.fn(),
