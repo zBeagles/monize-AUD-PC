@@ -237,7 +237,11 @@ describe("Scheduled loan dated ledger balance (integration)", () => {
       service.getLoanProjectionAnchor(userId, loanId),
     );
 
-    expect(anchor).toEqual({ nextDueDate: "2026-08-01", debt: 198000 });
+    expect(anchor).toEqual({
+      nextDueDate: "2026-08-01",
+      debt: 198000,
+      offsetBalance: 0,
+    });
   });
 
   it("anchors on the date an override moved the occurrence to", async () => {
@@ -258,7 +262,11 @@ describe("Scheduled loan dated ledger balance (integration)", () => {
 
     // 2026-08-15 is dated between the slot and the moved date, so it counts
     // only once the boundary follows the occurrence: 198,000 - 1,500.
-    expect(anchor).toEqual({ nextDueDate: "2026-08-20", debt: 196500 });
+    expect(anchor).toEqual({
+      nextDueDate: "2026-08-20",
+      debt: 196500,
+      offsetBalance: 0,
+    });
   });
 
   it("answers nulls for a loan with no active scheduled payment", async () => {
@@ -270,7 +278,11 @@ describe("Scheduled loan dated ledger balance (integration)", () => {
       service.getLoanProjectionAnchor(userId, loanId),
     );
 
-    expect(anchor).toEqual({ nextDueDate: null, debt: null });
+    expect(anchor).toEqual({
+      nextDueDate: null,
+      debt: null,
+      offsetBalance: 0,
+    });
   });
 });
 

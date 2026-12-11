@@ -347,6 +347,10 @@ export class Account {
   @Column({ type: "uuid", name: "offset_loan_account_id", nullable: true })
   offsetLoanAccountId: string | null;
 
+  @ManyToOne(() => Account, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "offset_loan_account_id" })
+  offsetLoanAccount?: Account | null;
+
   // Mortgage-specific fields
   // Read only on a MORTGAGE; every other account carries the default, the
   // annuity engine a plain LOAN uses. Read it through `mortgageTypeOf`.
