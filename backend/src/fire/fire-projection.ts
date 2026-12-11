@@ -201,6 +201,12 @@ export function projectFire(
       mortgageRepayment: roundMoney(mortgageFor(year)),
       salary: roundMoney(flows.salary),
       otherIncome: roundMoney(flows.otherIncome),
+      salaryChanges: roundMoney(flows.salaryChanges),
+      otherIncomeChanges: roundMoney(flows.otherIncomeChanges),
+      expenseChanges: roundMoney(
+        expensesFor(year) - Math.max(0, inputs.annualExpenses),
+      ),
+      salarySacrifice: roundMoney(flows.salarySacrifice),
       incomeTax: roundMoney(flows.incomeTax),
       medicareLevySurcharge: roundMoney(flows.medicareLevySurcharge),
       division293Tax: roundMoney(flows.division293Tax),
@@ -266,6 +272,9 @@ interface YearFlowArgs {
 interface YearFlows {
   salary: number;
   otherIncome: number;
+  salaryChanges: number;
+  otherIncomeChanges: number;
+  salarySacrifice: number;
   incomeTax: number;
   medicareLevySurcharge: number;
   division293Tax: number;
@@ -296,6 +305,8 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   let afterTax = 0;
   let nonConcessionalTotal = 0;
   let otherIncomeTotal = 0;
+  let salaryChangesTotal = 0;
+  let otherIncomeChangesTotal = 0;
 
   for (let i = 0; i < count; i++) {
     const person = inputs.people[i];
@@ -326,6 +337,8 @@ function yearFlows(args: YearFlowArgs): YearFlows {
     );
     nonConcessionalTotal += nonConcessional;
     otherIncomeTotal += other;
+    salaryChangesTotal += salary - (retired ? 0 : Math.max(0, person.salary));
+    otherIncomeChangesTotal += other - person.otherIncome;
   }
 
   for (let i = 0; i < count; i++) {
@@ -437,6 +450,9 @@ function yearFlows(args: YearFlowArgs): YearFlows {
   return {
     salary: sum(salaries),
     otherIncome: otherIncomeTotal,
+    salaryChanges: salaryChangesTotal,
+    otherIncomeChanges: otherIncomeChangesTotal,
+    salarySacrifice: sum(sacrifices),
     incomeTax: incomeTaxTotal,
     medicareLevySurcharge: surchargeTotal,
     division293Tax: division293Total,

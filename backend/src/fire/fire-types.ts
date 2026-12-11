@@ -143,6 +143,17 @@ export interface FireYearRow {
   mortgageRepayment: number;
   salary: number;
   otherIncome: number;
+  /**
+   * How far this year's dated changes moved `salary`, `otherIncome` and
+   * `expenses`: each figure less what it would be with no change applied.
+   * A salary change counts for nothing once retired, and a change cannot
+   * take salary or spending below zero.
+   */
+  salaryChanges: number;
+  otherIncomeChanges: number;
+  expenseChanges: number;
+  /** Salary sacrificed into super before tax. */
+  salarySacrifice: number;
   /** Tax on salary and other income alone, with the Medicare levy. */
   incomeTax: number;
   /**

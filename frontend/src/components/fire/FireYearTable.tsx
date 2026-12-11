@@ -135,7 +135,7 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
                     {isOpen && (
                       <tr>
                         <Td colSpan={columnCount} className="bg-gray-50 dark:bg-gray-900/40">
-                          <FireYearDetail row={r} adjustments={adjustments} />
+                          <FireYearDetail row={r} />
                         </Td>
                       </tr>
                     )}

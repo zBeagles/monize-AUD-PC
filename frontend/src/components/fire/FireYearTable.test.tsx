@@ -57,7 +57,24 @@ describe('FireYearTable year detail', () => {
   const detailedProjection = () => {
     const projection = fireProjectionFixture();
     const years = projection.years.map((r, i) =>
-      i === 1 ? { ...r, medicareLevySurcharge: 450, division293Tax: 4875, adjustmentAmounts: [30000] } : r,
+      i === 1
+        ? {
+            ...r,
+            salary: 130000,
+            salaryChanges: 10000,
+            otherIncome: 5000,
+            otherIncomeChanges: 5000,
+            salarySacrifice: 13000,
+            expenses: 90000,
+            expenseChanges: 30000,
+            mortgageRepayment: 12000,
+            superContributions: 20000,
+            superWithdrawals: 4000,
+            medicareLevySurcharge: 450,
+            division293Tax: 4875,
+            adjustmentAmounts: [30000],
+          }
+        : r,
     );
     return { ...projection, years };
   };
@@ -78,15 +95,51 @@ describe('FireYearTable year detail', () => {
     // The detail sits in the row straight after the year it belongs to.
     expect(row.nextElementSibling).toContainElement(detail);
     expect(screen.getByRole('heading', { name: '2035 in detail (age 50)' })).toBeInTheDocument();
-    const valueOf = (label: string) => within(within(detail).getByText(label).closest('tr')!).getAllByRole('cell')[1];
-    expect(valueOf('Medicare levy surcharge (on all taxable income)')).toHaveTextContent('$450');
-    expect(valueOf('Division 293 tax')).toHaveTextContent('$4875');
-    expect(valueOf('Income tax and Medicare levy')).toHaveTextContent('$1000');
-    expect(valueOf('Total tax')).toHaveTextContent('$6425');
-    // Each change keeps its name in the detail.
-    expect(valueOf('Car')).toHaveTextContent('$30000');
-    expect(valueOf('Growth after earnings tax')).toHaveTextContent('$1500');
-    expect(valueOf('Super alone is enough')).toHaveTextContent('Yes');
+    // Each section is a row group: its heading, its lines, then its subtotal.
+    const section = (title: string) =>
+      within(detail)
+        .getAllByRole('rowgroup')
+        .find((g) => within(g).queryByRole('rowheader', { name: title }) !== null)!;
+    const linesOf = (title: string) =>
+      within(section(title))
+        .getAllByRole('row')
+        .slice(1)
+        .map((r) => within(r).getAllByRole('cell').map((c) => c.textContent));
+    expect(
+      within(detail)
+        .getAllByRole('rowheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Taxable income', 'Taxes', 'Expenses', 'Super', 'FIRE test']);
+    expect(linesOf('Taxable income')).toEqual([
+      ['Salary', '$120000'],
+      ['Other income', '$0'],
+      ['Changes over time: salary', '$10000'],
+      ['Changes over time: other income', '$5000'],
+      ['Less salary sacrificed to super', '$-13000'],
+      ['Investment growth outside super', '$2000'],
+      ['Subtotal', '$124000'],
+    ]);
+    expect(linesOf('Taxes')).toEqual([
+      ['Income tax and Medicare levy', '$1000'],
+      ['Investment tax', '$100'],
+      ['Medicare levy surcharge (on all taxable income)', '$450'],
+      ['Division 293 tax', '$4875'],
+      ['Subtotal', '$6425'],
+    ]);
+    expect(linesOf('Expenses')).toEqual([
+      ['Living expenses', '$60000'],
+      ['Changes over time: spending', '$30000'],
+      ['Mortgage repayments', '$12000'],
+      ['Subtotal', '$102000'],
+    ]);
+    expect(linesOf('Super')).toEqual([
+      ['Start of year', '$150000'],
+      ['Contributions after contributions tax', '$20000'],
+      ['Withdrawals', '$-4000'],
+      ['Growth after earnings tax', '$1500'],
+      ['End of year', '$160000'],
+    ]);
+    expect(linesOf('FIRE test')).toContainEqual(['Super alone is enough', 'Yes']);
   });
 
   it('keeps several years open at once and closes each on a second click', () => {

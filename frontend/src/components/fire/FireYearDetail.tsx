@@ -4,11 +4,10 @@ import { useTranslations } from 'next-intl';
 import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { sumMoney } from '@/lib/format';
-import type { FireAdjustment, FireYearRow } from '@/types/fire';
+import type { FireYearRow } from '@/types/fire';
 
 interface FireYearDetailProps {
   row: FireYearRow;
-  adjustments: FireAdjustment[];
 }
 
 interface Line {
@@ -21,60 +20,62 @@ interface Group {
   key: string;
   title: string;
   lines: Line[];
+  /** The group's total, shown last in bold. */
+  subtotal?: Line;
 }
 
 /**
- * Every working the projection used for one year, grouped as it is worked
- * out: income, tax, spending, each balance's movement, then the FIRE test.
+ * Every working the projection used for one year, in the order it is worked
+ * out: taxable income, taxes, expenses and super, each with its subtotal,
+ * then the FIRE test. The salary, income and spending a change moved are
+ * split into the base figure and the change, as the server reports them.
  */
-export function FireYearDetail({ row, adjustments }: FireYearDetailProps) {
+export function FireYearDetail({ row }: FireYearDetailProps) {
   const t = useTranslations('fire.detail');
   const { formatCurrency } = useNumberFormat();
   const money = (v: number) => formatCurrency(v);
   const yesNo = (ok: boolean) => (ok ? t('yes') : t('no'));
-  const line = (key: string, value: string, label = t(`lines.${key}`)): Line => ({ key, label, value });
+  const line = (key: string, value: string): Line => ({ key, label: t(`lines.${key}`), value });
+  const subtotal = (amounts: number[]) => line('subtotal', money(sumMoney(amounts)));
 
-  const changes = adjustments.flatMap((a, i) => {
-    const amount = row.adjustmentAmounts[i] ?? null;
-    return amount === null
-      ? []
-      : [line(`change-${i}`, money(amount), a.label.trim() || t('changeFallback', { number: i + 1 }))];
-  });
+  const salary = sumMoney([row.salary, -row.salaryChanges]);
+  const otherIncome = sumMoney([row.otherIncome, -row.otherIncomeChanges]);
+  const livingExpenses = sumMoney([row.expenses, -row.expenseChanges]);
 
   const groups: Group[] = [
     {
-      key: 'income',
-      title: t('groups.income'),
-      lines: [line('salary', money(row.salary)), line('otherIncome', money(row.otherIncome))],
+      key: 'taxableIncome',
+      title: t('groups.taxableIncome'),
+      lines: [
+        line('salary', money(salary)),
+        line('otherIncome', money(otherIncome)),
+        line('salaryChanges', money(row.salaryChanges)),
+        line('otherIncomeChanges', money(row.otherIncomeChanges)),
+        ...(row.salarySacrifice > 0 ? [line('salarySacrifice', money(-row.salarySacrifice))] : []),
+        line('investmentGrowth', money(row.investmentGrowth)),
+      ],
+      subtotal: subtotal([row.salary, row.otherIncome, -row.salarySacrifice, row.investmentGrowth]),
     },
-    ...(changes.length > 0 ? [{ key: 'changes', title: t('groups.changes'), lines: changes }] : []),
     {
-      key: 'tax',
-      title: t('groups.tax'),
+      key: 'taxes',
+      title: t('groups.taxes'),
       lines: [
         line('incomeTax', money(row.incomeTax)),
         line('investmentTax', money(row.investmentTax)),
         line('medicareLevySurcharge', money(row.medicareLevySurcharge)),
         line('division293Tax', money(row.division293Tax)),
-        line(
-          'totalTax',
-          money(sumMoney([row.incomeTax, row.investmentTax, row.medicareLevySurcharge, row.division293Tax])),
-        ),
       ],
+      subtotal: subtotal([row.incomeTax, row.investmentTax, row.medicareLevySurcharge, row.division293Tax]),
     },
     {
-      key: 'spending',
-      title: t('groups.spending'),
-      lines: [line('expenses', money(row.expenses)), line('mortgageRepayment', money(row.mortgageRepayment))],
-    },
-    {
-      key: 'nonSuper',
-      title: t('groups.nonSuper'),
+      key: 'expenses',
+      title: t('groups.expenses'),
       lines: [
-        line('nonSuperStart', money(row.nonSuperStart)),
-        line('investmentGrowth', money(row.investmentGrowth)),
-        line('nonSuperEnd', money(row.nonSuperEnd)),
+        line('expenses', money(livingExpenses)),
+        line('expenseChanges', money(row.expenseChanges)),
+        line('mortgageRepayment', money(row.mortgageRepayment)),
       ],
+      subtotal: subtotal([row.expenses, row.mortgageRepayment]),
     },
     {
       key: 'super',
@@ -82,10 +83,11 @@ export function FireYearDetail({ row, adjustments }: FireYearDetailProps) {
       lines: [
         line('superStart', money(row.superStart)),
         line('superContributions', money(row.superContributions)),
-        line('superWithdrawals', money(row.superWithdrawals)),
+        line('superWithdrawals', money(-row.superWithdrawals)),
         line('superGrowth', money(row.superGrowth)),
-        line('superEnd', money(row.superEnd)),
       ],
+      // The server's closing balance, which cannot fall below zero.
+      subtotal: line('superEnd', money(row.superEnd)),
     },
     {
       key: 'test',
@@ -128,6 +130,12 @@ export function FireYearDetail({ row, adjustments }: FireYearDetailProps) {
                   <Td align="right">{l.value}</Td>
                 </tr>
               ))}
+              {g.subtotal && (
+                <tr className="border-t-2 border-gray-300 font-semibold dark:border-gray-600">
+                  <Td>{g.subtotal.label}</Td>
+                  <Td align="right">{g.subtotal.value}</Td>
+                </tr>
+              )}
             </tbody>
           ))}
         </table>
