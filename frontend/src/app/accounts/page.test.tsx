@@ -148,8 +148,10 @@ vi.mock('@/lib/investments', () => ({
 
 // Mock child components
 vi.mock('@/components/accounts/AccountList', () => ({
-  AccountList: ({ accounts, onEdit, incompleteHoldingAccountIds }: any) => (
+  AccountList: ({ accounts, onEdit, incompleteHoldingAccountIds, onTypeFilterChange }: any) => (
     <div data-testid="account-list" data-incomplete={[...(incompleteHoldingAccountIds ?? [])].join(',')}>
+      <button data-testid="filter-savings" onClick={() => onTypeFilterChange?.(['SAVINGS'])}>Savings only</button>
+      <button data-testid="filter-none" onClick={() => onTypeFilterChange?.([])}>All types</button>
       {accounts.map((a: any) => (
         <div key={a.id} data-testid={`account-${a.id}`}>
           {a.name}
@@ -453,6 +455,21 @@ describe('AccountsPage', () => {
       });
       fireEvent.click(screen.getByTestId('chart-collapsed-strip'));
       expect(screen.getByTestId('chart-account-balances')).toBeInTheDocument();
+    });
+
+    it('follows the list\'s account type filter', async () => {
+      mockGetAll.mockResolvedValue(mockAccounts);
+      render(<AccountsPage />);
+      await waitFor(() => {
+        expect(screen.getByTestId('bar-acc-1')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByTestId('filter-savings'));
+      expect(screen.getByTestId('bar-acc-2')).toBeInTheDocument();
+      expect(screen.queryByTestId('bar-acc-1')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('bar-acc-3')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('filter-none'));
+      expect(screen.getByTestId('bar-acc-1')).toBeInTheDocument();
+      expect(screen.getByTestId('bar-acc-3')).toBeInTheDocument();
     });
 
     it('draws no chart when no open account holds a balance', async () => {
