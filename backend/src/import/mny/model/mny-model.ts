@@ -317,9 +317,15 @@ export function isRecurrenceTemplate(frequency: number): boolean {
 export function mapTransactionStatus(
   clearedStatus: number,
   flags: number,
+  statementRelease: number | null = null,
 ): TransactionStatus {
   if (isVoided(flags)) {
     return TransactionStatus.VOID;
+  }
+  // `TRN.hstmlRel` holding a value flags the row as not reconciled, whatever
+  // `cs` says; an empty one leaves `cs` to decide.
+  if (statementRelease !== null) {
+    return TransactionStatus.UNRECONCILED;
   }
   return STATUS_BY_CODE.get(clearedStatus) ?? TransactionStatus.UNRECONCILED;
 }
