@@ -23,8 +23,6 @@
  * work here so the two cannot disagree about what a pattern means.
  */
 
-import { dateLocale } from '@/lib/helpers/intl-locale';
-
 export type DateFieldType = 'year' | 'month' | 'day';
 
 export interface DatePatternToken {
@@ -213,7 +211,7 @@ export function resolveDateFormatPattern(dateFormat: string, locale?: string): s
   if (dateFormat && dateFormat !== 'browser') return dateFormat;
 
   try {
-    const parts = new Intl.DateTimeFormat(dateLocale(locale), {
+    const parts = new Intl.DateTimeFormat(locale, {
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
