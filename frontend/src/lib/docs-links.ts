@@ -94,7 +94,7 @@ export const DOCS_LINKS = {
   sharedExpenses: { page: 'shared-expenses' },
   taxes: { page: 'taxes' },
   payrollDeductions: { page: 'taxes', section: 'payroll-deductions' },
-  superannuation: { page: 'taxes', section: 'superannuation' },
+  superannuation: { page: 'superannuation' },
   notifications: { page: 'settings-and-security', section: 'notifications' },
   adminUsers: { page: 'settings-and-security', section: 'user-management' },
   adminNotifications: { page: 'settings-and-security', section: 'instance-notification-settings' },

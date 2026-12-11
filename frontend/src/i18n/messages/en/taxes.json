@@ -6,10 +6,6 @@
       "payrollDeductions": {
         "title": "Payroll Deductions",
         "description": "Set yearly maximums on deductions such as pension and employment insurance, and let the paycheque stop collecting them once the maximum is reached."
-      },
-      "superannuation": {
-        "title": "Superannuation",
-        "description": "Track contributions to your super funds against the concessional and non-concessional caps, and the fees, insurance and tax your funds deduct."
       }
     }
   },
@@ -117,7 +113,6 @@
   "superannuation": {
     "title": "Superannuation",
     "subtitle": "Contributions against your caps, and what your funds deduct, for each year from 1 July to 30 June",
-    "backToTaxes": "Back to Taxes",
     "loading": "Loading superannuation...",
     "year": {
       "label": "{start}-{end} financial year",

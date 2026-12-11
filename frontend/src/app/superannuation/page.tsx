@@ -1,17 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { PageLayout } from '@/components/layout/PageLayout';
-import { SuperannuationCapsCard } from '@/components/taxes/superannuation/SuperannuationCapsCard';
-import { SuperannuationFundAccounts } from '@/components/taxes/superannuation/SuperannuationFundAccounts';
-import { SuperannuationFundsTable } from '@/components/taxes/superannuation/SuperannuationFundsTable';
-import { SuperannuationSettingsForm } from '@/components/taxes/superannuation/SuperannuationSettingsForm';
+import { SuperannuationCapsCard } from '@/components/superannuation/SuperannuationCapsCard';
+import { SuperannuationFundAccounts } from '@/components/superannuation/SuperannuationFundAccounts';
+import { SuperannuationFundsTable } from '@/components/superannuation/SuperannuationFundsTable';
+import { SuperannuationSettingsForm } from '@/components/superannuation/SuperannuationSettingsForm';
 import { Button } from '@/components/ui/Button';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useFinancialToday } from '@/hooks/useFinancialToday';
@@ -105,16 +104,7 @@ function SuperannuationContent() {
   return (
     <PageLayout>
       <main className="px-4 sm:px-6 lg:px-12 pt-6 pb-8 space-y-6">
-        <div>
-          <Link
-            href="/taxes"
-            className="mb-2 -ml-1 inline-flex items-center gap-1 rounded text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-          >
-            <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
-            {t('backToTaxes')}
-          </Link>
-          <PageHeader title={t('title')} subtitle={t('subtitle')} help='superannuation' />
-        </div>
+        <PageHeader title={t('title')} subtitle={t('subtitle')} help='superannuation' />
 
         {isLoading || !summary || !settings ? (
           <LoadingSpinner text={t('loading')} />

@@ -20,6 +20,7 @@
       { "slug": "investments", "summary": "Portfolio tracking, securities and investment transactions." },
       { "slug": "bills-and-deposits", "summary": "Scheduled and recurring bills, deposits and transfers." },
       { "slug": "taxes", "summary": "Payroll deduction rules with yearly maximums that stop a deduction once the year's limit is reached." },
+      { "slug": "superannuation", "summary": "Track your super funds, the year's contributions against the concessional and non-concessional caps, and the fees, insurance and tax each fund deducts." },
       { "slug": "email-receipts", "summary": "Turn order confirmations from your mailbox into itemized transactions." },
       { "slug": "shared-expenses", "summary": "Split group purchases, track balances and record repayments." },
       { "slug": "warranties", "summary": "Track warranties with their receipts, manuals, photos and claims." },

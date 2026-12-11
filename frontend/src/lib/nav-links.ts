@@ -6,6 +6,7 @@ import {
   BanknotesIcon,
   BellAlertIcon,
   BoltIcon,
+  BriefcaseIcon,
   BuildingLibraryIcon,
   BuildingOffice2Icon,
   CalendarDaysIcon,
@@ -77,6 +78,8 @@ export const TOOLS_LINKS: NavLinkDef[] = [
   { href: '/shared-expenses', labelKey: 'sharedExpenses', ownerOnly: true },
   // Owner-only: every /payroll-deductions route refuses a delegate session.
   { href: '/taxes', labelKey: 'taxes', ownerOnly: true },
+  // Owner-only: every /superannuation route refuses a delegate session.
+  { href: '/superannuation', labelKey: 'superannuation', ownerOnly: true },
   { href: '/rules', labelKey: 'rules' },
   { href: '/email-receipts', labelKey: 'emailReceipts', ownerOnly: true },
   { href: '/import', labelKey: 'import' },
@@ -121,6 +124,7 @@ export const NAV_ICONS: Record<string, NavIcon> = {
   "/shared-expenses": UsersIcon,
   '/email-receipts': EnvelopeIcon,
   '/taxes': ReceiptPercentIcon,
+  '/superannuation': BriefcaseIcon,
   '/fire': FireIcon,
   '/securities': BanknotesIcon,
   '/currencies': CurrencyDollarIcon,
