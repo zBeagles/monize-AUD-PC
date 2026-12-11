@@ -103,8 +103,8 @@ export function FireYearDetail({ row, adjustments }: FireYearDetailProps) {
   ];
 
   return (
-    <div className="mt-6">
-      <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+    <div className="py-1">
+      <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">
         {t('title', { year: String(row.year), ages: row.ages.join(t('ageSeparator')) })}
       </h3>
       <div className="mt-2 overflow-x-auto">

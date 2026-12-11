@@ -89,8 +89,9 @@
       "BRIDGING": "Bridging to super",
       "SUPER_ACCESSIBLE": "Super accessible"
     },
-    "changeFallback": "Change {number}",
-    "selectHelp": "Select a year to see all its workings below the table."
+    "selectHelp": "Select a year to open or close its full workings beneath it. Changes over time is the net of that year's changes: extra salary or income adds, extra spending subtracts.",
+    "expandYear": "Show the workings for {year}",
+    "collapseYear": "Hide the workings for {year}"
   },
   "detail": {
     "title": "{year} in detail (age {ages})",

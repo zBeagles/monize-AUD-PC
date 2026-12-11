@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +12,7 @@ import { TABLE_BODY_CLASS, TABLE_CLASS, Td, Th } from '@/components/ui/Table';
 import { useRowPress } from '@/hooks/useRowPress';
 import { FireYearDetail } from './FireYearDetail';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
+import { sumMoney } from '@/lib/format';
 import type { FireAdjustment, FireProjection, FireYearRow } from '@/types/fire';
 
 interface FireYearTableProps {
@@ -19,21 +21,40 @@ interface FireYearTableProps {
   adjustments: FireAdjustment[];
 }
 
-/** The workings, one row per year; folded away until asked for. */
+/** The table's columns, which an open year's detail row spans. */
+/** Columns in a year's row, not counting the changes column. */
+const BASE_COLUMN_COUNT = 15;
+
+/**
+ * The workings, one row per year, folded away until asked for. A year opens
+ * into its full detail directly beneath it and closes again on a second click.
+ */
 export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
   const t = useTranslations('fire.table');
   const { formatCurrency } = useNumberFormat();
   const [open, setOpen] = useState(false);
-  const [selectedYear, setSelectedYear] = useState<number | null>(null);
-  // A year no longer projected (the start moved on) falls back to the first.
-  const selected =
-    projection.years.find((r) => r.year === selectedYear) ?? projection.years[0] ?? null;
-  const select = (r: FireYearRow) => setSelectedYear(r.year);
-  const { getRowHandlers } = useRowPress({ onClick: select, onOpenActions: select });
+  // Several years can be open at once; each closes on its own.
+  const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
+  const toggle = (r: FireYearRow) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(r.year)) next.delete(r.year);
+      else next.add(r.year);
+      return next;
+    });
+  const { getRowHandlers } = useRowPress({ onClick: toggle, onOpenActions: toggle });
   const money = (v: number) => formatCurrency(v);
+  // The changes column only appears once there is a change to total.
   const hasChanges = adjustments.length > 0;
-  // With changes, the header is two rows: the changes' group over one sub-column each.
-  const span = hasChanges ? 2 : undefined;
+  const columnCount = BASE_COLUMN_COUNT + (hasChanges ? 1 : 0);
+  // The year's changes over time as one net figure: extra salary or income
+  // adds, extra spending subtracts. Blank when no change applies that year.
+  const changesTotal = (r: FireYearRow): string => {
+    const applying = r.adjustmentAmounts.flatMap((amount, i) =>
+      amount === null ? [] : [adjustments[i]?.kind === 'EXPENSE' ? -amount : amount],
+    );
+    return applying.length === 0 ? '' : money(sumMoney(applying));
+  };
 
   return (
     <section className={`${CARD_CLASS} p-4`}>
@@ -49,84 +70,82 @@ export function FireYearTable({ projection, adjustments }: FireYearTableProps) {
           <table className={TABLE_CLASS}>
             <thead>
               <tr>
-                <Th rowSpan={span}>{t('columns.year')}</Th>
-                <Th rowSpan={span}>{t('columns.age')}</Th>
-                <Th rowSpan={span}>{t('columns.phase')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.salary')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.otherIncome')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.incomeTax')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.investmentGrowth')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.investmentTax')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.superGrowth')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.spending')}</Th>
-                {hasChanges && (
-                  <Th colSpan={adjustments.length} align="center">
-                    {t('columns.changes')}
-                  </Th>
-                )}
-                <Th rowSpan={span} align="right">{t('columns.nonSuper')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.super')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.bridgeRequired')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.superRequired')}</Th>
-                <Th rowSpan={span} align="right">{t('columns.shortfall')}</Th>
+                <Th>{t('columns.year')}</Th>
+                <Th>{t('columns.age')}</Th>
+                <Th>{t('columns.phase')}</Th>
+                <Th align="right">{t('columns.salary')}</Th>
+                <Th align="right">{t('columns.otherIncome')}</Th>
+                <Th align="right">{t('columns.incomeTax')}</Th>
+                <Th align="right">{t('columns.investmentGrowth')}</Th>
+                <Th align="right">{t('columns.investmentTax')}</Th>
+                <Th align="right">{t('columns.superGrowth')}</Th>
+                <Th align="right">{t('columns.spending')}</Th>
+                {hasChanges && <Th align="right">{t('columns.changes')}</Th>}
+                <Th align="right">{t('columns.nonSuper')}</Th>
+                <Th align="right">{t('columns.super')}</Th>
+                <Th align="right">{t('columns.bridgeRequired')}</Th>
+                <Th align="right">{t('columns.superRequired')}</Th>
+                <Th align="right">{t('columns.shortfall')}</Th>
               </tr>
-              {hasChanges && (
-                <tr>
-                  {adjustments.map((a, i) => (
-                    <Th key={i} align="right">
-                      {a.label.trim() || t('changeFallback', { number: i + 1 })}
-                    </Th>
-                  ))}
-                </tr>
-              )}
             </thead>
             <tbody className={TABLE_BODY_CLASS}>
-              {projection.years.map((r) => (
-                <tr
-                  key={r.year}
-                  {...getRowHandlers(r)}
-                  tabIndex={0}
-                  aria-current={selected?.year === r.year ? 'true' : undefined}
-                  onKeyDown={activateOnKey(() => select(r))}
-                  className={`cursor-pointer ${HOVER_ROW_ON_CARD} ${INTERACTIVE_ROW_FOCUS_CLASS} ${
-                    selected?.year === r.year ? 'bg-blue-50 dark:bg-blue-900/30' : ''
-                  }`}
-                >
-                  <Td>{r.year}</Td>
-                  <Td>{r.ages.join(t('ageSeparator'))}</Td>
-                  <Td>
-                    <Badge variant={r.phase === 'WORKING' ? 'blue' : r.phase === 'BRIDGING' ? 'amber' : 'green'}>
-                      {t(`phases.${r.phase}`)}
-                    </Badge>
-                  </Td>
-                  <Td align="right">{money(r.salary)}</Td>
-                  <Td align="right">{money(r.otherIncome)}</Td>
-                  <Td align="right">{money(r.incomeTax)}</Td>
-                  <Td align="right">{money(r.investmentGrowth)}</Td>
-                  <Td align="right">{money(r.investmentTax)}</Td>
-                  <Td align="right">{money(r.superGrowth)}</Td>
-                  <Td align="right">{money(r.expenses + r.mortgageRepayment)}</Td>
-                  {hasChanges &&
-                    adjustments.map((_a, i) => {
-                      const amount = r.adjustmentAmounts[i] ?? null;
-                      return (
-                        <Td key={i} align="right">
-                          {amount === null ? '' : money(amount)}
+              {projection.years.map((r) => {
+                const isOpen = expanded.has(r.year);
+                return (
+                  <Fragment key={r.year}>
+                    <tr
+                      {...getRowHandlers(r)}
+                      tabIndex={0}
+                      aria-expanded={isOpen}
+                      aria-label={t(isOpen ? 'collapseYear' : 'expandYear', { year: String(r.year) })}
+                      onKeyDown={activateOnKey(() => toggle(r))}
+                      className={`cursor-pointer ${HOVER_ROW_ON_CARD} ${INTERACTIVE_ROW_FOCUS_CLASS}`}
+                    >
+                      <Td>
+                        <span className="inline-flex items-center gap-1">
+                          <ChevronRightIcon
+                            aria-hidden="true"
+                            className={`h-4 w-4 transition-transform motion-reduce:transition-none ${
+                              isOpen ? 'rotate-90' : ''
+                            }`}
+                          />
+                          {r.year}
+                        </span>
+                      </Td>
+                      <Td>{r.ages.join(t('ageSeparator'))}</Td>
+                      <Td>
+                        <Badge variant={r.phase === 'WORKING' ? 'blue' : r.phase === 'BRIDGING' ? 'amber' : 'green'}>
+                          {t(`phases.${r.phase}`)}
+                        </Badge>
+                      </Td>
+                      <Td align="right">{money(r.salary)}</Td>
+                      <Td align="right">{money(r.otherIncome)}</Td>
+                      <Td align="right">{money(r.incomeTax)}</Td>
+                      <Td align="right">{money(r.investmentGrowth)}</Td>
+                      <Td align="right">{money(r.investmentTax)}</Td>
+                      <Td align="right">{money(r.superGrowth)}</Td>
+                      <Td align="right">{money(r.expenses + r.mortgageRepayment)}</Td>
+                      {hasChanges && <Td align="right">{changesTotal(r)}</Td>}
+                      <Td align="right">{money(r.nonSuperStart)}</Td>
+                      <Td align="right">{money(r.superStart)}</Td>
+                      <Td align="right">{money(r.bridgeRequired)}</Td>
+                      <Td align="right">{money(r.superRequired)}</Td>
+                      <Td align="right">{r.shortfall === 0 ? t('none') : money(r.shortfall)}</Td>
+                    </tr>
+                    {isOpen && (
+                      <tr>
+                        <Td colSpan={columnCount} className="bg-gray-50 dark:bg-gray-900/40">
+                          <FireYearDetail row={r} adjustments={adjustments} />
                         </Td>
-                      );
-                    })}
-                  <Td align="right">{money(r.nonSuperStart)}</Td>
-                  <Td align="right">{money(r.superStart)}</Td>
-                  <Td align="right">{money(r.bridgeRequired)}</Td>
-                  <Td align="right">{money(r.superRequired)}</Td>
-                  <Td align="right">{r.shortfall === 0 ? t('none') : money(r.shortfall)}</Td>
-                </tr>
-              ))}
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
-      {open && selected && <FireYearDetail row={selected} adjustments={adjustments} />}
     </section>
   );
 }

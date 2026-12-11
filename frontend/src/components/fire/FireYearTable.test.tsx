@@ -30,45 +30,85 @@ describe('FireYearTable', () => {
     expect(within(first).getByText('$1500')).toBeInTheDocument();
   });
 
-  it('gives each change a sub-column filled only in the years it applies', () => {
+  it('shows the changes over time as one net total, with no column per change', () => {
     const projection = fireProjectionFixture();
     const years = projection.years.map((r, i) => ({
       ...r,
-      adjustmentAmounts: [i === 1 ? 30000 : null, i === 2 ? 20000 : null],
+      adjustmentAmounts: [i === 1 || i === 2 ? 30000 : null, i === 2 ? 20000 : null],
     }));
     render(<FireYearTable projection={{ ...projection, years }} adjustments={[car, pension]} />);
     fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
-    expect(screen.getByRole('columnheader', { name: 'Changes over time' })).toHaveAttribute('colspan', '2');
-    expect(screen.getByRole('columnheader', { name: 'Car' })).toBeInTheDocument();
-    expect(screen.getByRole('columnheader', { name: 'Change 2' })).toBeInTheDocument();
-    const rows = screen.getAllByRole('row').slice(2);
-    expect(within(rows[0]).queryByText('$30000')).toBeNull();
-    expect(within(rows[1]).getByText('$30000')).toBeInTheDocument();
-    expect(within(rows[2]).getByText('$20000')).toBeInTheDocument();
+    const header = screen.getByRole('columnheader', { name: 'Changes over time' });
+    expect(header).not.toHaveAttribute('colspan');
+    expect(screen.queryByRole('columnheader', { name: 'Car' })).toBeNull();
+    expect(screen.queryByRole('columnheader', { name: 'Change 2' })).toBeNull();
+    const changesCol = screen.getAllByRole('columnheader').indexOf(header);
+    const changesIn = (year: string) =>
+      within(screen.getByRole('row', { name: new RegExp(`workings for ${year}`) })).getAllByRole('cell')[changesCol];
+    expect(changesIn('2026')).toHaveTextContent(/^$/);
+    // Spending counts against the year.
+    expect(changesIn('2035')).toHaveTextContent('$-30000');
+    // Income added and spending taken away net to one figure.
+    expect(changesIn('2045')).toHaveTextContent('$-10000');
   });
 });
 
 describe('FireYearTable year detail', () => {
-  it('shows every working for the year picked in the table', () => {
+  const detailedProjection = () => {
     const projection = fireProjectionFixture();
     const years = projection.years.map((r, i) =>
       i === 1 ? { ...r, medicareLevySurcharge: 450, division293Tax: 4875, adjustmentAmounts: [30000] } : r,
     );
-    render(<FireYearTable projection={{ ...projection, years }} adjustments={[car]} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
-    // The first year is shown until another is picked.
-    expect(screen.getByRole('heading', { name: '2026 in detail (age 41)' })).toBeInTheDocument();
+    return { ...projection, years };
+  };
 
-    fireEvent.click(screen.getAllByRole('row').find((r) => within(r).queryByText('2035'))!);
-    expect(screen.getByRole('heading', { name: '2035 in detail (age 50)' })).toBeInTheDocument();
+  it('opens a year\'s full workings directly beneath its row', () => {
+    render(<FireYearTable projection={detailedProjection()} adjustments={[car]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
+    // Nothing is open until a year is picked.
+    expect(screen.queryByRole('table', { name: /Detailed workings/ })).toBeNull();
+
+    const row = screen.getByRole('row', { name: 'Show the workings for 2035' });
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(row);
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    expect(row).toHaveAccessibleName('Hide the workings for 2035');
+
     const detail = screen.getByRole('table', { name: 'Detailed workings for 2035' });
+    // The detail sits in the row straight after the year it belongs to.
+    expect(row.nextElementSibling).toContainElement(detail);
+    expect(screen.getByRole('heading', { name: '2035 in detail (age 50)' })).toBeInTheDocument();
     const valueOf = (label: string) => within(within(detail).getByText(label).closest('tr')!).getAllByRole('cell')[1];
     expect(valueOf('Medicare levy surcharge (on all taxable income)')).toHaveTextContent('$450');
     expect(valueOf('Division 293 tax')).toHaveTextContent('$4875');
     expect(valueOf('Income tax and Medicare levy')).toHaveTextContent('$1000');
     expect(valueOf('Total tax')).toHaveTextContent('$6425');
+    // Each change keeps its name in the detail.
     expect(valueOf('Car')).toHaveTextContent('$30000');
     expect(valueOf('Growth after earnings tax')).toHaveTextContent('$1500');
     expect(valueOf('Super alone is enough')).toHaveTextContent('Yes');
+  });
+
+  it('keeps several years open at once and closes each on a second click', () => {
+    render(<FireYearTable projection={detailedProjection()} adjustments={[car]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
+    fireEvent.click(screen.getByRole('row', { name: 'Show the workings for 2026' }));
+    fireEvent.click(screen.getByRole('row', { name: 'Show the workings for 2035' }));
+    expect(screen.getByRole('table', { name: 'Detailed workings for 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'Detailed workings for 2035' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('row', { name: 'Hide the workings for 2026' }));
+    expect(screen.queryByRole('table', { name: 'Detailed workings for 2026' })).toBeNull();
+    expect(screen.getByRole('table', { name: 'Detailed workings for 2035' })).toBeInTheDocument();
+  });
+
+  it('opens and closes a year from the keyboard', () => {
+    render(<FireYearTable projection={detailedProjection()} adjustments={[car]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Show workings' }));
+    const row = screen.getByRole('row', { name: 'Show the workings for 2035' });
+    fireEvent.keyDown(row, { key: 'Enter' });
+    expect(screen.getByRole('table', { name: 'Detailed workings for 2035' })).toBeInTheDocument();
+    fireEvent.keyDown(row, { key: ' ' });
+    expect(screen.queryByRole('table', { name: 'Detailed workings for 2035' })).toBeNull();
   });
 });
