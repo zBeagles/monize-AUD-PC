@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { intlLocale } from './intl-locale';
+import { describe, expect, it, vi } from 'vitest';
+import { dateLocale, intlLocale } from './intl-locale';
+
+vi.unmock('@/lib/helpers/intl-locale');
 
 describe('intlLocale', () => {
   it('canonicalizes a real tag', () => {

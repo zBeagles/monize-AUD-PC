@@ -27,6 +27,7 @@ import {
   isKnownIsoCurrency,
   type CurrencyMetadata,
 } from "./currency-metadata";
+import { DEFAULT_PREFERENCE_CURRENCY } from "../users/user-preference.factory";
 import { FALLBACK_DEFAULT_CURRENCY } from "../common/default-currency.util";
 import { MONEY_SCALE, moneyDecimalsFor } from "../common/round.util";
 import { FxProviderChain } from "./providers/fx-provider-chain";
@@ -129,7 +130,7 @@ export class CurrenciesService implements OnApplicationBootstrap {
   /**
    * Currencies are created on demand rather than pre-seeded, but a brand-new
    * instance still needs the default-preference currency to exist: registration
-   * writes user_preferences.default_currency = 'USD', which has a foreign key to
+   * writes user_preferences.default_currency (DEFAULT_PREFERENCE_CURRENCY), which has a foreign key to
    * currencies(code). Guarantee that single currency on startup so the first
    * user can register before anyone picks a currency at onboarding. Idempotent.
    *
@@ -144,9 +145,16 @@ export class CurrenciesService implements OnApplicationBootstrap {
    */
   async onApplicationBootstrap(): Promise<void> {
     try {
-      await withSystemContext(() =>
-        this.insertSystemCurrencyIfMissing(DEFAULT_CURRENCY_CODE),
-      );
+      // Both: the reporting fallback, and the currency a registration writes
+      // into user_preferences (a foreign key to this table).
+      await withSystemContext(async () => {
+        for (const code of new Set([
+          DEFAULT_CURRENCY_CODE,
+          DEFAULT_PREFERENCE_CURRENCY,
+        ])) {
+          await this.insertSystemCurrencyIfMissing(code);
+        }
+      });
     } catch (err) {
       this.logger.warn(
         `Could not ensure default currency ${DEFAULT_CURRENCY_CODE} on startup: ${err?.message ?? err}`,
