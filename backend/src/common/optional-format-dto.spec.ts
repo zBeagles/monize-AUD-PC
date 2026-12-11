@@ -135,8 +135,6 @@ async function formatProperties(): Promise<FormatProperty[]> {
  * decision, not an accident -- which is the whole point of the guard.
  */
 const INTENTIONALLY_REJECTS_BLANK: Record<string, string> = {
-  "UpdateInstitutionDto.website":
-    "institutions.website is NOT NULL and resolves the brand favicon",
   "UpdateSecurityDocumentDto.url":
     "security_documents.url is NOT NULL -- a document with no address is not a document",
   "UpdateProfileDto.email":

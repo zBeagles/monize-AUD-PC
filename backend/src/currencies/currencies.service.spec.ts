@@ -525,6 +525,17 @@ describe("CurrenciesService", () => {
       );
     });
 
+    it("also ensures the registration default currency (AUD), which user_preferences references", async () => {
+      mockCurrencyRepo.findOne!.mockResolvedValue(null);
+
+      await service.onApplicationBootstrap();
+
+      expect(mockDataSource.query).toHaveBeenCalledWith(
+        expect.stringContaining("INSERT INTO currencies"),
+        ["AUD", "Australian Dollar", "A$", 2, "FIAT"],
+      );
+    });
+
     it("creates the default USD inactive, so no user is offered it unasked (#2186)", async () => {
       mockCurrencyRepo.findOne!.mockResolvedValue(null);
 

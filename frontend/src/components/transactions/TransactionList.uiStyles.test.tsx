@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+// This suite asserts the Australian default, so it opts out of the en-US pin in test/setup.ts.
+vi.unmock('@/lib/helpers/intl-locale');
 import { render, screen, within, fireEvent, act } from '@/test/render';
 import { TransactionList } from './TransactionList';
 import { useDensityStore } from '@/store/densityStore';
