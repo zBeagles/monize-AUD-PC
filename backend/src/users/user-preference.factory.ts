@@ -10,6 +10,13 @@ import { UserPreference } from "./entities/user-preference.entity";
 const backendPkg = require("../../package.json") as { version: string };
 
 /**
+ * The currency a new account's preferences start on. `user_preferences.
+ * default_currency` references `currencies(code)`, so `CurrenciesService`
+ * guarantees this row exists on startup, or the first registration fails.
+ */
+export const DEFAULT_PREFERENCE_CURRENCY = "USD";
+
+/**
  * Build a new user's default preferences.
  *
  * Locale-dependent display settings (date/number format, timezone, theme) use
@@ -32,8 +39,8 @@ export function buildDefaultPreferences(
 ): UserPreference {
   const preferences = new UserPreference();
   preferences.userId = userId;
-  preferences.defaultCurrency = "AUD";
-  preferences.dateFormat = "DD/MM/YYYY";
+  preferences.defaultCurrency = DEFAULT_PREFERENCE_CURRENCY;
+  preferences.dateFormat = "browser";
   preferences.numberFormat = "browser";
   preferences.theme = "system";
   preferences.timezone = "browser";

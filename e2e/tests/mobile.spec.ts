@@ -25,7 +25,7 @@ test.describe('Narrow window', () => {
 
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel(/account name/i).fill(name);
-    await dialog.getByLabel(/account type/i).selectOption({ label: 'Chequing' });
+    await dialog.getByLabel(/account type/i).selectOption({ label: 'Transaction' });
     await dialog.getByRole('button', { name: /create account/i }).click();
 
     await expect(page.locator('tr', { hasText: name })).toBeVisible();
