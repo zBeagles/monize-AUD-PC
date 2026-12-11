@@ -26,7 +26,7 @@ interface Group {
 
 /**
  * Every working the projection used for one year, in the order it is worked
- * out: taxable income, taxes, expenses and super, each with its subtotal,
+ * out: taxable income, taxes, expenses, other and super, each with its subtotal,
  * then the FIRE test. The salary, income and spending a change moved are
  * split into the base figure and the change, as the server reports them.
  */
@@ -51,10 +51,8 @@ export function FireYearDetail({ row }: FireYearDetailProps) {
         line('otherIncome', money(otherIncome)),
         line('salaryChanges', money(row.salaryChanges)),
         line('otherIncomeChanges', money(row.otherIncomeChanges)),
-        ...(row.salarySacrifice > 0 ? [line('salarySacrifice', money(-row.salarySacrifice))] : []),
-        line('investmentGrowth', money(row.investmentGrowth)),
       ],
-      subtotal: subtotal([row.salary, row.otherIncome, -row.salarySacrifice, row.investmentGrowth]),
+      subtotal: subtotal([row.salary, row.otherIncome]),
     },
     {
       key: 'taxes',
@@ -76,6 +74,16 @@ export function FireYearDetail({ row }: FireYearDetailProps) {
         line('mortgageRepayment', money(row.mortgageRepayment)),
       ],
       subtotal: subtotal([row.expenses, row.mortgageRepayment]),
+    },
+    {
+      key: 'other',
+      title: t('groups.other'),
+      lines: [
+        line('salarySacrifice', money(row.salarySacrifice)),
+        line('investmentGrowth', money(row.investmentGrowth)),
+        line('nonSuperStart', money(row.nonSuperStart)),
+      ],
+      subtotal: subtotal([row.salarySacrifice, row.investmentGrowth, row.nonSuperStart]),
     },
     {
       key: 'super',

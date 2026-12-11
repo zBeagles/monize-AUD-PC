@@ -108,6 +108,7 @@
       "taxableIncome": "Taxable income",
       "taxes": "Taxes",
       "expenses": "Expenses",
+      "other": "Other",
       "super": "Super",
       "test": "FIRE test"
     },
@@ -116,7 +117,7 @@
       "otherIncome": "Other income",
       "salaryChanges": "Changes over time: salary",
       "otherIncomeChanges": "Changes over time: other income",
-      "salarySacrifice": "Less salary sacrificed to super",
+      "salarySacrifice": "Salary sacrificed to super",
       "investmentGrowth": "Investment growth outside super",
       "subtotal": "Subtotal",
       "incomeTax": "Income tax and Medicare levy",
@@ -137,7 +138,8 @@
       "superRequired": "Super needed at preservation",
       "superOk": "Super alone is enough",
       "combinedOk": "Super plus what is left outside super is enough",
-      "shortfall": "Spending that could not be funded"
+      "shortfall": "Spending that could not be funded",
+      "nonSuperStart": "Outside super balance at start of year"
     }
   },
   "compare": {

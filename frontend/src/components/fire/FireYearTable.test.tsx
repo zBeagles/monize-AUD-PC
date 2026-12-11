@@ -109,15 +109,13 @@ describe('FireYearTable year detail', () => {
       within(detail)
         .getAllByRole('rowheader')
         .map((h) => h.textContent),
-    ).toEqual(['Taxable income', 'Taxes', 'Expenses', 'Super', 'FIRE test']);
+    ).toEqual(['Taxable income', 'Taxes', 'Expenses', 'Other', 'Super', 'FIRE test']);
     expect(linesOf('Taxable income')).toEqual([
       ['Salary', '$120000'],
       ['Other income', '$0'],
       ['Changes over time: salary', '$10000'],
       ['Changes over time: other income', '$5000'],
-      ['Less salary sacrificed to super', '$-13000'],
-      ['Investment growth outside super', '$2000'],
-      ['Subtotal', '$124000'],
+      ['Subtotal', '$135000'],
     ]);
     expect(linesOf('Taxes')).toEqual([
       ['Income tax and Medicare levy', '$1000'],
@@ -131,6 +129,12 @@ describe('FireYearTable year detail', () => {
       ['Changes over time: spending', '$30000'],
       ['Mortgage repayments', '$12000'],
       ['Subtotal', '$102000'],
+    ]);
+    expect(linesOf('Other')).toEqual([
+      ['Salary sacrificed to super', '$13000'],
+      ['Investment growth outside super', '$2000'],
+      ['Outside super balance at start of year', '$100000'],
+      ['Subtotal', '$115000'],
     ]);
     expect(linesOf('Super')).toEqual([
       ['Start of year', '$150000'],
