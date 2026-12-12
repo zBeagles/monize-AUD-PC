@@ -282,6 +282,68 @@ describe("projectFire", () => {
     ]);
   });
 
+  it("reports how far the changes actually moved salary, income and spending", () => {
+    const inputs = single(
+      { salary: 100000, otherIncome: 5000, salarySacrificeRate: 0.1 },
+      {
+        annualExpenses: 10000,
+        adjustments: [
+          {
+            label: "Raise",
+            kind: "SALARY",
+            person: 0,
+            fromYear: 2027,
+            toYear: null,
+            amount: 20000,
+          },
+          {
+            label: "Rent",
+            kind: "OTHER_INCOME",
+            person: 0,
+            fromYear: 2027,
+            toYear: 2027,
+            amount: 8000,
+          },
+          {
+            label: "Car",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2027,
+            toYear: 2027,
+            amount: 30000,
+          },
+          {
+            label: "Downsize",
+            kind: "EXPENSE",
+            person: 0,
+            fromYear: 2028,
+            toYear: 2028,
+            amount: -15000,
+          },
+        ],
+      },
+    );
+    const { years } = projectFire(inputs, 2026);
+    const [y2026, y2027, y2028] = years;
+    expect(y2026.salaryChanges).toBe(0);
+    expect(y2026.expenseChanges).toBe(0);
+    expect(y2026.salarySacrifice).toBe(10000);
+    expect(y2027.salary - y2027.salaryChanges).toBe(100000);
+    expect(y2027.salaryChanges).toBe(20000);
+    expect(y2027.otherIncomeChanges).toBe(8000);
+    expect(y2027.expenseChanges).toBe(30000);
+    expect(y2027.salarySacrifice).toBe(12000);
+    // A cut cannot take spending below zero, so it moves spending only by
+    // what there was to cut.
+    expect(y2028.expenses).toBe(0);
+    expect(y2028.expenseChanges).toBe(-10000);
+    // Once retired, a salary change no longer counts.
+    const retired = years.find((r) => r.phase !== "WORKING");
+    expect(retired).toBeDefined();
+    expect(retired!.salary).toBe(0);
+    expect(retired!.salaryChanges).toBe(0);
+  });
+
   it("reports the investment growth and super growth that move the balances", () => {
     const inputs = spreadsheetExample();
     const { years } = projectFire(inputs, 2024);

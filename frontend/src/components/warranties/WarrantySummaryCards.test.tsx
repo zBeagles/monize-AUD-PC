@@ -38,9 +38,9 @@ describe('WarrantySummaryCards', () => {
   it('shows expiry with the time left, the purchase date, the price in its currency and the open claims', () => {
     render(<WarrantySummaryCards warranty={warranty()} />);
     const expires = screen.getByRole('article', { name: 'Expires' });
-    expect(expires).toHaveTextContent('10/01/2028');
+    expect(expires).toHaveTextContent('01/10/2028');
     expect(expires).toHaveTextContent('1 year, 346 days left');
-    expect(screen.getByRole('article', { name: 'Purchased' })).toHaveTextContent('10/01/2026');
+    expect(screen.getByRole('article', { name: 'Purchased' })).toHaveTextContent('01/10/2026');
     expect(screen.getByRole('article', { name: 'Purchase Price' })).toHaveTextContent('$1,299.99 CAD');
     expect(screen.getByRole('article', { name: 'Open Claims' })).toHaveTextContent('2');
   });

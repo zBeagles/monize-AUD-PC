@@ -45,6 +45,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "income",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -62,6 +63,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: true,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -79,6 +81,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: true,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-03"),
   };
@@ -96,6 +99,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-04"),
   };
@@ -113,6 +117,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-05"),
   };
@@ -130,6 +135,7 @@ describe("TaxRecurringReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: true,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-06"),
   };
@@ -498,6 +504,109 @@ describe("TaxRecurringReportsService", () => {
       ]);
       expect(result.deductibleExpenses).toEqual([]);
       expect(result.totals.deductible).toBe(0);
+    });
+
+    describe("tax excluded categories", () => {
+      it("leaves a tax excluded income category out of income and its total", async () => {
+        scopedManager.query.mockResolvedValue([
+          {
+            category_id: "cat-salary",
+            currency_code: "USD",
+            amount: "5000.00",
+          },
+          { category_id: "cat-gift", currency_code: "USD", amount: "1200.00" },
+        ]);
+        categoriesRepository.find.mockResolvedValue([
+          mockSalaryCategory,
+          {
+            ...mockSalaryCategory,
+            id: "cat-gift",
+            name: "Gifts Received",
+            taxExcluded: true,
+          },
+        ]);
+
+        const result = await service.getTaxSummary(mockUserId, 2025);
+
+        expect(result.incomeBySource).toEqual([
+          { name: "Salary", total: 5000 },
+        ]);
+        expect(result.totals.income).toBe(5000);
+      });
+
+      it("leaves a tax excluded expense out of expenses and deductions, even when deductible", async () => {
+        scopedManager.query.mockResolvedValue([
+          {
+            category_id: "cat-medical",
+            currency_code: "USD",
+            amount: "-500.00",
+          },
+          {
+            category_id: "cat-groceries",
+            currency_code: "USD",
+            amount: "-200.00",
+          },
+        ]);
+        categoriesRepository.find.mockResolvedValue([
+          { ...mockMedicalCategory, taxExcluded: true },
+          mockGroceriesCategory,
+        ]);
+
+        const result = await service.getTaxSummary(mockUserId, 2025);
+
+        expect(result.allExpenses).toEqual([{ name: "Groceries", total: 200 }]);
+        expect(result.deductibleExpenses).toEqual([]);
+        expect(result.totals.expenses).toBe(200);
+        expect(result.totals.deductible).toBe(0);
+      });
+
+      it("leaves out a subcategory of a tax excluded parent", async () => {
+        scopedManager.query.mockResolvedValue([
+          {
+            category_id: "cat-dental",
+            currency_code: "USD",
+            amount: "-150.00",
+          },
+        ]);
+        categoriesRepository.find.mockResolvedValue([
+          { ...mockMedicalCategory, taxExcluded: true },
+          mockChildMedical,
+        ]);
+
+        const result = await service.getTaxSummary(mockUserId, 2025);
+
+        expect(result.allExpenses).toEqual([]);
+        expect(result.totals.expenses).toBe(0);
+      });
+
+      it("does not withhold a total for a missing rate on an excluded row", async () => {
+        currencyService.convertRow.mockImplementation(
+          (amount: number, { currency_code }: RawRateBasis) =>
+            currency_code === "EUR" ? null : amount,
+        );
+        scopedManager.query.mockResolvedValue([
+          {
+            category_id: "cat-salary",
+            currency_code: "USD",
+            amount: "5000.00",
+          },
+          { category_id: "cat-gift", currency_code: "EUR", amount: "1200.00" },
+        ]);
+        categoriesRepository.find.mockResolvedValue([
+          mockSalaryCategory,
+          {
+            ...mockSalaryCategory,
+            id: "cat-gift",
+            name: "Gifts Received",
+            taxExcluded: true,
+          },
+        ]);
+
+        const result = await service.getTaxSummary(mockUserId, 2025);
+
+        expect(result.totals.income).toBe(5000);
+        expect(result.missingCurrencies).toEqual([]);
+      });
     });
 
     it("counts a flagged subcategory under an unflagged parent, listed under the parent", async () => {

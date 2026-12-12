@@ -668,6 +668,26 @@ describe('AccountList', () => {
     expect(localStorage.getItem('accounts.filter.search')).toBe(JSON.stringify('sav'));
   });
 
+  it('reports the account type filter, from the stored one on mount and on each change', () => {
+    localStorage.setItem('accounts.filter.types', JSON.stringify(['SAVINGS']));
+    const onTypeFilterChange = vi.fn();
+    const accounts = [
+      createAccount({ id: 'a1', name: 'My Chequing', accountType: 'CHEQUING' }),
+      createAccount({ id: 'a2', name: 'My Savings', accountType: 'SAVINGS' }),
+    ];
+
+    render(
+      <AccountList accounts={accounts} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} onTypeFilterChange={onTypeFilterChange} />
+    );
+    expect(onTypeFilterChange).toHaveBeenLastCalledWith(['SAVINGS']);
+
+    fireEvent.change(screen.getByLabelText('Search accounts by name'), {
+      target: { value: 'no-such-account' },
+    });
+    fireEvent.click(screen.getByText('Clear Filters'));
+    expect(onTypeFilterChange).toHaveBeenLastCalledWith([]);
+  });
+
   it('initializes type and search filters from localStorage', () => {
     localStorage.setItem('accounts.filter.types', JSON.stringify(['SAVINGS']));
     localStorage.setItem('accounts.filter.search', JSON.stringify(''));

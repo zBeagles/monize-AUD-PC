@@ -42,6 +42,7 @@ import {
 } from "@/import/mny/model/import-source";
 import { KmyParserService } from "@/import/kmy/kmy-parser.service";
 import { withUserContext } from "@/common/db/with-context";
+import { installDbFunction } from "./install-db-functions";
 
 import {
   INTEGRATION_TYPEORM_OPTIONS,
@@ -237,6 +238,10 @@ export function useKmyImportHarness(
     }).compile();
 
     dataSource = module.get(DataSource);
+    await installDbFunction(
+      dataSource,
+      "move_investment_cash_row_income_categories",
+    );
     userId = (await createTestUserDirect(dataSource)).id;
     await ensureCurrency("USD");
     await ensureCurrency("EUR");

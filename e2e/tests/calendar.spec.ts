@@ -83,7 +83,7 @@ function pastRunInOneMonth(count: number): { days: string[]; previousMonth: bool
 
 /** A day cell's accessible name is the date in the user's own format. */
 function dayLabel(ymd: string): string {
-  return `${ymd.slice(5, 7)}/${ymd.slice(8, 10)}/${ymd.slice(0, 4)}`;
+  return `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}/${ymd.slice(0, 4)}`;
 }
 
 function dayCell(page: Page, ymd: string) {
@@ -517,7 +517,7 @@ test.describe('Calendar month picker', () => {
     await picker.getByLabel('Type a month or a year').fill('Mar 1998');
     await picker.getByLabel('Type a month or a year').press('Enter');
     await expect(monthButton).toHaveText('03/1998');
-    await expect(page.getByRole('gridcell', { name: '03/15/1998' })).toBeVisible();
+    await expect(page.getByRole('gridcell', { name: '15/03/1998' })).toBeVisible();
 
     // Picked: the year stepper plus a month button, from wherever the calendar
     // happens to be.

@@ -70,6 +70,22 @@ describe("transaction status", () => {
     expect(mapTransactionStatus(cs, 0)).toBe(expected);
   });
 
+  it("treats a row holding hstmlRel as unreconciled, and an empty one as cs says", () => {
+    expect(mapTransactionStatus(MNY_CLEARED_STATUS.RECONCILED, 0, 12)).toBe(
+      TransactionStatus.UNRECONCILED,
+    );
+    expect(mapTransactionStatus(MNY_CLEARED_STATUS.RECONCILED, 0, null)).toBe(
+      TransactionStatus.RECONCILED,
+    );
+    expect(
+      mapTransactionStatus(
+        MNY_CLEARED_STATUS.RECONCILED,
+        MNY_TRANSACTION_FLAG.VOID,
+        12,
+      ),
+    ).toBe(TransactionStatus.VOID);
+  });
+
   it("falls back to unreconciled for an unknown cs", () => {
     // Safer direction: a wrongly-reconciled row hides a real discrepancy.
     expect(mapTransactionStatus(9, 0)).toBe(TransactionStatus.UNRECONCILED);

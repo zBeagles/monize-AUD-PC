@@ -113,6 +113,11 @@ export interface FireYearRow {
   mortgageRepayment: number;
   salary: number;
   otherIncome: number;
+  /** How far the dated changes moved salary, other income and spending this year. */
+  salaryChanges: number;
+  otherIncomeChanges: number;
+  expenseChanges: number;
+  salarySacrifice: number;
   incomeTax: number;
   medicareLevySurcharge: number;
   division293Tax: number;

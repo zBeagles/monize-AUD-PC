@@ -636,7 +636,7 @@ describe('the investment register on a phone under Folio and Pebble (issues #250
   it('heads each day with its date in Folio, and drops the date from the cards', () => {
     style.value = 'folio';
     const { container } = renderList({ transactions: days });
-    expect(headings(container)).toEqual(['Tuesday, January 16', 'Monday, January 15']);
+    expect(headings(container)).toEqual(['Tuesday 16 January', 'Monday 15 January']);
     const groups = container.querySelectorAll('tbody th[scope="colgroup"]');
     groups.forEach((th) => {
       expect(th.className).toBe('ui-register-group');
@@ -698,7 +698,7 @@ describe('the investment register on a phone under Folio and Pebble (issues #250
     style.value = 'folio';
     useDensityStore.setState({ densities: { investments: 'compact' } });
     const { container } = renderList({ transactions: days });
-    expect(headings(container)).toEqual(['Tuesday, January 16', 'Monday, January 15']);
+    expect(headings(container)).toEqual(['Tuesday 16 January', 'Monday 15 January']);
     expect(screen.queryByText('2024-01-16')).toBeNull();
   });
 });

@@ -138,9 +138,7 @@ export class InstitutionsService {
     // Best-effort: never fail creation because the favicon could not be
     // fetched. The HTTP fetch stays outside any transaction so a slow remote
     // host cannot hold a database connection open.
-    const logo = website
-      ? await this.logoService.fetchFavicon(website)
-      : null;
+    const logo = website ? await this.logoService.fetchFavicon(website) : null;
 
     const saved = await withScopedDb(this.dataSource, (m) => {
       const repo = m.getRepository(Institution);

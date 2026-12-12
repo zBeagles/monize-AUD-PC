@@ -31,13 +31,13 @@ const helpEntries: React.ComponentProps<typeof NavDrawer>['helpEntries'] = {
     {
       key: 'reportIssue',
       label: 'Report an issue',
-      href: 'https://github.com/kenlasko/monize/issues/new',
+      href: 'https://github.com/zBeagles/monize-AUD-PC/issues/new',
       Icon: InformationCircleIcon,
     },
     {
       key: 'discussions',
       label: 'Discussions',
-      href: 'https://github.com/kenlasko/monize/discussions',
+      href: 'https://github.com/zBeagles/monize-AUD-PC/discussions',
       Icon: InformationCircleIcon,
     },
   ],
@@ -117,12 +117,12 @@ describe('NavDrawer', () => {
       const reportIssue = screen.getByText('Report an issue').closest('a');
       expect(reportIssue).toHaveAttribute(
         'href',
-        'https://github.com/kenlasko/monize/issues/new',
+        'https://github.com/zBeagles/monize-AUD-PC/issues/new',
       );
       expect(reportIssue).toHaveAttribute('target', '_blank');
       expect(screen.getByText('Discussions').closest('a')).toHaveAttribute(
         'href',
-        'https://github.com/kenlasko/monize/discussions',
+        'https://github.com/zBeagles/monize-AUD-PC/discussions',
       );
     });
 

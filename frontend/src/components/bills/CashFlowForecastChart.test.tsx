@@ -682,8 +682,8 @@ describe('CashFlowForecastChart', () => {
       // "+1 more" overflow line (component lines ~78-83) renders.
       expect(screen.getByText(/\+1 more/)).toBeInTheDocument();
       // The tooltip date is localized from the data point's `date` via
-      // useChartDateFormat; '2025-01-15' renders as "Jan 15" in the default locale.
-      expect(screen.getByText('Jan 15')).toBeInTheDocument();
+      // useChartDateFormat; '2025-01-15' renders as "15 Jan" in the default locale.
+      expect(screen.getByText('15 Jan')).toBeInTheDocument();
     });
   });
 

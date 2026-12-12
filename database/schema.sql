@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 -- Users and Authentication
 CREATE TABLE users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    email VARCHAR(255) UNIQUE, -- NULL allowed for OIDC users without email
+    email VARCHAR(255) UNIQUE, -- where outgoing email goes; optional (NULL for an account without one)
     password_hash VARCHAR(255), -- kept on an SSO link; usable only with OIDC_ALLOW_PASSWORD_LOGIN
     first_name VARCHAR(100),
     last_name VARCHAR(100),
@@ -51,13 +51,16 @@ CREATE TABLE users (
     backup_password_enc TEXT, -- legacy: recoverable backup password; superseded by backup_key_*, cleared as each row is converted, never written
     backup_key_enc TEXT, -- backup data key (base64) encrypted with ENCRYPTION_KEY, so the auto-backup cron can encrypt without the password
     backup_key_wrap TEXT, -- the same data key wrapped under the backup password's scrypt key (base64); copied into every automatic backup header
-    backup_key_password_ref VARCHAR(64) -- SHA-256 of the password_hash the wrap was made for; NULL for an OIDC dedicated backup password
+    backup_key_password_ref VARCHAR(64), -- SHA-256 of the password_hash the wrap was made for; NULL for an OIDC dedicated backup password
+    username VARCHAR(255), -- the sign-in name, stored lower-cased; unique without regard to case (idx_users_username_lower)
+    passwordless BOOLEAN NOT NULL DEFAULT false -- the holder chose to sign in without a password; only then may a local account with no password_hash sign in
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_reset_token ON users(reset_token) WHERE reset_token IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_users_email_verification_token ON users(email_verification_token) WHERE email_verification_token IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_users_email_change_token ON users(email_change_token) WHERE email_change_token IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_users_oidc_link_token ON users(oidc_link_token) WHERE oidc_link_token IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username));
 CREATE INDEX IF NOT EXISTS idx_users_last_activity_at ON users(last_activity_at) WHERE last_activity_at IS NOT NULL;
 
 -- Currencies
@@ -223,6 +226,9 @@ CREATE TABLE accounts (
     asset_category_id UUID, -- category for tracking value changes on asset accounts (FK added after categories table)
     date_acquired DATE, -- date the asset was acquired (for net worth historical accuracy)
     linked_loan_account_id UUID, -- asset's financing loan/mortgage (self-referential FK added below; for the equity view)
+    -- The loan or mortgage this transaction/savings account offsets (docs/specs/loan-offset-accounts.md):
+    -- its positive balance reduces the balance that loan's interest is charged on. FK added below.
+    offset_loan_account_id UUID,
     -- Mortgage-specific fields
     -- Compounding convention and amortization method (docs/specs/mortgage-types.md):
     -- 'ANNUITY' | 'CANADIAN_FIXED' | 'LINEAR' | 'INTEREST_ONLY'. Read only on a
@@ -263,7 +269,9 @@ CREATE TABLE accounts (
         payment_amount IS NULL
         OR mortgage_type IS NULL
         OR mortgage_type IN ('ANNUITY', 'CANADIAN_FIXED')
-      )
+      ),
+    CONSTRAINT chk_accounts_offset_not_self
+      CHECK (offset_loan_account_id IS NULL OR offset_loan_account_id <> id)
 );
 
 CREATE INDEX idx_accounts_user ON accounts(user_id);
@@ -271,6 +279,8 @@ CREATE INDEX idx_accounts_type ON accounts(account_type);
 CREATE INDEX idx_accounts_account_sub_type ON accounts(account_sub_type);
 CREATE INDEX idx_accounts_linked_account_id ON accounts(linked_account_id);
 CREATE INDEX idx_accounts_linked_loan_account_id ON accounts(linked_loan_account_id);
+CREATE INDEX idx_accounts_offset_loan_account_id ON accounts(offset_loan_account_id)
+    WHERE offset_loan_account_id IS NOT NULL;
 CREATE INDEX idx_accounts_asset_category ON accounts(asset_category_id);
 CREATE INDEX idx_accounts_term_end_date ON accounts(term_end_date) WHERE account_type = 'MORTGAGE' AND term_end_date IS NOT NULL;
 CREATE INDEX idx_accounts_interest_category ON accounts(interest_category_id);
@@ -296,6 +306,7 @@ CREATE TABLE categories (
     auto_sign BOOLEAN,
     is_system BOOLEAN DEFAULT false, -- system categories can't be deleted
     tax_deductible BOOLEAN NOT NULL DEFAULT false, -- Tax Summary deductions; a child inherits its parent's flag
+    tax_excluded BOOLEAN NOT NULL DEFAULT false, -- left out of the Tax Summary entirely; a child inherits its parent's flag
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, name, parent_id),
     CONSTRAINT chk_categories_category_type
@@ -1285,6 +1296,8 @@ ALTER TABLE accounts ADD CONSTRAINT fk_accounts_institution
     FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE SET NULL;
 ALTER TABLE accounts ADD CONSTRAINT fk_accounts_linked_loan_account
     FOREIGN KEY (linked_loan_account_id) REFERENCES accounts(id) ON DELETE SET NULL;
+ALTER TABLE accounts ADD CONSTRAINT fk_accounts_offset_loan_account
+    FOREIGN KEY (offset_loan_account_id) REFERENCES accounts(id) ON DELETE SET NULL;
 ALTER TABLE accounts ADD CONSTRAINT fk_accounts_payment_matching_rule
     FOREIGN KEY (payment_matching_rule_id) REFERENCES transaction_rules(id) ON DELETE SET NULL;
 

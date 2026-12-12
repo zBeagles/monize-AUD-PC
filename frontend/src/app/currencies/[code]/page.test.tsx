@@ -301,7 +301,7 @@ describe('CurrencyDetailPage', () => {
     await renderPage();
 
     const rates = screen.getByRole('article', { name: 'Rates in Period' });
-    expect(rates).toHaveTextContent('Rates in Period303/19/2026 to 03/20/2026');
+    expect(rates).toHaveTextContent('Rates in Period319/03/2026 to 20/03/2026');
     expect(screen.getByRole('article', { name: 'Average Spread' })).toHaveTextContent('3.23%');
   });
 

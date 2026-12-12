@@ -89,8 +89,9 @@
       "BRIDGING": "[XX-Bridging to super-XX]",
       "SUPER_ACCESSIBLE": "[XX-Super accessible-XX]"
     },
-    "changeFallback": "[XX-Change {number}-XX]",
-    "selectHelp": "[XX-Select a year to see all its workings below the table.-XX]"
+    "selectHelp": "[XX-Select a year to open or close its full workings beneath it. Changes over time is the net of that year's changes: extra salary or income adds, extra spending subtracts.-XX]",
+    "expandYear": "[XX-Show the workings for {year}-XX]",
+    "collapseYear": "[XX-Hide the workings for {year}-XX]"
   },
   "detail": {
     "title": "[XX-{year} in detail (age {ages})-XX]",
@@ -99,33 +100,33 @@
     "yes": "[XX-Yes-XX]",
     "no": "[XX-No-XX]",
     "none": "[XX-None-XX]",
-    "changeFallback": "[XX-Change {number}-XX]",
     "columns": {
       "item": "[XX-Item-XX]",
       "amount": "[XX-Amount-XX]"
     },
     "groups": {
-      "income": "[XX-Income-XX]",
-      "changes": "[XX-Changes over time this year-XX]",
-      "tax": "[XX-Tax-XX]",
-      "spending": "[XX-Spending-XX]",
-      "nonSuper": "[XX-Investments outside super-XX]",
+      "taxableIncome": "[XX-Taxable income-XX]",
+      "taxes": "[XX-Taxes-XX]",
+      "expenses": "[XX-Expenses-XX]",
+      "other": "[XX-Other-XX]",
       "super": "[XX-Super-XX]",
       "test": "[XX-FIRE test-XX]"
     },
     "lines": {
       "salary": "[XX-Salary-XX]",
       "otherIncome": "[XX-Other income-XX]",
-      "medicareLevySurcharge": "[XX-Medicare levy surcharge (on all taxable income)-XX]",
+      "salaryChanges": "[XX-Changes over time: salary-XX]",
+      "otherIncomeChanges": "[XX-Changes over time: other income-XX]",
+      "salarySacrifice": "[XX-Salary sacrificed to super-XX]",
+      "investmentGrowth": "[XX-Investment growth outside super-XX]",
+      "subtotal": "[XX-Subtotal-XX]",
       "incomeTax": "[XX-Income tax and Medicare levy-XX]",
-      "division293Tax": "[XX-Division 293 tax-XX]",
-      "totalTax": "[XX-Total tax-XX]",
       "investmentTax": "[XX-Investment tax-XX]",
+      "medicareLevySurcharge": "[XX-Medicare levy surcharge (on all taxable income)-XX]",
+      "division293Tax": "[XX-Division 293 tax-XX]",
       "expenses": "[XX-Living expenses-XX]",
+      "expenseChanges": "[XX-Changes over time: spending-XX]",
       "mortgageRepayment": "[XX-Mortgage repayments-XX]",
-      "nonSuperStart": "[XX-Start of year-XX]",
-      "investmentGrowth": "[XX-Growth before tax-XX]",
-      "nonSuperEnd": "[XX-End of year-XX]",
       "superStart": "[XX-Start of year-XX]",
       "superContributions": "[XX-Contributions after contributions tax-XX]",
       "superWithdrawals": "[XX-Withdrawals-XX]",
@@ -137,7 +138,8 @@
       "superRequired": "[XX-Super needed at preservation-XX]",
       "superOk": "[XX-Super alone is enough-XX]",
       "combinedOk": "[XX-Super plus what is left outside super is enough-XX]",
-      "shortfall": "[XX-Spending that could not be funded-XX]"
+      "shortfall": "[XX-Spending that could not be funded-XX]",
+      "nonSuperStart": "[XX-Outside super balance at start of year-XX]"
     }
   },
   "compare": {

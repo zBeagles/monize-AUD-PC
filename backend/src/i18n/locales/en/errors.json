@@ -89,7 +89,10 @@
     "paymentMatchingRequiresSchedule": "Payment matching needs the loan's scheduled payment. Set up its payments first.",
     "paymentMatchingRuleExists": "This loan already has a payment matching rule",
     "paymentMatchingFailed": "The loan was saved, but its payment matching rule could not be created. Create it from the loan's details.",
-    "interestCategoryIsLoanFee": "This category is already used by one of the mortgage's fees. Choose another category for the interest, or change the fee first."
+    "interestCategoryIsLoanFee": "This category is already used by one of the mortgage's fees. Choose another category for the interest, or change the fee first.",
+    "offsetAccountType": "Only a transaction or savings account can be an offset account",
+    "offsetLoanInvalid": "Choose an open loan or mortgage for this account to offset",
+    "offsetCurrencyMismatch": "An offset account must be in the same currency as its loan"
   },
   "actionHistory": {
     "undoSplitLegsChanged": "This edit changed split lines that move money to other accounts, so it cannot be undone automatically. Edit the transaction to change it back.",
@@ -228,6 +231,7 @@
     "twoFactorNotEnabled": "2FA is not enabled",
     "deviceNotFound": "Device not found",
     "unableToCompleteRegistration": "Unable to complete registration",
+    "usernameTaken": "That username is already taken.",
     "delegateClaimPasswordRequired": "An account with this email already exists as a shared user. Provide the temporary password your administrator gave you to claim it.",
     "delegateClaimRequiresTwoFactorSignIn": "This shared account uses two-factor authentication. Sign in with your password and authentication code instead of registering.",
     "twoFactorAlreadyEnabled": "Two-factor authentication is already enabled. Reset it to use a different authenticator.",

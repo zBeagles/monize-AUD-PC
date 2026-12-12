@@ -244,7 +244,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       const chip = await screen.findByRole('button', { name: /Grocer/ });
-      expect(within(cell('06/10/2026')).getByRole('button', { name: /Grocer/ })).toBe(chip);
+      expect(within(cell('10/06/2026')).getByRole('button', { name: /Grocer/ })).toBe(chip);
       expect(chip.className).toContain(ACCOUNT_TYPE_META.CHEQUING.pillClass.split(' ')[0]);
     });
 
@@ -260,10 +260,10 @@ describe('TransactionsCalendarView', () => {
       const five = renderView();
 
       await screen.findAllByRole('button', { name: /Payee/ });
-      expect(within(cell('06/10/2026')).getAllByRole('button')).toHaveLength(
+      expect(within(cell('10/06/2026')).getAllByRole('button')).toHaveLength(
         CALENDAR_DAY_CHIP_LIMIT,
       );
-      expect(within(cell('06/10/2026')).queryByRole('button', { name: /more/ })).toBeNull();
+      expect(within(cell('10/06/2026')).queryByRole('button', { name: /more/ })).toBeNull();
       five.unmount();
 
       mockGetAllPages.mockResolvedValue(
@@ -275,7 +275,7 @@ describe('TransactionsCalendarView', () => {
 
       await screen.findAllByRole('button', { name: /Payee/ });
       expect(
-        within(cell('06/10/2026')).getByRole('button', { name: '+2 more' }),
+        within(cell('10/06/2026')).getByRole('button', { name: '+2 more' }),
       ).toBeInTheDocument();
     });
 
@@ -291,7 +291,7 @@ describe('TransactionsCalendarView', () => {
 
       await screen.findAllByRole('button', { name: /Morning/ });
       expect(
-        within(cell('06/10/2026'))
+        within(cell('10/06/2026'))
           .getAllByRole('button')
           .map((chip) => chip.textContent?.replace(/[^A-Za-z]/g, '')),
       ).toEqual(['Morning', 'Noon', 'Evening']);
@@ -405,7 +405,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       const chip = await screen.findByRole('link', { name: /Rent/ });
-      expect(within(cell('06/23/2026')).getByRole('link', { name: /Rent/ })).toBe(chip);
+      expect(within(cell('23/06/2026')).getByRole('link', { name: /Rent/ })).toBe(chip);
     });
 
     it('leaves out an occurrence whose money never touches the accounts in scope', async () => {
@@ -445,9 +445,9 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findByRole('button', { name: /Grocer/ });
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(within(panel).getByText('Grocer')).toBeInTheDocument();
     });
 
@@ -463,9 +463,9 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findByRole('button', { name: /Grocer/ });
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       const logo = within(panel).getByRole('img', { name: 'Grocer' });
       expect(logo).toBeInTheDocument();
       // To the LEFT of the name, which is the placement that was asked for.
@@ -479,16 +479,16 @@ describe('TransactionsCalendarView', () => {
       mockGetAllPages.mockResolvedValue([transaction({ payeeName: null })]);
       renderView();
 
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(within(panel).getByText('No payee')).toBeInTheDocument();
     });
 
     it('starts a new transaction on the day it is showing', async () => {
       renderView();
 
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
       fireEvent.click(
         await screen.findByRole('button', { name: 'New transaction on this day' }),
       );
@@ -499,7 +499,7 @@ describe('TransactionsCalendarView', () => {
     it('says a day is empty rather than showing nothing at all', async () => {
       renderView();
 
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
       expect(await screen.findByText('Nothing on this day.')).toBeInTheDocument();
     });
@@ -512,10 +512,10 @@ describe('TransactionsCalendarView', () => {
       mockGetAllPages.mockResolvedValue([row]);
       renderView({ filters: { reportSide: side } });
 
-      const day = cell('06/10/2026');
+      const day = cell('10/06/2026');
       expect(await within(day).findByText(label)).toBeInTheDocument();
       fireEvent.click(day);
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(within(panel).getByText(label).className).toContain(color);
     });
 
@@ -530,9 +530,9 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByRole('button', { name: /Grocer/ });
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(within(panel).getByText('$900.00').className).toContain('text-green');
       expect(within(panel).getByText('$-25.00').className).toContain('text-red');
     });
@@ -561,13 +561,13 @@ describe('TransactionsCalendarView', () => {
     it('leaves a day selected in the month it left behind', async () => {
       renderView();
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalledTimes(1));
-      fireEvent.click(cell('06/10/2026'));
-      expect(await screen.findByRole('complementary', { name: '06/10/2026' })).toBeInTheDocument();
+      fireEvent.click(cell('10/06/2026'));
+      expect(await screen.findByRole('complementary', { name: '10/06/2026' })).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
 
       expect(await screen.findByRole('heading', { name: '07/2026' })).toBeInTheDocument();
-      expect(screen.queryByRole('complementary', { name: '06/10/2026' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('complementary', { name: '10/06/2026' })).not.toBeInTheDocument();
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalledTimes(2));
     });
 
@@ -595,8 +595,8 @@ describe('TransactionsCalendarView', () => {
     it('drops the selected day when the page moves the month under it', async () => {
       const view = renderView({ month: '2026-06', onMonthChange: vi.fn() });
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalledTimes(1));
-      fireEvent.click(cell('06/10/2026'));
-      expect(await screen.findByRole('complementary', { name: '06/10/2026' })).toBeInTheDocument();
+      fireEvent.click(cell('10/06/2026'));
+      expect(await screen.findByRole('complementary', { name: '10/06/2026' })).toBeInTheDocument();
 
       await act(async () => {
         view.rerender(
@@ -619,7 +619,7 @@ describe('TransactionsCalendarView', () => {
       });
 
       expect(await screen.findByRole('heading', { name: '03/2026' })).toBeInTheDocument();
-      expect(screen.queryByRole('complementary', { name: '06/10/2026' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('complementary', { name: '10/06/2026' })).not.toBeInTheDocument();
     });
 
   });
@@ -751,7 +751,7 @@ describe('TransactionsCalendarView', () => {
       );
       renderView();
 
-      const figure = await within(cell('06/15/2026')).findByTestId('calendar-balance-actual');
+      const figure = await within(cell('15/06/2026')).findByTestId('calendar-balance-actual');
       expect(figure).toHaveTextContent('$2599.56');
       expect(figure.className).not.toContain('italic');
     });
@@ -771,14 +771,14 @@ describe('TransactionsCalendarView', () => {
       );
       renderView();
 
-      const dayCell = cell('06/16/2026');
+      const dayCell = cell('16/06/2026');
       await waitFor(() =>
         expect(within(dayCell).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
       expect(dayCell).not.toHaveTextContent('1234.56');
 
       fireEvent.click(dayCell);
-      const panel = await screen.findByRole('complementary', { name: '06/16/2026' });
+      const panel = await screen.findByRole('complementary', { name: '16/06/2026' });
       expect(within(panel).getByText(/USD->CAD/)).toBeInTheDocument();
       // The partial sum is allowed here, and only under a caption saying so.
       expect(within(panel).getByText(/Partial: \$1234.56/)).toBeInTheDocument();
@@ -793,7 +793,7 @@ describe('TransactionsCalendarView', () => {
       );
       renderView();
 
-      const figure = await within(cell('06/19/2026')).findByTestId(
+      const figure = await within(cell('19/06/2026')).findByTestId(
         'calendar-balance-projected',
       );
       expect(figure).toHaveTextContent('$3100.00');
@@ -813,7 +813,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       expect(
-        await within(cell('06/10/2026')).findByTestId('calendar-balance-projected'),
+        await within(cell('10/06/2026')).findByTestId('calendar-balance-projected'),
       ).toBeInTheDocument();
     });
 
@@ -844,13 +844,13 @@ describe('TransactionsCalendarView', () => {
 
       // History is untouched by a withheld projection.
       expect(
-        await within(cell('06/15/2026')).findByTestId('calendar-balance-actual'),
+        await within(cell('15/06/2026')).findByTestId('calendar-balance-actual'),
       ).toHaveTextContent('$2600.00');
-      expect(within(cell('06/19/2026')).getByTestId('unknown-amount')).toBeInTheDocument();
+      expect(within(cell('19/06/2026')).getByTestId('unknown-amount')).toBeInTheDocument();
       expect(screen.getByText(/Rent/)).toBeInTheDocument();
 
-      fireEvent.click(cell('06/19/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/19/2026' });
+      fireEvent.click(cell('19/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '19/06/2026' });
       expect(within(panel).getByTestId('balance-forecast-unavailable')).toBeInTheDocument();
     });
 
@@ -880,7 +880,7 @@ describe('TransactionsCalendarView', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
       expect(
-        await within(cell('06/15/2026')).findByTestId('calendar-balance-actual'),
+        await within(cell('15/06/2026')).findByTestId('calendar-balance-actual'),
       ).toBeInTheDocument();
     });
 
@@ -918,7 +918,7 @@ describe('TransactionsCalendarView', () => {
       ]);
       renderView();
 
-      const marker = await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker');
+      const marker = await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker');
       expect(marker).toHaveTextContent('Call the landlord');
       expect(marker).not.toHaveTextContent('plumber');
       // The band is what the reader SEES, at every width; the cell's copy is
@@ -940,14 +940,14 @@ describe('TransactionsCalendarView', () => {
       ]);
       renderView();
 
-      const first = await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker');
+      const first = await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker');
       expect(first).toHaveTextContent('Away in Lisbon');
       expect(first).toHaveAttribute('data-note-span', 'start');
 
       for (const [day, position] of [
-        ['06/11/2026', 'middle'],
-        ['06/12/2026', 'middle'],
-        ['06/13/2026', 'end'],
+        ['11/06/2026', 'middle'],
+        ['12/06/2026', 'middle'],
+        ['13/06/2026', 'end'],
       ] as const) {
         const marker = within(cell(day)).getByTestId('calendar-day-note-marker');
         expect(marker).toHaveAttribute('data-note-span', position);
@@ -955,7 +955,7 @@ describe('TransactionsCalendarView', () => {
       }
 
       expect(
-        within(cell('06/14/2026')).queryByTestId('calendar-day-note-marker'),
+        within(cell('14/06/2026')).queryByTestId('calendar-day-note-marker'),
       ).not.toBeInTheDocument();
     });
 
@@ -1026,8 +1026,8 @@ describe('TransactionsCalendarView', () => {
       const band = (await screen.findAllByTestId('calendar-note-span'))[0];
       for (const className of paper) expect(band.classList.contains(className)).toBe(true);
 
-      fireEvent.click(cell('06/10/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      fireEvent.click(cell('10/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       const body = within(panel).getByText('Away in Lisbon');
       for (const className of paper) expect(body.classList.contains(className)).toBe(true);
     });
@@ -1045,11 +1045,11 @@ describe('TransactionsCalendarView', () => {
       ]);
       renderView();
 
-      await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker');
-      for (const day of ['06/10/2026', '06/11/2026', '06/12/2026']) {
+      await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker');
+      for (const day of ['10/06/2026', '11/06/2026', '12/06/2026']) {
         expect(within(cell(day)).getByTestId('calendar-day-note-marker')).toBeInTheDocument();
       }
-      expect(within(cell('06/13/2026')).queryByTestId('calendar-day-note-marker')).toBeNull();
+      expect(within(cell('13/06/2026')).queryByTestId('calendar-day-note-marker')).toBeNull();
     });
 
     it('keeps the band clear of a busy day rather than printing over its chips', async () => {
@@ -1070,7 +1070,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByTestId('calendar-note-span');
-      const noted = within(cell('06/10/2026')).getByTestId('calendar-day-note-marker')
+      const noted = within(cell('10/06/2026')).getByTestId('calendar-day-note-marker')
         .parentElement!;
       // At every width, because the band is drawn at every width -- and a shade
       // taller on a phone, where it takes two lines of smaller type.
@@ -1078,7 +1078,7 @@ describe('TransactionsCalendarView', () => {
       expect(noted.className).toContain('sm:pb-6');
       // A day no note covers keeps every pixel for its own rows.
       expect(
-        within(cell('06/11/2026')).getByText('11').parentElement!.parentElement!.className,
+        within(cell('11/06/2026')).getByText('11').parentElement!.parentElement!.className,
       ).not.toContain('pb-6');
     });
 
@@ -1094,10 +1094,10 @@ describe('TransactionsCalendarView', () => {
       ]);
       renderView();
 
-      await within(cell('06/12/2026')).findByTestId('calendar-day-note-marker');
-      fireEvent.click(cell('06/12/2026'));
+      await within(cell('12/06/2026')).findByTestId('calendar-day-note-marker');
+      fireEvent.click(cell('12/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/12/2026' });
+      const panel = await screen.findByRole('complementary', { name: '12/06/2026' });
       expect(within(panel).getByText('Away in Lisbon')).toBeInTheDocument();
 
       fireEvent.click(within(panel).getByRole('button', { name: 'Edit' }));
@@ -1120,10 +1120,10 @@ describe('TransactionsCalendarView', () => {
       ]);
       renderView();
 
-      await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker');
-      fireEvent.click(cell('06/10/2026'));
+      await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker');
+      fireEvent.click(cell('10/06/2026'));
 
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(within(panel).getByText('Call the landlord')).toBeInTheDocument();
 
       fireEvent.click(within(panel).getByRole('button', { name: 'Edit' }));
@@ -1145,8 +1145,8 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await waitFor(() => expect(mockListDayNotes).toHaveBeenCalled());
-      fireEvent.click(cell('06/10/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      fireEvent.click(cell('10/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       fireEvent.click(within(panel).getByRole('button', { name: calendarNs.notes.add }));
       fireEvent.change(within(panel).getByLabelText(calendarNs.notes.title), {
         target: { value: 'Draft' },
@@ -1169,8 +1169,8 @@ describe('TransactionsCalendarView', () => {
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalled());
       expect(mockListDayNotes).not.toHaveBeenCalled();
 
-      fireEvent.click(cell('06/10/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      fireEvent.click(cell('10/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
       expect(
         within(panel).queryByRole('button', { name: calendarNs.notes.add }),
       ).not.toBeInTheDocument();
@@ -1195,8 +1195,8 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findByText(calendarNs.banner.notesUnavailable);
-      fireEvent.click(cell('06/10/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      fireEvent.click(cell('10/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
 
       expect(
         within(panel).queryByRole('button', { name: calendarNs.notes.add }),
@@ -1231,7 +1231,7 @@ describe('TransactionsCalendarView', () => {
       viewport(400);
       const narrow = renderView();
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalled());
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
       expect(await screen.findByRole('dialog')).toBeInTheDocument();
       narrow.unmount();
@@ -1239,10 +1239,10 @@ describe('TransactionsCalendarView', () => {
       viewport(1280);
       renderView();
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalled());
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
 
       expect(
-        await screen.findByRole('complementary', { name: '06/10/2026' }),
+        await screen.findByRole('complementary', { name: '10/06/2026' }),
       ).toBeInTheDocument();
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -1258,7 +1258,7 @@ describe('TransactionsCalendarView', () => {
       await screen.findAllByRole('button', { name: /Grocer/ });
       // The dots say what kind; the count says how many, which is the part a
       // row of dots cannot carry.
-      expect(within(cell('06/10/2026')).getByText('2')).toBeInTheDocument();
+      expect(within(cell('10/06/2026')).getByText('2')).toBeInTheDocument();
     });
 
     it('announces the phone count, which is all a screen reader has there', async () => {
@@ -1273,13 +1273,13 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByRole('button', { name: /Grocer/ });
-      const dayCell = cell('06/10/2026');
+      const dayCell = cell('10/06/2026');
 
       expect(within(dayCell).getByText('2 items')).toBeInTheDocument();
       // The glyph itself stays decoration: the number is read once, as a count
       // of something, not twice as a stray digit.
       expect(within(dayCell).getByText('2')).toHaveAttribute('aria-hidden', 'true');
-      expect(within(cell('06/11/2026')).queryByText(/item/)).toBeNull();
+      expect(within(cell('11/06/2026')).queryByText(/item/)).toBeNull();
     });
 
     it('leaves the "+N more" line to the grid that draws the chips it counts', async () => {
@@ -1296,7 +1296,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByRole('button', { name: /Grocer/ });
-      const more = within(cell('06/10/2026')).getByRole('button', { name: '+1 more' });
+      const more = within(cell('10/06/2026')).getByRole('button', { name: '+1 more' });
       expect(more.classList.contains('hidden')).toBe(true);
       expect(more.classList.contains('sm:block')).toBe(true);
     });
@@ -1311,7 +1311,7 @@ describe('TransactionsCalendarView', () => {
       );
       renderView();
 
-      const figure = await within(cell('06/10/2026')).findByTestId('calendar-balance-actual');
+      const figure = await within(cell('10/06/2026')).findByTestId('calendar-balance-actual');
       const row = figure.parentElement!;
       expect(row.className).toContain('flex-col');
       expect(row.className).toContain('sm:flex-row');
@@ -1329,14 +1329,14 @@ describe('TransactionsCalendarView', () => {
       const phone = renderView();
 
       expect(
-        await within(cell('06/10/2026')).findByTestId('calendar-balance-actual'),
+        await within(cell('10/06/2026')).findByTestId('calendar-balance-actual'),
       ).toHaveTextContent('$13.3K');
       phone.unmount();
 
       viewport(1280);
       renderView();
       expect(
-        await within(cell('06/10/2026')).findByTestId('calendar-balance-actual'),
+        await within(cell('10/06/2026')).findByTestId('calendar-balance-actual'),
       ).toHaveTextContent('$13344.33');
     });
 
@@ -1353,7 +1353,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByRole('button', { name: /Grocer/ });
-      const dots = within(cell('06/10/2026')).getByText('3').parentElement!
+      const dots = within(cell('10/06/2026')).getByText('3').parentElement!
         .previousElementSibling!;
       expect(dots.className).toContain('flex-wrap');
       expect(dots.children).toHaveLength(3);
@@ -1377,7 +1377,7 @@ describe('TransactionsCalendarView', () => {
       renderView();
 
       await screen.findAllByRole('button', { name: /Grocer/ });
-      const day = cell('06/10/2026');
+      const day = cell('10/06/2026');
       const dots = within(day).getByText(String(CALENDAR_DAY_DOT_LIMIT + 1)).parentElement!
         .previousElementSibling!;
       expect(dots.children).toHaveLength(CALENDAR_DAY_DOT_LIMIT);
@@ -1389,15 +1389,15 @@ describe('TransactionsCalendarView', () => {
       renderView();
       await waitFor(() => expect(mockGetAllPages).toHaveBeenCalled());
 
-      const day = cell('06/10/2026');
+      const day = cell('10/06/2026');
       fireEvent.click(day);
-      const panel = await screen.findByRole('complementary', { name: '06/10/2026' });
+      const panel = await screen.findByRole('complementary', { name: '10/06/2026' });
 
       await act(async () => {
         fireEvent.click(within(panel).getByRole('button', { name: 'Close' }));
       });
 
-      expect(cell('06/10/2026')).toHaveFocus();
+      expect(cell('10/06/2026')).toHaveFocus();
     });
 
     it('marks the grid busy while a month is loading, and not after', async () => {

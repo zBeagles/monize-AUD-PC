@@ -505,7 +505,11 @@ function mapOne(
     currencyCode,
     context,
   );
-  const status = mapTransactionStatus(row.clearedStatus, row.flags);
+  const status = mapTransactionStatus(
+    row.clearedStatus,
+    row.flags,
+    row.statementRelease,
+  );
   const companionId = accruedInterest > 0 ? ids.companionId : null;
   const units = byAmount
     ? unitsBoughtByAmount(converted.totalAmount, converted.commission)

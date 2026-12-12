@@ -98,14 +98,14 @@ describe('ReceiptTransactionPicker', () => {
 
     it('shows the From and To dates the window starts as, in the reader\'s own format', async () => {
       await renderPicker();
-      expect(screen.getByLabelText('From')).toHaveValue('08/29/2026');
-      expect(screen.getByLabelText('To')).toHaveValue('09/15/2026');
+      expect(screen.getByLabelText('From')).toHaveValue('29/08/2026');
+      expect(screen.getByLabelText('To')).toHaveValue('15/09/2026');
     });
 
     it('asks again for the new range when From is edited', async () => {
       await renderPicker();
       api.getAll.mockClear();
-      await typeDate('From', '06/01/2026');
+      await typeDate('From', '01/06/2026');
       expect(api.getAll).toHaveBeenCalledTimes(1);
       expect(api.getAll).toHaveBeenCalledWith({ startDate: '2026-06-01', endDate: '2026-09-15', limit: 50 });
     });
@@ -115,14 +115,14 @@ describe('ReceiptTransactionPicker', () => {
       await typeSearch('allegro');
       await act(async () => {});
       api.getAll.mockClear();
-      await typeDate('To', '12/31/2026');
+      await typeDate('To', '31/12/2026');
       expect(api.getAll).toHaveBeenCalledWith({ startDate: '2026-08-29', endDate: '2026-12-31', limit: 50, search: 'allegro' });
     });
 
     it('asks nothing, and says why, when From is after To', async () => {
       await renderPicker();
       api.getAll.mockClear();
-      await typeDate('From', '10/01/2026');
+      await typeDate('From', '01/10/2026');
       expect(api.getAll).not.toHaveBeenCalled();
       expect(screen.getByRole('alert')).toHaveTextContent('The From date is after the To date.');
       expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
@@ -140,8 +140,8 @@ describe('ReceiptTransactionPicker', () => {
 
     it('lists again once the range is fixed', async () => {
       await renderPicker();
-      await typeDate('From', '10/01/2026');
-      await typeDate('From', '09/01/2026');
+      await typeDate('From', '01/10/2026');
+      await typeDate('From', '01/09/2026');
       expect(screen.getAllByRole('listitem')).toHaveLength(2);
     });
 

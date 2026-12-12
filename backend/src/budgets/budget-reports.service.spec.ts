@@ -111,6 +111,7 @@ describe("BudgetReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -128,6 +129,7 @@ describe("BudgetReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };

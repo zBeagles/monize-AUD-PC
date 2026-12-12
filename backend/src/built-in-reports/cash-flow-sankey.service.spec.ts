@@ -52,6 +52,7 @@ function category(
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2026-01-01"),
     ...overrides,

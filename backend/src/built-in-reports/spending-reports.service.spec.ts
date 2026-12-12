@@ -48,6 +48,7 @@ describe("SpendingReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-01"),
   };
@@ -65,6 +66,7 @@ describe("SpendingReportsService", () => {
     categoryType: "expense",
     autoSign: null,
     taxDeductible: false,
+    taxExcluded: false,
     isSystem: false,
     createdAt: new Date("2025-01-02"),
   };
@@ -723,6 +725,7 @@ describe("SpendingReportsService", () => {
         categoryType: "expense",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
@@ -1728,6 +1731,7 @@ describe("SpendingReportsService", () => {
         categoryType: "expense",
         autoSign: null,
         taxDeductible: false,
+        taxExcluded: false,
         isSystem: false,
         createdAt: new Date(),
       }));
