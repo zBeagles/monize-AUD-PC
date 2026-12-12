@@ -352,7 +352,7 @@ describe('EmailReceiptsManager: every action on a selection, and narrowing it', 
       await click(selectAll());
       await deselect('Received before a day');
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Deselect emails received before'), { target: { value: '09/03/2026' } });
+        fireEvent.change(screen.getByLabelText('Deselect emails received before'), { target: { value: '03/09/2026' } });
       });
       await click(button('Deselect'));
       // Order 1 (Aug 1) and Order 2 (Sep 2) are before Sep 3; Order 3 (Sep 3) stays.
@@ -367,7 +367,7 @@ describe('EmailReceiptsManager: every action on a selection, and narrowing it', 
       await click(selectAll());
       await deselect('Received after a day');
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '09/03/2026' } });
+        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '03/09/2026' } });
       });
       await click(button('Deselect'));
       expect(bar()).toHaveTextContent('3 emails selected');
@@ -404,12 +404,12 @@ describe('EmailReceiptsManager: every action on a selection, and narrowing it', 
       await deselect('Sender: shop.pl');
       await deselect('Received before a day');
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Deselect emails received before'), { target: { value: '09/01/2026' } });
+        fireEvent.change(screen.getByLabelText('Deselect emails received before'), { target: { value: '01/09/2026' } });
       });
       await click(button('Deselect'));
       await deselect('Received after a day');
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '10/01/2026' } });
+        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '01/10/2026' } });
       });
       await click(button('Deselect'));
 
@@ -425,7 +425,7 @@ describe('EmailReceiptsManager: every action on a selection, and narrowing it', 
       await selectEveryMatch();
       await deselect('Received after a day');
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '10/01/2026' } });
+        fireEvent.change(screen.getByLabelText('Deselect emails received after'), { target: { value: '01/10/2026' } });
       });
       await click(button('Deselect'));
       expect(api.bulkCount).toHaveBeenCalledWith({ domain: 'gmail.com', receivedTo: '2026-10-01' });

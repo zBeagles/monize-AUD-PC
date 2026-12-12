@@ -20,8 +20,8 @@ describe('useTriviaFigureFormat', () => {
   });
 
   it('formats a date in full and a day with its weekday', () => {
-    expect(format({ kind: 'date', value: '2023-11-17' })).toBe('November 17, 2023');
-    expect(format({ kind: 'day', value: '2026-11-18' })).toBe('Wednesday, November 18');
+    expect(format({ kind: 'date', value: '2023-11-17' })).toBe('17 November 2023');
+    expect(format({ kind: 'day', value: '2026-11-18' })).toBe('Wednesday 18 November');
   });
 
   it('gives days and years their unit, singular at one', () => {

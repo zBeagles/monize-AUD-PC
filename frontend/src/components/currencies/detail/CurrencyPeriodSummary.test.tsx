@@ -46,7 +46,7 @@ describe('CurrencyPeriodSummary', () => {
     expect(spreadCard()).toHaveTextContent('2.00%');
     // The exact pair and the oldest date it is missing on, then where to get it.
     expect(spreadCard()).toHaveTextContent(
-      '1 more has no stored EUR->CAD rate within 45 days before the date, the earliest on 03/02/2026',
+      '1 more has no stored EUR->CAD rate within 45 days before the date, the earliest on 02/03/2026',
     );
     expect(spreadCard()).toHaveTextContent('Fill gaps in rate history above fetches what the provider holds.');
   });
@@ -56,7 +56,7 @@ describe('CurrencyPeriodSummary', () => {
 
     expect(spreadCard()).toHaveTextContent('—');
     expect(spreadCard()).toHaveTextContent(
-      '1 transaction has no stored EUR->CAD rate within 45 days before the date to compare with, the earliest on 03/02/2026.',
+      '1 transaction has no stored EUR->CAD rate within 45 days before the date to compare with, the earliest on 02/03/2026.',
     );
     expect(spreadCard()).not.toHaveTextContent('0.00%');
   });

@@ -65,7 +65,7 @@ describe('MonthGrid', () => {
   it('starts the first row on the reader week start', () => {
     renderGrid({ weekStartsOn: 1 });
     // 2026-06-01 is a Monday, so a Monday-start grid borrows nothing at the front.
-    expect(cells()[0]).toHaveAttribute('aria-label', '06/01/2026');
+    expect(cells()[0]).toHaveAttribute('aria-label', '01/06/2026');
   });
 
   it('marks the server today, and only it', () => {
@@ -95,14 +95,14 @@ describe('MonthGrid', () => {
 
     const selected = cells().filter((cell) => cell.getAttribute('aria-selected') === 'true');
     expect(selected).toHaveLength(1);
-    expect(selected[0]).toHaveAttribute('aria-label', '06/10/2026');
+    expect(selected[0]).toHaveAttribute('aria-label', '10/06/2026');
   });
 
   it('reports the day the reader clicked', () => {
     const onSelectDay = vi.fn();
     renderGrid({ onSelectDay });
 
-    fireEvent.click(screen.getByLabelText('06/10/2026'));
+    fireEvent.click(screen.getByLabelText('10/06/2026'));
 
     expect(onSelectDay).toHaveBeenCalledWith('2026-06-10');
   });
@@ -132,28 +132,28 @@ describe('MonthGrid', () => {
 
       const stops = cells().filter((cell) => cell.getAttribute('tabindex') === '0');
       expect(stops).toHaveLength(1);
-      expect(stops[0]).toHaveAttribute('aria-label', '06/15/2026');
+      expect(stops[0]).toHaveAttribute('aria-label', '15/06/2026');
     });
 
     it('puts the tab stop on the open day when there is one', () => {
       renderGrid({ selectedDate: '2026-06-10' });
-      expect(screen.getByLabelText('06/10/2026')).toHaveAttribute('tabindex', '0');
+      expect(screen.getByLabelText('10/06/2026')).toHaveAttribute('tabindex', '0');
     });
 
     it('falls back to the 1st when neither today nor the open day is in the grid', () => {
       renderGrid({ month: '2026-09', today: TODAY });
-      expect(screen.getByLabelText('09/01/2026')).toHaveAttribute('tabindex', '0');
+      expect(screen.getByLabelText('01/09/2026')).toHaveAttribute('tabindex', '0');
     });
 
     it.each([
-      ['ArrowRight', '06/16/2026'],
-      ['ArrowLeft', '06/14/2026'],
-      ['ArrowDown', '06/22/2026'],
-      ['ArrowUp', '06/08/2026'],
+      ['ArrowRight', '16/06/2026'],
+      ['ArrowLeft', '14/06/2026'],
+      ['ArrowDown', '22/06/2026'],
+      ['ArrowUp', '08/06/2026'],
     ])('moves focus a day or a week on %s', (key, expected) => {
       renderGrid();
 
-      fireEvent.keyDown(screen.getByLabelText('06/15/2026'), { key });
+      fireEvent.keyDown(screen.getByLabelText('15/06/2026'), { key });
 
       const moved = screen.getByLabelText(expected);
       expect(moved).toHaveAttribute('tabindex', '0');
@@ -176,7 +176,7 @@ describe('MonthGrid', () => {
       const onSelectDay = vi.fn();
       renderGrid({ onSelectDay });
 
-      fireEvent.keyDown(screen.getByLabelText('06/15/2026'), { key });
+      fireEvent.keyDown(screen.getByLabelText('15/06/2026'), { key });
 
       expect(onSelectDay).toHaveBeenCalledWith('2026-06-15');
     });
@@ -206,7 +206,7 @@ describe('MonthGrid', () => {
         renderDay: (day) => <button type="button">chip {day.date}</button>,
       });
 
-      const before = screen.getByLabelText('06/15/2026');
+      const before = screen.getByLabelText('15/06/2026');
       expect(before).toHaveAttribute('tabindex', '0');
 
       fireEvent.keyDown(screen.getByRole('button', { name: 'chip 2026-06-10' }), {
@@ -218,7 +218,7 @@ describe('MonthGrid', () => {
 
     it('moves the tab stop back into the grid when the month changes', () => {
       const { rerender } = renderGrid();
-      fireEvent.keyDown(screen.getByLabelText('06/15/2026'), { key: 'ArrowRight' });
+      fireEvent.keyDown(screen.getByLabelText('15/06/2026'), { key: 'ArrowRight' });
 
       rerender(
         <MonthGrid
@@ -231,18 +231,18 @@ describe('MonthGrid', () => {
 
       const stops = cells().filter((cell) => cell.getAttribute('tabindex') === '0');
       expect(stops).toHaveLength(1);
-      expect(stops[0]).toHaveAttribute('aria-label', '07/01/2026');
+      expect(stops[0]).toHaveAttribute('aria-label', '01/07/2026');
     });
   });
 
   describe('the grid keyboard pattern, at its ends', () => {
     it.each([
-      ['Home', '06/14/2026'],
-      ['End', '06/20/2026'],
+      ['Home', '14/06/2026'],
+      ['End', '20/06/2026'],
     ])('%s moves to the end of the week the reader is in', (key, expected) => {
       renderGrid();
 
-      fireEvent.keyDown(screen.getByLabelText('06/15/2026'), { key });
+      fireEvent.keyDown(screen.getByLabelText('15/06/2026'), { key });
 
       const moved = screen.getByLabelText(expected);
       expect(moved).toHaveAttribute('tabindex', '0');
@@ -250,12 +250,12 @@ describe('MonthGrid', () => {
     });
 
     it.each([
-      ['Home', '05/31/2026'],
-      ['End', '07/04/2026'],
+      ['Home', '31/05/2026'],
+      ['End', '04/07/2026'],
     ])('ctrl+%s moves to the end of the grid', (key, expected) => {
       renderGrid();
 
-      fireEvent.keyDown(screen.getByLabelText('06/15/2026'), { key, ctrlKey: true });
+      fireEvent.keyDown(screen.getByLabelText('15/06/2026'), { key, ctrlKey: true });
 
       expect(screen.getByLabelText(expected)).toHaveFocus();
     });
@@ -267,7 +267,7 @@ describe('MonthGrid', () => {
         key: 'Home',
       });
 
-      expect(screen.getByLabelText('06/15/2026')).toHaveAttribute('tabindex', '0');
+      expect(screen.getByLabelText('15/06/2026')).toHaveAttribute('tabindex', '0');
     });
 
     it('puts focus back on a day when its host asks', () => {
@@ -276,8 +276,8 @@ describe('MonthGrid', () => {
 
       act(() => ref.current?.focusDay('2026-06-18'));
 
-      expect(screen.getByLabelText('06/18/2026')).toHaveFocus();
-      expect(screen.getByLabelText('06/18/2026')).toHaveAttribute('tabindex', '0');
+      expect(screen.getByLabelText('18/06/2026')).toHaveFocus();
+      expect(screen.getByLabelText('18/06/2026')).toHaveAttribute('tabindex', '0');
     });
   });
 
@@ -296,8 +296,8 @@ describe('MonthGrid', () => {
         renderDay: (day) => <span>{day.isCurrentMonth ? 'in' : 'out'}</span>,
       });
 
-      expect(screen.getByLabelText('05/31/2026')).toHaveTextContent('out');
-      expect(screen.getByLabelText('06/01/2026')).toHaveTextContent('in');
+      expect(screen.getByLabelText('31/05/2026')).toHaveTextContent('out');
+      expect(screen.getByLabelText('01/06/2026')).toHaveTextContent('in');
     });
   });
 

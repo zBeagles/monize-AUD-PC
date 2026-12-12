@@ -310,7 +310,7 @@ describe('DashboardPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Good afternoon, Test' })).toBeInTheDocument();
     });
-    expect(screen.getByText(/November 6/)).toBeInTheDocument();
+    expect(screen.getByText(/6 November/)).toBeInTheDocument();
     expect(screen.getByTestId('dashboard-hero')).toBeInTheDocument();
   });
 

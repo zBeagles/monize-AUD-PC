@@ -141,7 +141,7 @@ describe('ScenarioComparisonChart', () => {
     expect(tooltip).toHaveTextContent(/Aggressive/);
     expect(tooltip).toHaveTextContent(/1,500/); // the monthly extra
     expect(tooltip).toHaveTextContent(/30,000/);
-    expect(tooltip).toHaveTextContent('Jun 2030');
+    expect(tooltip).toHaveTextContent('June 2030');
     expect(tooltip).not.toHaveTextContent(/Moderate/);
   });
 

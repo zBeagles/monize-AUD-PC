@@ -383,7 +383,7 @@ describe('MonthlyComparisonReport', () => {
     mockGetMonthlyComparison.mockResolvedValue(mockResponse);
     render(<MonthlyComparisonReport />);
     await waitFor(() => {
-      expect(screen.getByText(/over the 12 months to Jan 31, 2026/)).toBeInTheDocument();
+      expect(screen.getByText(/over the 12 months to 31 Jan 2026/)).toBeInTheDocument();
     });
     expect(screen.getByText(/Deposits, purchases and uninvested cash are not counted as gains/)).toBeInTheDocument();
     expect(screen.queryByTestId('withheld-returns')).not.toBeInTheDocument();

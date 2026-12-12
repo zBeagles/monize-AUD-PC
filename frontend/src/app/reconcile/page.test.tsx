@@ -1252,7 +1252,7 @@ describe('ReconcilePage: the user day', () => {
     mockSearchParams = new URLSearchParams('accountId=acc-1');
     render(<ReconcilePage />);
     await waitFor(() => expect(mockGetDailyBalances).toHaveBeenCalled());
-    expect(screen.getByLabelText('Statement Date')).toHaveValue(day.replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1')); // DateInput shows MM/DD/YYYY
+    expect(screen.getByLabelText('Statement Date')).toHaveValue(day.replace(/(\d+)-(\d+)-(\d+)/, '$3/$2/$1')); // DateInput shows DD/MM/YYYY
     expect(mockGetDailyBalances).toHaveBeenCalledWith(
       expect.objectContaining({ startDate: day, endDate: day, accountIds: 'acc-1' }),
     );
