@@ -41,6 +41,7 @@ describe('nav-links', () => {
       '/fire',
       '/shared-expenses',
       '/taxes',
+      '/superannuation',
       '/email-receipts',
       '/ai-reviews',
     ]);
@@ -65,13 +66,20 @@ describe('nav-links', () => {
     expect(NAV_ICONS['/fire']).toBe(FireIcon);
   });
 
-  it('puts Shared expenses between the FIRE planner and Taxes and Rules under Taxes, owner-only, with an icon', () => {
+  it('puts Shared expenses between the FIRE planner and Taxes and Rules under Superannuation, owner-only, with an icon', () => {
     const hrefs = TOOLS_LINKS.map((l) => l.href);
     expect(TOOLS_LINKS).toContainEqual({ href: '/taxes', labelKey: 'taxes', ownerOnly: true });
     expect(hrefs.indexOf('/shared-expenses')).toBe(hrefs.indexOf('/fire') + 1);
     expect(hrefs.indexOf('/taxes')).toBe(hrefs.indexOf('/shared-expenses') + 1);
-    expect(hrefs.indexOf('/rules')).toBe(hrefs.indexOf('/taxes') + 1);
+    expect(hrefs.indexOf('/rules')).toBe(hrefs.indexOf('/superannuation') + 1);
     expect(NAV_ICONS['/taxes']).toBe(ReceiptPercentIcon);
+  });
+
+  it('puts Superannuation on its own in Tools, right after Taxes, owner-only, with an icon', () => {
+    const hrefs = TOOLS_LINKS.map((l) => l.href);
+    expect(TOOLS_LINKS).toContainEqual({ href: '/superannuation', labelKey: 'superannuation', ownerOnly: true });
+    expect(hrefs.indexOf('/superannuation')).toBe(hrefs.indexOf('/taxes') + 1);
+    expect(NAV_ICONS['/superannuation']).toBeTruthy();
   });
 
   it('has a navigation label for every link', () => {
