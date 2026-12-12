@@ -40,6 +40,69 @@ The personal finance ecosystem is flooded with personal finance platforms but I 
 - **Privacy:** [PRIVACY.md](PRIVACY.md) lists every service Monize contacts,
   when, and what it sends.
 
+## Project Structure
+
+```
+monize/
+├── backend/                    # NestJS backend application
+│   ├── src/
+│   │   ├── auth/              # Authentication (Local, OIDC, 2FA, trusted devices, PAT)
+│   │   ├── users/             # User management & preferences
+│   │   ├── admin/             # Admin user management (roles, status, password and 2FA reset)
+│   │   ├── accounts/          # Account management
+│   │   ├── transactions/      # Transaction management
+│   │   ├── categories/        # Category management (hierarchical)
+│   │   ├── payees/            # Payee management
+│   │   ├── currencies/        # Currency & exchange rates
+│   │   ├── securities/        # Stock/security management & portfolio
+│   │   ├── scheduled-transactions/   # Recurring payments
+│   │   ├── budgets/           # Budget planner & tracking
+│   │   ├── notifications/     # Email notifications (SMTP)
+│   │   ├── net-worth/         # Net worth calculations
+│   │   ├── built-in-reports/  # Server-side report aggregation
+│   │   ├── reports/           # User-defined custom reports
+│   │   ├── ai/                # AI assistant (providers, query engine, usage tracking)
+│   │   ├── mcp/               # Model Context Protocol server
+│   │   ├── tags/               # Transaction tags
+│   │   ├── transaction-rules/ # Transaction rules (Tools > Rules)
+│   │   ├── institutions/      # Financial institutions
+│   │   ├── attachments/       # Transaction attachments (database, disk or S3)
+│   │   ├── calendar/          # Calendar day notes
+│   │   ├── backup/            # Backups, automatic and off-machine
+│   │   ├── push/              # Browser push and UnifiedPush
+│   │   ├── delegation/        # Shared access for delegates
+│   │   ├── emergency-access/  # Emergency access for trusted contacts
+│   │   ├── import/            # QIF, CSV, OFX/QFX, Microsoft Money (.mny) and KMyMoney (.kmy) file import
+│   │   ├── database/          # Seeders, including the demo data (demo-seed-data/)
+│   │   ├── health/            # Health check endpoints
+│   │   └── main.ts            # Application entry point
+│   └── Dockerfile
+├── frontend/                   # Next.js frontend application
+│   ├── src/
+│   │   ├── app/               # Next.js App Router pages
+│   │   ├── components/        # React components
+│   │   ├── contexts/          # React contexts
+│   │   ├── lib/               # API clients and utilities
+│   │   ├── hooks/             # Custom React hooks
+│   │   ├── store/             # Zustand state stores
+│   │   └── types/             # TypeScript type definitions
+│   └── Dockerfile
+├── database/
+│   ├── schema.sql             # Complete PostgreSQL schema
+│   └── migrations/            # Incremental schema migrations
+├── docs/                      # Contracts, guides, release notes and README images
+├── e2e/                       # End-to-end tests, and the README screenshot capture (readme/)
+├── helm/                      # Helm charts for Kubernetes
+├── docker-compose.dev.yml     # Development environment
+├── docker-compose.prod.yml    # Production environment
+├── docker-compose.demo.yml    # Demo environment
+├── docker-compose.e2e.yml     # End-to-end test environment
+├── docker-compose.ha.yml      # Multi-replica example (CLUSTER_MODE=multi)
+├── docker-compose.zap.yml     # ZAP security-scan environment
+├── .env.example               # Environment variables template
+└── README.md
+```
+
 ## License
 
 AGPL-3.0 License - See LICENSE file for details.
