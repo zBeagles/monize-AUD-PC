@@ -89,8 +89,9 @@
       "BRIDGING": "Bridging to super",
       "SUPER_ACCESSIBLE": "Super accessible"
     },
-    "changeFallback": "Change {number}",
-    "selectHelp": "Select a year to see all its workings below the table."
+    "selectHelp": "Select a year to open or close its full workings beneath it. Changes over time is the net of that year's changes: extra salary or income adds, extra spending subtracts.",
+    "expandYear": "Show the workings for {year}",
+    "collapseYear": "Hide the workings for {year}"
   },
   "detail": {
     "title": "{year} in detail (age {ages})",
@@ -99,33 +100,33 @@
     "yes": "Yes",
     "no": "No",
     "none": "None",
-    "changeFallback": "Change {number}",
     "columns": {
       "item": "Item",
       "amount": "Amount"
     },
     "groups": {
-      "income": "Income",
-      "changes": "Changes over time this year",
-      "tax": "Tax",
-      "spending": "Spending",
-      "nonSuper": "Investments outside super",
+      "taxableIncome": "Taxable income",
+      "taxes": "Taxes",
+      "expenses": "Expenses",
+      "other": "Other",
       "super": "Super",
       "test": "FIRE test"
     },
     "lines": {
       "salary": "Salary",
       "otherIncome": "Other income",
-      "medicareLevySurcharge": "Medicare levy surcharge (on all taxable income)",
+      "salaryChanges": "Changes over time: salary",
+      "otherIncomeChanges": "Changes over time: other income",
+      "salarySacrifice": "Salary sacrificed to super",
+      "investmentGrowth": "Investment growth outside super",
+      "subtotal": "Subtotal",
       "incomeTax": "Income tax and Medicare levy",
-      "division293Tax": "Division 293 tax",
-      "totalTax": "Total tax",
       "investmentTax": "Investment tax",
+      "medicareLevySurcharge": "Medicare levy surcharge (on all taxable income)",
+      "division293Tax": "Division 293 tax",
       "expenses": "Living expenses",
+      "expenseChanges": "Changes over time: spending",
       "mortgageRepayment": "Mortgage repayments",
-      "nonSuperStart": "Start of year",
-      "investmentGrowth": "Growth before tax",
-      "nonSuperEnd": "End of year",
       "superStart": "Start of year",
       "superContributions": "Contributions after contributions tax",
       "superWithdrawals": "Withdrawals",
@@ -137,7 +138,8 @@
       "superRequired": "Super needed at preservation",
       "superOk": "Super alone is enough",
       "combinedOk": "Super plus what is left outside super is enough",
-      "shortfall": "Spending that could not be funded"
+      "shortfall": "Spending that could not be funded",
+      "nonSuperStart": "Outside super balance at start of year"
     }
   },
   "compare": {
