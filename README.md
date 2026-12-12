@@ -93,9 +93,6 @@ monize/
 ├── docs/                      # Contracts, guides, release notes and README images
 ├── e2e/                       # End-to-end tests, and the README screenshot capture (readme/)
 ├── helm/                      # Helm charts for Kubernetes
-├── docker-compose.dev.yml     # Development environment
-├── docker-compose.e2e.yml     # End-to-end test environment
-├── docker-compose.zap.yml     # ZAP security-scan environment
 ├── .env.example               # Environment variables template
 └── README.md
 ```
