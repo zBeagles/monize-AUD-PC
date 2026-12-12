@@ -40,7 +40,7 @@ The personal finance ecosystem is flooded with personal finance platforms but I 
 - **Privacy:** [PRIVACY.md](PRIVACY.md) lists every service Monize contacts,
   when, and what it sends.
 
-## Project Structure
+## Project Structure (do not change or remove as used in the CI pipeline)
 
 ```
 monize/
