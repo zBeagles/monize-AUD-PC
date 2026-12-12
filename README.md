@@ -94,14 +94,19 @@ monize/
 ├── e2e/                       # End-to-end tests, and the README screenshot capture (readme/)
 ├── helm/                      # Helm charts for Kubernetes
 ├── docker-compose.dev.yml     # Development environment
-├── docker-compose.prod.yml    # Production environment
-├── docker-compose.demo.yml    # Demo environment
 ├── docker-compose.e2e.yml     # End-to-end test environment
-├── docker-compose.ha.yml      # Multi-replica example (CLUSTER_MODE=multi)
 ├── docker-compose.zap.yml     # ZAP security-scan environment
 ├── .env.example               # Environment variables template
 └── README.md
 ```
+
+## Compose stacks
+
+Each Compose file is used with an explicit `-f`, because the repository has no default Compose file.
+
+- `docker-compose.dev.yml`: development environment. Run `docker compose -f docker-compose.dev.yml up`.
+- `docker-compose.e2e.yml`: self-contained stack for the Playwright tests. Run `docker compose -f docker-compose.e2e.yml up -d --wait`, then `npm test` in `e2e/`.
+- `docker-compose.zap.yml`: overlay on the e2e stack that builds the production frontend for the OWASP ZAP baseline scan. Run `docker compose -f docker-compose.e2e.yml -f docker-compose.zap.yml up -d --wait`.
 
 ## License
 
