@@ -445,7 +445,7 @@ describe('PortfolioValueReport', () => {
         screen.getByTestId('area-chart').getAttribute('data-points')!,
       ) as Array<{ name: string; iso: string; Value: number }>;
       // Named by the session its close came from, as the caption is.
-      expect(points[0].name).toBe('Sep 27, 2024');
+      expect(points[0].name).toBe('27 Sept 2024');
       expect(points[0].iso).toBe(requestedStart);
       expect(points[1].name).toBe('Jan 2025');
       expect(points[points.length - 1].Value - points[0].Value).toBe(3000);
@@ -636,14 +636,14 @@ describe('PortfolioValueReport', () => {
 
     await waitFor(() =>
       expect(screen.getByTestId('report-measured-from-close')).toHaveTextContent(
-        'Since the close of trading on Sep 26, 2025',
+        'Since the close of trading on 26 Sept 2025',
       ),
     );
     const names = () =>
       JSON.parse(
         screen.getByTestId('area-chart').getAttribute('data-points') ?? '[]',
       ).map((p: { name: string }) => p.name);
-    await waitFor(() => expect(names()).toEqual(['Sep 26, 2025', 'Sep 29, 2025']));
+    await waitFor(() => expect(names()).toEqual(['26 Sept 2025', '29 Sept 2025']));
   });
 
   describe('custom range', () => {
@@ -1810,12 +1810,12 @@ describe('PortfolioValueReport', () => {
       await waitFor(() =>
         expect(
           screen.getByTestId('report-measured-from-close'),
-        ).toHaveTextContent('Since the close of trading on Sep 18, 2026'),
+        ).toHaveTextContent('Since the close of trading on 18 Sept 2026'),
       );
       // The Sunday boundary is not what the reader is told.
       expect(
         screen.getByTestId('report-measured-from-close'),
-      ).not.toHaveTextContent('Sep 20');
+      ).not.toHaveTextContent('20 Sept');
       expect(
         screen.queryByText(/Measured from the previous trading day/),
       ).toBeNull();

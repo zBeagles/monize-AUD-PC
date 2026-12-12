@@ -152,6 +152,12 @@ interface AccountListProps {
   convertToDefault: (value: number, fromCurrency: string) => number | null;
   onEdit: (account: Account) => void;
   onRefresh: () => void;
+  /**
+   * Told the account types the list is filtered to (empty means every type),
+   * on mount and whenever the filter changes, so a figure drawn above the list
+   * can follow it.
+   */
+  onTypeFilterChange?: (types: readonly AccountGroupType[]) => void;
 }
 
 /**
@@ -240,7 +246,7 @@ const EMPTY_CONVERTED_TOTAL: ConvertedTotal = {
   excludedCount: 0,
 };
 
-export function AccountList({ accounts, institutions, brokerageMarketValues, unpricedHoldingCounts, incompleteHoldingAccountIds, heldPositionCounts, portfolioFailed, defaultCurrency, convertToDefault, onEdit, onRefresh }: AccountListProps) {
+export function AccountList({ accounts, institutions, brokerageMarketValues, unpricedHoldingCounts, incompleteHoldingAccountIds, heldPositionCounts, portfolioFailed, defaultCurrency, convertToDefault, onEdit, onRefresh, onTypeFilterChange }: AccountListProps) {
   const t = useTranslations('accounts');
   const ts = useTranslations("sharedExpenses");
   const tc = useTranslations('common');
@@ -359,7 +365,8 @@ export function AccountList({ accounts, institutions, brokerageMarketValues, unp
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.types, JSON.stringify(filterTypes));
-  }, [filterTypes]);
+    onTypeFilterChange?.(filterTypes);
+  }, [filterTypes, onTypeFilterChange]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.search, JSON.stringify(filterSearch));

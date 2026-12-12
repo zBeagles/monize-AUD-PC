@@ -72,6 +72,15 @@ export class CreateCategoryDto {
   taxDeductible?: boolean;
 
   @ApiPropertyOptional({
+    description:
+      "Leave this category out of the Tax Summary report altogether (income and expenses alike). A subcategory of a flagged parent is left out too.",
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  taxExcluded?: boolean;
+
+  @ApiPropertyOptional({
     description: "Parent category ID for creating subcategories",
   })
   @IsOptional()

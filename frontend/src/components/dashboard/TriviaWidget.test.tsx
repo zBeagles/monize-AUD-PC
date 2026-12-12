@@ -196,7 +196,7 @@ describe('TriviaWidget', () => {
       figures: { d: { kind: 'day', value: '2026-11-18' }, n: { kind: 'count', value: 2 } },
     });
     render(<TriviaWidget isLoading={false} />);
-    expect(sentence()).toHaveTextContent('On Wednesday, November 18 you spent 2.');
+    expect(sentence()).toHaveTextContent('On Wednesday 18 November you spent 2.');
   });
 
   it('writes a date figure in full and a years figure with its unit', () => {
@@ -209,7 +209,7 @@ describe('TriviaWidget', () => {
     });
     render(<TriviaWidget isLoading={false} />);
     expect(sentence()).toHaveTextContent(
-      'This week marks 3 years since your first transaction in Monize, on November 17, 2023.',
+      'This week marks 3 years since your first transaction in Monize, on 17 November 2023.',
     );
   });
 

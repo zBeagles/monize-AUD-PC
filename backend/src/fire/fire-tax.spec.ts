@@ -1,13 +1,16 @@
 import {
   annualRepayment,
+  division293Tax,
   incomeTax,
   investmentTaxRate,
   marginalRate,
+  medicareSurchargeRate,
   oldestIndex,
   preservationAgeFor,
   preservationAgeOf,
   realRate,
   realisedShare,
+  taxableShare,
 } from "./fire-tax";
 import { defaultFireInputs, defaultFirePerson } from "./fire-defaults";
 
@@ -72,6 +75,38 @@ describe("fire-tax", () => {
     ["1990-01-01", 60],
   ])("gives preservation age for a birth on %s as %i", (date, age) => {
     expect(preservationAgeFor(date)).toBe(age);
+  });
+
+  it("charges the surcharge tier the income passes, and none with hospital cover", () => {
+    const surcharge = defaultFireInputs().medicareLevySurcharge!;
+    const uncovered = { ...surcharge, applies: true };
+    expect(medicareSurchargeRate(105000, uncovered)).toBe(0);
+    expect(medicareSurchargeRate(105001, uncovered)).toBe(0.01);
+    expect(medicareSurchargeRate(130000, uncovered)).toBe(0.0125);
+    expect(medicareSurchargeRate(200000, uncovered)).toBe(0.015);
+    expect(medicareSurchargeRate(200000, surcharge)).toBe(0);
+    expect(medicareSurchargeRate(200000, undefined)).toBe(0);
+  });
+
+  it("counts franked dividends grossed up, half of discounted gains and no unrealised growth as income", () => {
+    const mix = {
+      frankedDividends: 0.2,
+      unfrankedIncome: 0.1,
+      discountedGains: 0.2,
+      undiscountedGains: 0.1,
+      unrealisedGains: 0.4,
+    };
+    expect(taxableShare(mix, 0.3)).toBeCloseTo(0.2 / 0.7 + 0.1 + 0.1 + 0.1, 10);
+  });
+
+  it("taxes only the concessional contributions over the Division 293 threshold", () => {
+    const div293 = { threshold: 250000, rate: 0.15 };
+    expect(division293Tax(200000, 30000, div293)).toBe(0);
+    // 240,000 + 30,000 passes by 20,000: only that much is taxed.
+    expect(division293Tax(240000, 30000, div293)).toBeCloseTo(3000, 6);
+    // Well over: every contribution is taxed.
+    expect(division293Tax(400000, 30000, div293)).toBeCloseTo(4500, 6);
+    expect(division293Tax(400000, 30000, undefined)).toBe(0);
   });
 
   it("honours a preservation age override", () => {

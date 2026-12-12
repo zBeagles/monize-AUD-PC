@@ -1,6 +1,6 @@
 # Australian superannuation
 
-Status: implemented (first cut). Code: `backend/src/superannuation/`, `frontend/src/app/taxes/superannuation/`, migration `database/migrations/20261206225249_superannuation.sql`.
+Status: implemented (first cut). Code: `backend/src/superannuation/`, `frontend/src/app/superannuation/`, migration `database/migrations/20261206225249_superannuation.sql`.
 
 ## 1. What it is for
 

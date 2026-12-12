@@ -247,7 +247,7 @@ describe('InvestmentValueChart', () => {
 
       await waitFor(() =>
         expect(screen.getByTestId('measured-from-close')).toHaveTextContent(
-          'Since the close of trading on Sep 18, 2026',
+          'Since the close of trading on 18 Sept 2026',
         ),
       );
     });
@@ -265,7 +265,7 @@ describe('InvestmentValueChart', () => {
         expect(screen.getByTestId('measured-from-close')).toBeInTheDocument(),
       );
       expect(screen.getByTestId('measured-from-close')).not.toHaveTextContent(
-        'Sep 20',
+        '20 Sept',
       );
       // And no marker to hover: the line replaced it.
       expect(screen.queryByText(/Measured from the previous trading day/)).toBeNull();
@@ -289,7 +289,7 @@ describe('InvestmentValueChart', () => {
 
       await waitFor(() =>
         expect(screen.getByTestId('measured-from-close')).toHaveTextContent(
-          'Since the close of trading on Sep 26, 2025',
+          'Since the close of trading on 26 Sept 2025',
         ),
       );
       const names = () =>
@@ -297,7 +297,7 @@ describe('InvestmentValueChart', () => {
           screen.getByTestId('area-chart').getAttribute('data-points') ?? '[]',
         ).map((p: { name: string }) => p.name);
       await waitFor(() =>
-        expect(names()).toEqual(['Sep 26, 2025', 'Sep 29, 2025', 'Sep 28, 2026']),
+        expect(names()).toEqual(['26 Sept 2025', '29 Sept 2025', '28 Sept 2026']),
       );
     });
 
@@ -1327,9 +1327,9 @@ describe('InvestmentValueChart', () => {
         screen.getByTestId('area-chart').getAttribute('data-points')!,
       ) as Array<{ name: string; iso: string }>;
       expect(points.map((p) => p.name)).toEqual([
-        'Dec 31, 2018',
+        '31 Dec 2018',
         'Jan 2019',
-        'Jan 1, 2024',
+        '1 Jan 2024',
       ]);
     });
   });

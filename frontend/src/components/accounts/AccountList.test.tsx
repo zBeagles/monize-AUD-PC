@@ -360,7 +360,7 @@ describe('AccountList', () => {
     expect(screen.getByText('Cash Acct')).toBeInTheDocument();
 
     // Type badges (also appear in the filter dropdown options, so use getAllByText)
-    expect(screen.getAllByText('Chequing').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Transaction').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Savings').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Credit Card').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Investment').length).toBeGreaterThanOrEqual(1);
@@ -668,6 +668,26 @@ describe('AccountList', () => {
     expect(localStorage.getItem('accounts.filter.search')).toBe(JSON.stringify('sav'));
   });
 
+  it('reports the account type filter, from the stored one on mount and on each change', () => {
+    localStorage.setItem('accounts.filter.types', JSON.stringify(['SAVINGS']));
+    const onTypeFilterChange = vi.fn();
+    const accounts = [
+      createAccount({ id: 'a1', name: 'My Chequing', accountType: 'CHEQUING' }),
+      createAccount({ id: 'a2', name: 'My Savings', accountType: 'SAVINGS' }),
+    ];
+
+    render(
+      <AccountList accounts={accounts} onEdit={mockOnEdit} defaultCurrency="CAD" convertToDefault={exchangeMocks.convertToDefault} onRefresh={mockOnRefresh} onTypeFilterChange={onTypeFilterChange} />
+    );
+    expect(onTypeFilterChange).toHaveBeenLastCalledWith(['SAVINGS']);
+
+    fireEvent.change(screen.getByLabelText('Search accounts by name'), {
+      target: { value: 'no-such-account' },
+    });
+    fireEvent.click(screen.getByText('Clear Filters'));
+    expect(onTypeFilterChange).toHaveBeenLastCalledWith([]);
+  });
+
   it('initializes type and search filters from localStorage', () => {
     localStorage.setItem('accounts.filter.types', JSON.stringify(['SAVINGS']));
     localStorage.setItem('accounts.filter.search', JSON.stringify(''));
@@ -771,7 +791,7 @@ describe('AccountList', () => {
     // rows[0] = table header, rows[1] = Chequing group header,
     // rows[2] = Chequing account, rows[3] = Savings group header, rows[4] = Savings account.
     const rows = screen.getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('Chequing');
+    expect(rows[1]).toHaveTextContent('Transaction');
     expect(rows[2]).toHaveTextContent('Chequing Acct');
     expect(rows[3]).toHaveTextContent('Savings');
     expect(rows[4]).toHaveTextContent('Savings Acct');
@@ -2312,7 +2332,7 @@ describe('AccountList', () => {
       // CREDIT_CARD group total: -750
       const chequingHeaderRow = Array.from(
         document.querySelectorAll<HTMLTableRowElement>('tr[aria-expanded]'),
-      ).find((tr) => tr.textContent?.includes('Chequing'));
+      ).find((tr) => tr.textContent?.includes('Transaction'));
       const creditHeaderRow = Array.from(
         document.querySelectorAll<HTMLTableRowElement>('tr[aria-expanded]'),
       ).find((tr) => tr.textContent?.includes('Credit Card'));
@@ -2338,7 +2358,7 @@ describe('AccountList', () => {
         Array.from(document.querySelectorAll<HTMLTableRowElement>('tr[aria-expanded]')).find((tr) =>
           tr.textContent?.includes(label),
         )!;
-      expect(headerOf('Chequing').querySelector('[data-testid="provisional-mark"]')).not.toBeNull();
+      expect(headerOf('Transaction').querySelector('[data-testid="provisional-mark"]')).not.toBeNull();
       expect(headerOf('Savings').querySelector('[data-testid="provisional-mark"]')).toBeNull();
       expect(headerOf('Credit Card').querySelector('[data-testid="provisional-mark"]')).toBeNull();
     });
@@ -2359,7 +2379,7 @@ describe('AccountList', () => {
         document.querySelectorAll<HTMLTableRowElement>('tr[aria-expanded]'),
       );
       const chequingHeader = groupRows.find((tr) =>
-        tr.textContent?.includes('Chequing'),
+        tr.textContent?.includes('Transaction'),
       );
       expect(chequingHeader).toBeTruthy();
       fireEvent.click(chequingHeader!);
@@ -2515,7 +2535,7 @@ describe('AccountList', () => {
       expect(headers()[0]).toContain('ANZ');
 
       fireEvent.click(screen.getByRole('button', { name: 'Group by Type' }));
-      expect(headers()[0]).toContain('Chequing');
+      expect(headers()[0]).toContain('Transaction');
     });
 
     it('files each account under its institution, named, with the unfiled ones last', () => {
@@ -2540,10 +2560,10 @@ describe('AccountList', () => {
       cleanup();
 
       renderList();
-      expect(headers()[0]).toContain('Chequing');
+      expect(headers()[0]).toContain('Transaction');
       fireEvent.change(screen.getByLabelText('Search accounts by name'), { target: { value: 'zzz' } });
       fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));
-      expect(headers()[0]).toContain('Chequing');
+      expect(headers()[0]).toContain('Transaction');
     });
 
     it('collapses an institution group without folding a type group', () => {

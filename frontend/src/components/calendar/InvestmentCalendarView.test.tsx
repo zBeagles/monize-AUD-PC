@@ -228,7 +228,7 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       const chip = await screen.findByRole('button', { name: /ABC/ });
-      expect(within(cell('06/10/2026')).getByRole('button', { name: /ABC/ })).toBe(chip);
+      expect(within(cell('10/06/2026')).getByRole('button', { name: /ABC/ })).toBe(chip);
       expect(chip).toHaveTextContent('$505.00');
       expect(chip.className).toContain(ACCOUNT_TYPE_META.INVESTMENT.pillClass.split(' ')[0]);
     });
@@ -286,7 +286,7 @@ describe('InvestmentCalendarView', () => {
     it('starts a trade on the day the panel is showing', async () => {
       renderView();
 
-      fireEvent.click(cell('06/10/2026'));
+      fireEvent.click(cell('10/06/2026'));
       fireEvent.click(
         await screen.findByRole('button', {
           name: calendarNs.day.newInvestmentTransaction,
@@ -317,12 +317,12 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       expect(
-        await within(cell('06/15/2026')).findByTestId('calendar-value-figure'),
+        await within(cell('15/06/2026')).findByTestId('calendar-value-figure'),
       ).toHaveTextContent('$100000.00');
       // Decision 7: a market value is never projected, so a future day is blank
       // rather than unknown.
-      expect(within(cell('06/20/2026')).queryByTestId('calendar-value-figure')).toBeNull();
-      expect(within(cell('06/20/2026')).queryByTestId('unknown-amount')).toBeNull();
+      expect(within(cell('20/06/2026')).queryByTestId('calendar-value-figure')).toBeNull();
+      expect(within(cell('20/06/2026')).queryByTestId('unknown-amount')).toBeNull();
     });
 
     it('shows unknown, not a subtotal, when a holding had no price (example 6)', async () => {
@@ -337,7 +337,7 @@ describe('InvestmentCalendarView', () => {
       mockGetAllTransactionPages.mockResolvedValue([brokerageRow()]);
       renderView();
 
-      const dayCell = cell('06/15/2026');
+      const dayCell = cell('15/06/2026');
       await waitFor(() =>
         expect(within(dayCell).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
@@ -348,7 +348,7 @@ describe('InvestmentCalendarView', () => {
       expect(screen.getByText(/ABC/, { selector: 'li' })).toBeInTheDocument();
 
       fireEvent.click(dayCell);
-      const panel = await screen.findByRole('complementary', { name: '06/15/2026' });
+      const panel = await screen.findByRole('complementary', { name: '15/06/2026' });
       expect(within(panel).getByText(/No price is available for ABC/)).toBeInTheDocument();
     });
 
@@ -368,7 +368,7 @@ describe('InvestmentCalendarView', () => {
       ]);
       renderView({ heldSecurityLabels: new Map([['sec-gic', 'GIC-2029']]) });
 
-      const dayCell = cell('06/15/2026');
+      const dayCell = cell('15/06/2026');
       await waitFor(() =>
         expect(within(dayCell).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
@@ -377,7 +377,7 @@ describe('InvestmentCalendarView', () => {
       expect(screen.queryByText(/sec-gic/)).toBeNull();
 
       fireEvent.click(dayCell);
-      const panel = await screen.findByRole('complementary', { name: '06/15/2026' });
+      const panel = await screen.findByRole('complementary', { name: '15/06/2026' });
       expect(within(panel).getByText(/No price is available for GIC-2029/)).toBeInTheDocument();
       expect(within(panel).queryByText(/sec-gic/)).toBeNull();
     });
@@ -393,10 +393,10 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       await waitFor(() =>
-        expect(within(cell('06/15/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
+        expect(within(cell('15/06/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
-      fireEvent.click(cell('06/15/2026'));
-      const panel = await screen.findByRole('complementary', { name: '06/15/2026' });
+      fireEvent.click(cell('15/06/2026'));
+      const panel = await screen.findByRole('complementary', { name: '15/06/2026' });
       expect(within(panel).getByText(/USD->CAD/)).toBeInTheDocument();
     });
 
@@ -409,7 +409,7 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       expect(
-        await within(cell('06/15/2026')).findByTestId('calendar-value-figure'),
+        await within(cell('15/06/2026')).findByTestId('calendar-value-figure'),
       ).toBeInTheDocument();
     });
 
@@ -469,7 +469,7 @@ describe('InvestmentCalendarView', () => {
       mockGetDailyMovements.mockResolvedValue(movements([movementPoint('2026-06-11')]));
       renderView();
 
-      const figure = await within(cell('06/11/2026')).findByTestId('calendar-change-figure');
+      const figure = await within(cell('11/06/2026')).findByTestId('calendar-change-figure');
       expect(figure).toHaveTextContent('0.20%');
       expect(figure.className).toContain('text-green-600');
     });
@@ -484,10 +484,10 @@ describe('InvestmentCalendarView', () => {
       );
       renderView();
 
-      const fall = await within(cell('06/10/2026')).findByTestId('calendar-change-figure');
+      const fall = await within(cell('10/06/2026')).findByTestId('calendar-change-figure');
       expect(fall.className).toContain('text-red-600');
       // Exactly zero is not a gain: a session that did not move is neutral.
-      const flat = within(cell('06/11/2026')).getByTestId('calendar-change-figure');
+      const flat = within(cell('11/06/2026')).getByTestId('calendar-change-figure');
       expect(flat.className).toContain('text-gray-500');
       expect(flat.className).not.toContain('text-green-600');
     });
@@ -508,7 +508,7 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       await waitFor(() => expect(mockGetDailyMovements).toHaveBeenCalled());
-      const saturday = cell('06/13/2026');
+      const saturday = cell('13/06/2026');
       expect(within(saturday).queryByTestId('calendar-change-figure')).toBeNull();
       expect(within(saturday).queryByTestId('unknown-amount')).toBeNull();
     });
@@ -527,7 +527,7 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       await waitFor(() => expect(mockGetDailyMovements).toHaveBeenCalled());
-      const day = cell('06/11/2026');
+      const day = cell('11/06/2026');
       expect(within(day).queryByTestId('calendar-change-figure')).toBeNull();
       expect(within(day).queryByTestId('unknown-amount')).toBeNull();
     });
@@ -547,13 +547,13 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       await waitFor(() =>
-        expect(within(cell('06/11/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
+        expect(within(cell('11/06/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
-      expect(within(cell('06/11/2026')).queryByTestId('calendar-change-figure')).toBeNull();
+      expect(within(cell('11/06/2026')).queryByTestId('calendar-change-figure')).toBeNull();
       // An unpriced holding IS a price to add, so this is the one reason the
       // marker's default was right about.
       expect(
-        within(cell('06/11/2026')).getByRole('button', {
+        within(cell('11/06/2026')).getByRole('button', {
           name: commonNs.unknownAmount.noPrice,
         }),
       ).toBeInTheDocument();
@@ -576,15 +576,15 @@ describe('InvestmentCalendarView', () => {
       );
       renderView();
 
-      const marker = await within(cell('06/11/2026')).findByTestId('unknown-amount');
+      const marker = await within(cell('11/06/2026')).findByTestId('unknown-amount');
       expect(marker).toBeInTheDocument();
       expect(
-        within(cell('06/11/2026')).getByRole('button', {
+        within(cell('11/06/2026')).getByRole('button', {
           name: commonNs.unknownAmount.displayFx,
         }),
       ).toBeInTheDocument();
       expect(
-        within(cell('06/11/2026')).queryByRole('button', {
+        within(cell('11/06/2026')).queryByRole('button', {
           name: commonNs.unknownAmount.noPrice,
         }),
       ).toBeNull();
@@ -608,10 +608,10 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       await waitFor(() =>
-        expect(within(cell('06/11/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
+        expect(within(cell('11/06/2026')).getByTestId('unknown-amount')).toBeInTheDocument(),
       );
       expect(
-        within(cell('06/11/2026')).getByRole('button', {
+        within(cell('11/06/2026')).getByRole('button', {
           name: commonNs.unknownAmount.noBaseline,
         }),
       ).toBeInTheDocument();
@@ -687,7 +687,7 @@ describe('InvestmentCalendarView', () => {
       renderView();
 
       fireEvent.click(
-        await within(cell('06/11/2026')).findByTestId('calendar-change-figure'),
+        await within(cell('11/06/2026')).findByTestId('calendar-change-figure'),
       );
 
       await waitFor(() => expect(mockGetDailyMovementDetail).toHaveBeenCalled());
@@ -725,7 +725,7 @@ describe('InvestmentCalendarView', () => {
 
       const { unmount } = renderView();
       expect(
-        await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker'),
+        await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker'),
       ).toHaveTextContent('Ex-dividend date');
       unmount();
 
@@ -754,7 +754,7 @@ describe('InvestmentCalendarView', () => {
       );
 
       expect(
-        await within(cell('06/10/2026')).findByTestId('calendar-day-note-marker'),
+        await within(cell('10/06/2026')).findByTestId('calendar-day-note-marker'),
       ).toHaveTextContent('Ex-dividend date');
     });
 

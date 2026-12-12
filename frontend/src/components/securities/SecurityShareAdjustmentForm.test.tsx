@@ -143,6 +143,6 @@ describe('SecurityShareAdjustmentForm: the user day', () => {
         onCancel={vi.fn()}
       />,
     );
-    expect(screen.getByLabelText('Date')).toHaveValue(day.replace(/(\d+)-(\d+)-(\d+)/, '$2/$3/$1')); // DateInput shows MM/DD/YYYY
+    expect(screen.getByLabelText('Date')).toHaveValue(day.replace(/(\d+)-(\d+)-(\d+)/, '$3/$2/$1')); // DateInput shows DD/MM/YYYY
   });
 });

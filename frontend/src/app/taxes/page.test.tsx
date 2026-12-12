@@ -19,12 +19,9 @@ describe('TaxesPage', () => {
   });
 });
 
-describe('TaxesPage superannuation card', () => {
-  it('links to the superannuation tool', () => {
+describe('TaxesPage superannuation', () => {
+  it('has no superannuation card: it is its own page under Tools', () => {
     render(<TaxesPage />);
-    expect(screen.getByRole('link', { name: /Superannuation/ })).toHaveAttribute(
-      'href',
-      '/taxes/superannuation',
-    );
+    expect(screen.queryByRole('link', { name: /Superannuation/ })).not.toBeInTheDocument();
   });
 });

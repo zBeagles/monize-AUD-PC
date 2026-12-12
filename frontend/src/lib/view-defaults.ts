@@ -57,6 +57,7 @@ export const VIEW_DEFAULT_FIELDS = {
       'fire',
       'sharedExpenses',
       'taxes',
+      'superannuation',
       'rules',
       'emailReceipts',
       'import',

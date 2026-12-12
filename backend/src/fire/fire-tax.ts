@@ -1,5 +1,7 @@
 import {
+  FireDivision293Inputs,
   FireInputs,
+  FireMedicareSurchargeInputs,
   FirePersonInputs,
   FireReturnMix,
   FireTaxBracket,
@@ -45,6 +47,38 @@ export function incomeTax(
   return tax > 0 ? tax + taxable * medicareLevyRate : 0;
 }
 
+/**
+ * The Medicare levy surcharge rate for `surchargeIncome`: the rate of the
+ * highest tier whose threshold the income passes, or 0 when it does not apply.
+ */
+export function medicareSurchargeRate(
+  surchargeIncome: number,
+  surcharge: FireMedicareSurchargeInputs | undefined,
+): number {
+  if (!surcharge || !surcharge.applies) return 0;
+  let rate = 0;
+  for (const tier of sortedBrackets(surcharge.tiers)) {
+    if (surchargeIncome > tier.threshold) rate = tier.rate;
+  }
+  return rate;
+}
+
+/**
+ * Division 293 tax: `rate` on the lesser of the concessional contributions
+ * and the amount by which income plus those contributions passes the
+ * threshold.
+ */
+export function division293Tax(
+  income: number,
+  concessional: number,
+  div293: FireDivision293Inputs | undefined,
+): number {
+  if (!div293 || concessional <= 0) return 0;
+  const excess = income + concessional - div293.threshold;
+  if (excess <= 0) return 0;
+  return Math.min(concessional, excess) * div293.rate;
+}
+
 /** The rate on the next dollar of `taxable`, including the Medicare levy. */
 export function marginalRate(
   taxable: number,
@@ -80,6 +114,23 @@ export function investmentTaxRate(
 /** The share of a year's return that is taxable in that year. */
 export function realisedShare(mix: FireReturnMix): number {
   return 1 - mix.unrealisedGains;
+}
+
+/**
+ * The share of a year's return that is taxable income: franked dividends
+ * grossed up by their credits, unfranked income, half of discounted gains
+ * and all other realised gains. Unrealised growth is not income.
+ */
+export function taxableShare(
+  mix: FireReturnMix,
+  frankingCreditRate: number,
+): number {
+  return (
+    mix.frankedDividends / (1 - frankingCreditRate) +
+    mix.unfrankedIncome +
+    mix.discountedGains * 0.5 +
+    mix.undiscountedGains
+  );
 }
 
 /**

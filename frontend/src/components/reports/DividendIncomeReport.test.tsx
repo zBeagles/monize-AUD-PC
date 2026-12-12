@@ -786,7 +786,7 @@ describe('DividendIncomeReport', () => {
       capitalGainEntry({ startValue: 0, endValue: 1200, unrealizedGain: 200, totalCapitalGain: 200 }),
     ]);
 
-    const cells = await monthlyTableCells('Jun 2024');
+    const cells = await monthlyTableCells('June 2024');
 
     // [month, start, end, dividends, interest, capital gains, total]
     expect(cells[1]).toHaveTextContent('$0.00');
@@ -812,7 +812,7 @@ describe('DividendIncomeReport', () => {
       }),
     ]);
 
-    const cells = await monthlyTableCells('Jun 2024');
+    const cells = await monthlyTableCells('June 2024');
 
     expect(cells[1].textContent).toBe('—');
     expect(cells[2].textContent).toBe('—');
@@ -1197,8 +1197,8 @@ describe('DividendIncomeReport', () => {
       });
       expect(screen.getByText('Date')).toBeInTheDocument();
       // Two distinct days have data.
-      expect(screen.getByText('Jun 15, 2024')).toBeInTheDocument();
-      expect(screen.getByText('Jul 1, 2024')).toBeInTheDocument();
+      expect(screen.getByText('15 June 2024')).toBeInTheDocument();
+      expect(screen.getByText('1 July 2024')).toBeInTheDocument();
       // Transactions on the same day should be aggregated ($75 + $10).
       expect(screen.getByText('$85.00')).toBeInTheDocument();
     });
@@ -1529,24 +1529,24 @@ describe('DividendIncomeReport', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Table' }));
 
       // All three days appear initially (toggle is off).
-      expect(await screen.findByText('Jun 15, 2024')).toBeInTheDocument();
-      expect(screen.getByText('Jun 16, 2024')).toBeInTheDocument();
-      expect(screen.getByText('Jun 17, 2024')).toBeInTheDocument();
+      expect(await screen.findByText('15 June 2024')).toBeInTheDocument();
+      expect(screen.getByText('16 June 2024')).toBeInTheDocument();
+      expect(screen.getByText('17 June 2024')).toBeInTheDocument();
 
       // Enable the toggle — Jun 16 (all zeros) should disappear.
       const toggle = screen.getByRole('switch', { name: /hide inactive days/i });
       fireEvent.click(toggle);
 
       await waitFor(() => {
-        expect(screen.queryByText('Jun 16, 2024')).not.toBeInTheDocument();
+        expect(screen.queryByText('16 June 2024')).not.toBeInTheDocument();
       });
       // Active days remain visible.
-      expect(screen.getByText('Jun 15, 2024')).toBeInTheDocument();
-      expect(screen.getByText('Jun 17, 2024')).toBeInTheDocument();
+      expect(screen.getByText('15 June 2024')).toBeInTheDocument();
+      expect(screen.getByText('17 June 2024')).toBeInTheDocument();
 
       // Disable the toggle — Jun 16 comes back.
       fireEvent.click(toggle);
-      expect(await screen.findByText('Jun 16, 2024')).toBeInTheDocument();
+      expect(await screen.findByText('16 June 2024')).toBeInTheDocument();
     });
 
     it('shows chart container (not table data) to PDF exporter in daily chart view', async () => {

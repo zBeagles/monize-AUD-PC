@@ -48,8 +48,8 @@ export class FireController {
   @ApiOperation({ summary: "Project when the given assumptions reach FIRE" })
   @ApiResponse({ status: 200, description: "Projection computed" })
   @ApiResponse({ status: 400, description: "Inputs are not coherent" })
-  project(@Body() inputs: FireInputsDto) {
-    return this.fireService.project(inputs);
+  project(@Request() req, @Body() inputs: FireInputsDto) {
+    return this.fireService.project(req.user.id, inputs);
   }
 
   @Get("scenarios")

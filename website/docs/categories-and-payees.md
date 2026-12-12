@@ -51,6 +51,7 @@ The list shows each category's icon and colour, its **Name**, its **Type**, its 
 | **Type** | **Expense**, **Income** or **Transfer**. A subcategory always has its parent's type (**Type inherited from parent**) |
 | **Automatic sign** | Whether an amount you type is given the category's sign (see [Automatic Sign](#automatic-sign)) |
 | **Tax deductible** | Expense categories only: count the category's spending as a deduction in the **Tax Summary** report (see [Tax Deductible Categories](#tax-deductible-categories)) |
+| **Tax excluded** | Income and expense categories: leave the category out of the **Tax Summary** report altogether (see [Tax Excluded Categories](#tax-excluded-categories)) |
 | **Colour** | A colour for reports and charts, picked from the palette, or none. A subcategory can **Inherit from parent** |
 | **Icon** | An icon drawn beside the category's name, or **No icon** |
 | **Description (optional)** | A note about what belongs in the category |
@@ -124,6 +125,10 @@ With **Automatic sign** on, an amount you type for a transaction in the category
 ### Tax Deductible Categories
 
 Turn on **Tax deductible** for each expense category whose spending you can claim, such as work-related expenses, donations or a tax agent's fee. The [Tax Summary](reports.md#tax-reports) report lists those categories under **Potentially Tax-Deductible Expenses** and adds them up. A subcategory of a deductible category counts too, and its form says so; you can also turn the setting on for a single subcategory. Nothing is deductible until you mark it: Monize never guesses from a category's name.
+
+### Tax Excluded Categories
+
+Turn on **Tax excluded** for a category that has nothing to do with your tax, such as gifts or an inheritance you receive, or personal spending you track but never claim. The [Tax Summary](reports.md#tax-reports) report then leaves the category out altogether: its income is not counted in taxable income, and its spending is not counted as an expense or a deduction, even when the category is also marked **Tax deductible**. A subcategory of an excluded category is left out too, and its form says so. The setting changes only the Tax Summary; every other report still counts the category as usual.
 
 ### Categories on Transfers
 

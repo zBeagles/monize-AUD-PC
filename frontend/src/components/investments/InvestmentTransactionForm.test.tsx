@@ -209,7 +209,7 @@ describe('InvestmentTransactionForm', () => {
       await waitFor(() => {
         // The field shows the reader's own date format; the value it carries
         // is the day the caller named.
-        expect((screen.getByLabelText('Date') as HTMLInputElement).value).toBe('03/07/2026');
+        expect((screen.getByLabelText('Date') as HTMLInputElement).value).toBe('07/03/2026');
       });
     });
 

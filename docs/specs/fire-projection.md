@@ -54,6 +54,12 @@ Household cash = after-tax income minus non-concessional contributions, spending
 
 Each balance earns on its opening value plus half the year's net flow, at the phase's real rate (working, bridging, super accessible; the same rate for both pools). Outside-super earnings are taxed at the person's marginal rate per return component: franked at `m - frankingRate` (negative is a refund), unfranked and undiscounted gains at `m`, discounted gains at `m / 2`, unrealised at 0. A withdrawal realises `withdrawalGainShare` of itself as a discounted gain. Super earnings are taxed at `superEarningsTaxRate`.
 
+## 4a. Starting balances
+
+Each person's opening outside-super and super balances are the current value of the Monize accounts they pick (`nonSuperAccountIds`, `superAccountIds`) plus the amounts typed for holdings outside Monize (`nonSuperBalance`, `superBalance`). The value is `getLlmAccounts`' `balanceInDefaultCurrency`, the Accounts list figure (a brokerage at market value) in the reporting currency, read at projection time (`fire-linked-balances.ts`). An account picked twice, gone, unpriced or without a rate refuses the projection with a 400 naming it and the repair; it never counts as zero. The response carries `linkedBalances` and `currency`.
+
+The Medicare levy surcharge (optional `medicareLevySurcharge`, off with hospital cover) and Division 293 (optional `division293`) are worked out after the year's investment return, because both test the whole taxable income: salary less sacrifice, other income, and the return's taxable part (`taxableShare`: franked dividends grossed up, unfranked income, half of discounted gains, other realised gains) plus half the gain realised on withdrawals. The surcharge charges the rate of the highest tier passed on that whole income, its test income adding salary sacrifice, a couple tested on combined income. Division 293 charges its rate on the lesser of concessional contributions and that income plus contributions over the threshold. Both are paid from the person's outside-super savings at year end, a deficit drawn from super once accessible, else a shortfall; `incomeTax` excludes them. A scenario saved before either existed leaves it out.
+
 ## 5. Missing data
 
 There is no missing data at projection time: every input is required and validated (`FireInputsDto`), nullable fields (`mortgage`, `toYear`, `preservationAgeOverride`) must be sent as `null`, and the return mix must sum to 1 (`errors.fire.returnMixTotal`). A preservation age is the statutory table by birth date unless overridden.

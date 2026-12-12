@@ -12,8 +12,11 @@ import {
   CreateFireScenarioDto,
   UpdateFireScenarioDto,
 } from "./dto/fire-scenario.dto";
-import { FireInputs, FireProjection } from "./fire-types";
+import { FireInputs, FireProjectionResult } from "./fire-types";
 import { projectFire } from "./fire-projection";
+import { AccountsService } from "../accounts/accounts.service";
+import { resolveLinkedBalances } from "./fire-linked-balances";
+import { resolveUserDefaultCurrency } from "../common/default-currency.util";
 import { defaultFireInputs } from "./fire-defaults";
 
 /** How far a return mix may stray from 100% and still be accepted. */
@@ -21,21 +24,41 @@ const RETURN_MIX_TOLERANCE = 0.000001;
 
 /**
  * Saved FIRE scenarios and the projection over them
- * (docs/specs/fire-projection.md). The projection reads nothing but the
- * inputs it is given, so it works offline and never fetches a value.
+ * (docs/specs/fire-projection.md). The projection reads the inputs it is
+ * given and the stored value of any accounts they pick; it never fetches.
  */
 @Injectable()
 export class FireService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    private readonly accountsService: AccountsService,
+  ) {}
 
   defaults(): FireInputs {
     return defaultFireInputs();
   }
 
-  /** Projects `inputs` from the current calendar year. */
-  project(inputs: FireInputs, now: Date = new Date()): FireProjection {
+  /**
+   * Projects `inputs` from the current calendar year, each person's starting
+   * balances being their picked accounts' current value plus what they typed.
+   */
+  async project(
+    userId: string,
+    inputs: FireInputs,
+    now: Date = new Date(),
+  ): Promise<FireProjectionResult> {
     assertCoherent(inputs);
-    return projectFire(inputs, now.getFullYear());
+    const resolved = await resolveLinkedBalances(
+      this.accountsService,
+      () => resolveUserDefaultCurrency(this.dataSource, userId),
+      userId,
+      inputs,
+    );
+    return {
+      ...projectFire(resolved.inputs, now.getFullYear()),
+      linkedBalances: resolved.linkedBalances,
+      currency: resolved.currency,
+    };
   }
 
   async findAll(userId: string): Promise<FireScenario[]> {

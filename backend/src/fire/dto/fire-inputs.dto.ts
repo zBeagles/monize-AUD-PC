@@ -2,9 +2,12 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDefined,
   IsIn,
   IsObject,
+  IsOptional,
+  IsUUID,
   IsInt,
   IsNumber,
   IsString,
@@ -22,6 +25,8 @@ import {
   FIRE_ADJUSTMENT_KINDS,
   FireAdjustment,
   FireAdjustmentKind,
+  FireDivision293Inputs,
+  FireMedicareSurchargeInputs,
   FireInputs,
   FireMortgageInputs,
   FirePersonInputs,
@@ -39,6 +44,7 @@ import {
 export const MAX_FIRE_PEOPLE = 2;
 export const MAX_FIRE_ADJUSTMENTS = 100;
 export const MAX_FIRE_TAX_BRACKETS = 12;
+export const MAX_FIRE_LINKED_ACCOUNTS = 50;
 const MAX_AMOUNT = 999_999_999_999;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
@@ -81,6 +87,18 @@ export class FirePersonDto implements FirePersonInputs {
 
   @Amount(0)
   superBalance: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_FIRE_LINKED_ACCOUNTS)
+  @IsUUID("all", { each: true })
+  nonSuperAccountIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_FIRE_LINKED_ACCOUNTS)
+  @IsUUID("all", { each: true })
+  superAccountIds?: string[];
 
   @Amount(0)
   salary: number;
@@ -144,6 +162,25 @@ export class FireAdjustmentDto implements FireAdjustment {
 }
 
 export class FireTaxBracketDto implements FireTaxBracket {
+  @Amount(0)
+  threshold: number;
+
+  @Rate(0, 1)
+  rate: number;
+}
+
+export class FireMedicareSurchargeDto implements FireMedicareSurchargeInputs {
+  @IsBoolean()
+  applies: boolean;
+
+  @IsArray()
+  @ArrayMaxSize(MAX_FIRE_TAX_BRACKETS)
+  @ValidateNested({ each: true })
+  @Type(() => FireTaxBracketDto)
+  tiers: FireTaxBracketDto[];
+}
+
+export class FireDivision293Dto implements FireDivision293Inputs {
   @Amount(0)
   threshold: number;
 
@@ -218,6 +255,18 @@ export class FireInputsDto implements FireInputs {
 
   @Rate(0, 1)
   medicareLevyRate: number;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FireMedicareSurchargeDto)
+  medicareLevySurcharge?: FireMedicareSurchargeDto;
+
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FireDivision293Dto)
+  division293?: FireDivision293Dto;
 
   @Amount(0)
   concessionalCap: number;

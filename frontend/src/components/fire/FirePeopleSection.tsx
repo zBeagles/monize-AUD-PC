@@ -5,19 +5,56 @@ import { Button } from '@/components/ui/Button';
 import { CARD_CLASS } from '@/components/ui/Card';
 import { DateInput } from '@/components/ui/DateInput';
 import { Input } from '@/components/ui/Input';
+import { MultiSelect, type MultiSelectOption } from '@/components/ui/MultiSelect';
+import { useNumberFormat } from '@/hooks/useNumberFormat';
+import { isLiabilityAccountType, type Account } from '@/types/account';
 import { MoneyField, PercentField, WholeField } from './FireFields';
-import { MAX_FIRE_PEOPLE, type FireInputs, type FirePersonInputs } from '@/types/fire';
+import { MAX_FIRE_LINKED_ACCOUNTS, MAX_FIRE_PEOPLE, type FireInputs, type FirePersonInputs } from '@/types/fire';
 
 interface FirePeopleSectionProps {
   inputs: FireInputs;
   onChange: (inputs: FireInputs) => void;
   /** Today's figures for a second person, from the server's defaults. */
   newPerson: FirePersonInputs;
+  /** The owner's Monize accounts to pick from; null when they could not be loaded. */
+  accounts: Account[] | null;
+  /** What each person's picked accounts are worth now, from the last projection; null while unknown. */
+  linkedBalances: { nonSuper: number; super: number }[] | null;
+}
+
+/**
+ * The accounts a person can count: every asset account, open ones first, and
+ * any closed one already picked so a saved choice is never silently dropped.
+ */
+function accountOptions(accounts: Account[], picked: string[]): MultiSelectOption[] {
+  return accounts
+    .filter((a) => !isLiabilityAccountType(a.accountType) && (!a.isClosed || picked.includes(a.id)))
+    .sort((a, b) => Number(a.isClosed) - Number(b.isClosed) || a.name.localeCompare(b.name))
+    .map((a) => ({ value: a.id, label: a.name }));
 }
 
 /** Each person's balances, salary and super rates; one or two people. */
-export function FirePeopleSection({ inputs, onChange, newPerson }: FirePeopleSectionProps) {
+export function FirePeopleSection({ inputs, onChange, newPerson, accounts, linkedBalances }: FirePeopleSectionProps) {
   const t = useTranslations('fire.people');
+  const { formatCurrency } = useNumberFormat();
+  // An account counts once: what another slot already holds is not offered here.
+  const takenElsewhere = (index: number, slot: 'nonSuper' | 'super'): Set<string> =>
+    new Set(
+      inputs.people.flatMap((p, i) => [
+        ...(i === index && slot === 'nonSuper' ? [] : (p.nonSuperAccountIds ?? [])),
+        ...(i === index && slot === 'super' ? [] : (p.superAccountIds ?? [])),
+      ]),
+    );
+  const optionsFor = (index: number, slot: 'nonSuper' | 'super', picked: string[]) => {
+    if (!accounts) return [];
+    const taken = takenElsewhere(index, slot);
+    return accountOptions(accounts, picked).filter((o) => !taken.has(o.value));
+  };
+  const linkedNote = (index: number, slot: 'nonSuper' | 'super', picked: string[]) => {
+    if (picked.length === 0) return null;
+    const value = linkedBalances?.[index]?.[slot];
+    return value === undefined ? t('linkedPending') : t('linkedValue', { amount: formatCurrency(value) });
+  };
 
   const setPerson = (index: number, changes: Partial<FirePersonInputs>) =>
     onChange({
@@ -66,6 +103,40 @@ export function FirePeopleSection({ inputs, onChange, newPerson }: FirePeopleSec
                   value={person.birthDate}
                   onDateChange={(date) => setPerson(index, { birthDate: date })}
                 />
+              </div>
+              <div>
+                <MultiSelect
+                  label={t('nonSuperAccounts')}
+                  placeholder={accounts ? t('noAccountsPicked') : t('accountsUnavailable')}
+                  options={optionsFor(index, 'nonSuper', person.nonSuperAccountIds ?? [])}
+                  value={person.nonSuperAccountIds ?? []}
+                  disabled={!accounts}
+                  showSearch
+                  onChange={(ids) =>
+                    setPerson(index, { nonSuperAccountIds: ids.slice(0, MAX_FIRE_LINKED_ACCOUNTS) })
+                  }
+                />
+                {linkedNote(index, 'nonSuper', person.nonSuperAccountIds ?? []) && (
+                  <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                    {linkedNote(index, 'nonSuper', person.nonSuperAccountIds ?? [])}
+                  </p>
+                )}
+              </div>
+              <div>
+                <MultiSelect
+                  label={t('superAccounts')}
+                  placeholder={accounts ? t('noAccountsPicked') : t('accountsUnavailable')}
+                  options={optionsFor(index, 'super', person.superAccountIds ?? [])}
+                  value={person.superAccountIds ?? []}
+                  disabled={!accounts}
+                  showSearch
+                  onChange={(ids) => setPerson(index, { superAccountIds: ids.slice(0, MAX_FIRE_LINKED_ACCOUNTS) })}
+                />
+                {linkedNote(index, 'super', person.superAccountIds ?? []) && (
+                  <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
+                    {linkedNote(index, 'super', person.superAccountIds ?? [])}
+                  </p>
+                )}
               </div>
               <MoneyField
                 label={t('nonSuperBalance')}

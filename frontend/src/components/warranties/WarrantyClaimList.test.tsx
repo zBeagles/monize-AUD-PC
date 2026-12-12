@@ -74,7 +74,7 @@ describe('WarrantyClaimList', () => {
     expect(mockListClaims).toHaveBeenCalledWith('w-1');
     const row = screen.getByTestId('claim-c-1');
     expect(within(row).getByText('Open')).toBeInTheDocument();
-    expect(within(row).getByText('Claimed 10/05/2026')).toBeInTheDocument();
+    expect(within(row).getByText('Claimed 05/10/2026')).toBeInTheDocument();
     expect(within(row).getByRole('link', { name: 'https://support.example.com/rma/42' })).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe('WarrantyClaimList', () => {
     await renderList();
     const row = screen.getByTestId('claim-c-1');
     expect(within(row).getByText('Resolved')).toBeInTheDocument();
-    expect(within(row).getByText('Closed 10/12/2026')).toBeInTheDocument();
+    expect(within(row).getByText('Closed 12/10/2026')).toBeInTheDocument();
     expect(within(row).getByText('Resolution: Replaced')).toBeInTheDocument();
   });
 
@@ -167,7 +167,7 @@ describe('WarrantyClaimList', () => {
     });
     const confirm = screen.getByRole('dialog');
     expect(confirm).toHaveTextContent('Delete claim');
-    expect(confirm).toHaveTextContent('Delete the claim made on 10/05/2026?');
+    expect(confirm).toHaveTextContent('Delete the claim made on 05/10/2026?');
     await act(async () => {
       fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
     });

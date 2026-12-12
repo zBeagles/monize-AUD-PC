@@ -198,6 +198,7 @@ describe("transaction data", () => {
       date: "2011-06-24",
       amount: 0.08,
       clearedStatus: 0,
+      statementRelease: null,
       flags: 2,
       action: 15,
       frequency: -1,

@@ -20,6 +20,7 @@ import { SecurityLookupPicker, LookupCandidate } from './SecurityLookupPicker';
 import { AllocationEditor, AllocationRow } from './AllocationEditor';
 import { BondProgramSelect, bondCountryName, useBondProgramPicker } from './BondProgramSelect';
 import { programLabel } from './detail/bond-labels';
+import { GITHUB_REPO_URL } from '@/lib/github';
 import {
   LookupProviderSelect,
   MsnInstrumentIdInput,
@@ -68,7 +69,7 @@ interface SecurityFormProps {
 
 /** The Country choice for a bond no program supports: it works as a plain security. */
 const BOND_COUNTRY_OTHER = 'OTHER';
-const BOND_REQUEST_URL = 'https://github.com/kenlasko/monize/discussions';
+const BOND_REQUEST_URL = `${GITHUB_REPO_URL}/discussions`;
 
 const securityTypeOptions = [
   { value: '', labelKey: 'form.types.select' },

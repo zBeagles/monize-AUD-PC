@@ -553,7 +553,11 @@ function buildCashCounterparts(
       currencyCode: farCurrency ?? "",
       // Rate 1 here; `withTransferRates` sets the received rate on a pair.
       exchangeRate: 1,
-      status: mapTransactionStatus(row.clearedStatus, row.flags),
+      status: mapTransactionStatus(
+        row.clearedStatus,
+        row.flags,
+        row.statementRelease,
+      ),
       payeeHandle: row.payee,
       categoryHandle: null,
       description: row.memo,
@@ -807,7 +811,11 @@ function mapOne(
   const status =
     tradeStatus === TransactionStatus.VOID
       ? TransactionStatus.VOID
-      : mapTransactionStatus(row.clearedStatus, row.flags);
+      : mapTransactionStatus(
+          row.clearedStatus,
+          row.flags,
+          row.statementRelease,
+        );
 
   return {
     id: context.idByHandle.get(handle) as string,

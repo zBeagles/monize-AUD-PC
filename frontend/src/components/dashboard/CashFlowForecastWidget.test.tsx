@@ -323,10 +323,10 @@ describe('CashFlowForecastWidget', () => {
       const labels = Array.from(document.querySelectorAll('input[type="checkbox"]')).map(
         (input) => input.closest('label')?.textContent ?? '',
       );
-      expect(labels).toContain('Chequing');
+      expect(labels).toContain('Transaction');
       expect(labels).not.toContain('Asset');
       const chequing = Array.from(document.querySelectorAll('label')).find(
-        (label) => label.textContent === 'Chequing',
+        (label) => label.textContent === 'Transaction',
       )!;
       fireEvent.click(chequing.querySelector('input') as HTMLInputElement);
       expect(mockUpdateConfig).toHaveBeenCalledWith({

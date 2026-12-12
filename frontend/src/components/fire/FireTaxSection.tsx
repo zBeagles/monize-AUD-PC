@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { CARD_CLASS } from '@/components/ui/Card';
 import { useNumberFormat } from '@/hooks/useNumberFormat';
 import { returnMixIsComplete, returnMixTotal } from '@/lib/fire';
+import { FireExtraTaxes } from './FireExtraTaxes';
 import { MoneyField, PercentField } from './FireFields';
 import {
   FIRE_RETURN_MIX_KEYS,
@@ -16,13 +17,14 @@ import {
 interface FireTaxSectionProps {
   inputs: FireInputs;
   onChange: (inputs: FireInputs) => void;
+  defaults: FireInputs;
 }
 
 /**
  * The owner's tax brackets, levy and super settings, and how the outside-super
  * return arrives. Every rule is the owner's to keep current.
  */
-export function FireTaxSection({ inputs, onChange }: FireTaxSectionProps) {
+export function FireTaxSection({ inputs, onChange, defaults }: FireTaxSectionProps) {
   const t = useTranslations('fire.tax');
   const { formatPercent } = useNumberFormat();
   const set = (changes: Partial<FireInputs>) => onChange({ ...inputs, ...changes });
@@ -107,6 +109,8 @@ export function FireTaxSection({ inputs, onChange }: FireTaxSectionProps) {
           {t('addBracket')}
         </Button>
       )}
+
+      <FireExtraTaxes inputs={inputs} onChange={onChange} defaults={defaults} />
 
       <h3 className="mt-6 text-sm font-medium text-gray-700 dark:text-gray-300">{t('mixTitle')}</h3>
       <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t('mixHelp')}</p>

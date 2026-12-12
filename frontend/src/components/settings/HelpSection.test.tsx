@@ -22,7 +22,7 @@ vi.mock('./SupportBackupModal', () => ({
 const getManifest = vi.fn();
 vi.mock('@/lib/help', () => ({ helpApi: { getManifest: () => getManifest() } }));
 
-const REPO_URL = 'https://github.com/kenlasko/monize';
+const REPO_URL = 'https://github.com/zBeagles/monize-AUD-PC';
 
 beforeEach(() => {
   getManifest.mockReset();
