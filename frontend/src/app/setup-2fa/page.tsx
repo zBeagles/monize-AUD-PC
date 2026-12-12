@@ -19,7 +19,7 @@ export default function Setup2FAPage() {
   // If 2FA is already enabled, redirect to dashboard
   useEffect(() => {
     if (preferences?.twoFactorEnabled) {
-      router.push(DEFAULT_LANDING_PATH);
+      router.push('/dashboard');
     }
   }, [preferences, router]);
 
@@ -38,7 +38,7 @@ export default function Setup2FAPage() {
           // still owes a setup, and a stale `false` sends the user straight
           // back here to enrol again.
           updatePreferences({ twoFactorEnabled: true });
-          router.push(DEFAULT_LANDING_PATH);
+          router.push('/dashboard');
         }}
       />
     </AuthShell>
